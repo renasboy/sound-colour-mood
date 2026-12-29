@@ -49,6 +49,7 @@ p,a{font-size:13px;line-height:1.5;color:#b9c3d9}
 <label>Scene<select id="scene"><option>Auto</option><option>Orbit</option><option>Harbour</option><option>Skyline</option><option>Disco</option><option selected>Musical Garden</option><option>Ocean</option><option>Cosmos</option><option>Liquid Paint</option><option>Tropical Island</option><option>Living Sketchbook</option></select></label>
 <label>Style <select id="style"><option>Reggae</option><option>Hip-hop</option><option>Jazz</option><option>Funk</option><option>Soul</option><option>Bossa nova</option><option>Blues</option><option>Swing</option><option>Disco</option><option>Jungle</option><option>Drum & bass</option></select></label>
 <label>Volume<input type="range" id="volume" value="30"></label>
+<label>Melody<select id="melody"></select></label>
 <label>Pattern<select id="loop"></select></label>
 <button id="shuffle">New mix</button>
 <details><summary>Band &amp; sound</summary>
@@ -228,6 +229,47 @@ const lines=[
  [[],[[10,1],[14,0]],[],[[8,0],[10,1],[14,2]]],
  [question,[[4,1],[10,0]],question,[[0,2],[6,1],[10,0],[14,1]]]
 ]
+// Each line spans four measures. A pair means [sixteenth, chord voice].
+// -1 is the top voice down an octave and 3 is the low voice up an octave.
+const melodyNames=['Original','Drift','Skip','Echo','Climb']
+const melodies=[
+ null,
+ [[[0,2],[6,1],[12,0]],[[2,1],[10,0]],[[0,2],[6,1],[10,0],[14,-1]],[[4,0],[8,1]]],
+ [[[1,0],[4,2],[7,1],[10,2]],[[6,0],[8,0],[12,1]],[[1,0],[4,2],[7,1],[10,2]],[[0,3],[6,2],[12,0]]],
+ [[[4,1],[8,2]],[[4,1],[8,2],[14,1]],[],[[2,2],[6,1],[12,0]]],
+ [[[0,-1],[4,0],[10,1]],[[0,1],[6,2],[12,3]],[[2,3],[8,2],[12,1]],[[0,0],[10,-1],[14,0]]]
+]
+function playLine(id,bar,pass,s,tones,key,style,add){
+ const measure=bar%4
+ if(pass===2&&measure%2===0)return
+ const phrase=melodies[id][measure]
+ for(const [i,[at,voice]] of phrase.entries()){
+   if(s!==at)continue
+   let degree=voice
+   if(pass===1&&measure%2)degree=2-voice
+   if(pass===3&&measure===3&&i===phrase.length-1)degree=0
+   const octave=[3,5,9,10].includes(style)?0:12
+   const note=tones[(degree+3)%3]+12*Math.floor(degree/3)+key+octave
+   const gap=(phrase[i+1]?.[0]??16)-at
+   add('fill',note,Math.min(gap*.93,[0,4.6,1.35,3.4,2.7][id]),i===0?.139:.115)
+ }
+}
+// Finish a full 16-bar arrangement before changing tunes. Draw without
+// replacement so all five are heard before a new cycle begins.
+let tune=1,selection=-1,tuneStart=0,remaining=[0,2,3,4]
+function chooseTune(requested,clock){
+ if(requested!==selection){
+   selection=requested
+   tuneStart=clock
+   remaining=melodyNames.map((_,i)=>i).filter(i=>i!==tune)
+   if(requested>=0){tune=requested;return}
+ }else if(selection>=0||clock-tuneStart<16)return
+ if(!remaining.length)remaining=melodyNames.map((_,i)=>i)
+ const choices=remaining.filter(i=>i!==tune)
+ tune=choices[Math.floor(Math.random()*choices.length)]
+ remaining=remaining.filter(i=>i!==tune)
+ tuneStart=clock
+}
 function bassLine(style,pass,measure){
  if(style>=3){
    const line=styles[style].bass
@@ -248,7 +290,7 @@ function bassLine(style,pass,measure){
 }
 // A sixteenth-note grid. Swing delays alternate sixteenths in hip-hop,
 // and the second eighth of each beat in jazz.
-function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=false,jam=false,clockBar=bar){
+function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=false,jam=false,clockBar=bar,melody=0,melodyBar=bar){
  const pass=Math.floor(bar/4)%4
  const chart=loop===-3?charts[style]:null
  const degrees=chart?chart.degrees:loops[loop][1]
@@ -273,7 +315,9 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
    const notes=tones.slice(0,[2,4,5,7].includes(style)&&!majorOnly?4:3).map(n=>n+key)
    for(const n of notes)add('keys',n,style===3?.52:style===5?2.45:[3,8].includes(style)?.8:style===0?.75:[1,4,9,10].includes(style)?(s===0?5.8:2.4):1.65,.21)
  }
- if([3,5,7,9,10].includes(style)){
+ if(melody){
+   playLine(melody,melodyBar,vary?Math.floor(melodyBar/4)%4:0,s,tones,key,style,add)
+ }else if([3,5,7,9,10].includes(style)){
    // Leave gaps for the rhythm section; answer the bass at phrase endings.
    const phrase=style===3?[[0,2],[6,1]]:style===5?[[4,2],[7,1],[13,0]]:
      style===7?[[2,0],[4,1],[6,2],[8,1],[14,0]]:[[6,2],[12,0]]
@@ -421,6 +465,7 @@ function schedule(){
    const time=next+(onset(style,slot)-slot)*unit
    // Apply a new pattern on the next downbeat, preserving the drum clock.
    if(slot===0){
+     chooseTune(Number($('melody').value),bar)
      const requested=Number($('loop').value)
      if(requested!==chosen||reshuffle)choose(requested)
      if(chosen===-2){
@@ -434,9 +479,9 @@ function schedule(){
      drums=drumBar(style,bar-origin,alt)
    }
    const localBar=bar-origin
-   const events=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar)
+   const events=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart)
    for(const e of events)sound(e,time+(e.delay||0),unit)
-   if(events.length||slot===0)visuals.push({time,events,c:localBar%4,slot,page:Math.floor(localBar/4),loop:currentLoop,spot:jam&&spotlight(bar),pass:vary?Math.floor(localBar/4)%4:-1})
+   if(events.length||slot===0)visuals.push({time,events,tune,c:localBar%4,slot,page:Math.floor(localBar/4),loop:currentLoop,spot:jam&&spotlight(bar),pass:vary?Math.floor(localBar/4)%4:-1})
    next+=unit
    if(++slot===16){slot=0;bar++}
  }
@@ -449,7 +494,7 @@ function restart(){
  melodic=ctx.createGain()
  melodic.connect(toneFilter)
  adjustRoom()
- slot=bar=0;next=ctx.currentTime+.065
+ slot=bar=tuneStart=0;next=ctx.currentTime+.065
  visuals.length=0;effects.length=0
  if(playing)schedule()
 }
@@ -474,6 +519,15 @@ $('volume').oninput=()=>{if(ctx)master.gain.setTargetAtTime($('volume').value/10
 $('tempo').oninput=()=>{manual=true;$('bpm').textContent=$('tempo').value+' BPM'}
 $('key').innerHTML=names.map((n,i)=>'<option value="'+(i>6?i-12:i)+'">'+n+'</option>').join('')
 $('key').value='-5'
+$('melody').innerHTML='<option value="-1">Auto · 16 bars</option>'+melodyNames.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')
+$('melody').value='-1'
+$('melody').onchange=()=>{
+ if(playing)document.querySelector('small').textContent='New melody on the next bar'
+ else{
+   chooseTune(Number($('melody').value),bar)
+   showLoop(currentLoop)
+ }
+}
 $('loop').innerHTML=loops.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')+'<option value="-1">Tour · all eight</option>'
 $('loop').innerHTML+='<option value="-2">Surprise</option>'
 const commonOptions=$('loop').innerHTML
@@ -495,16 +549,16 @@ $('panel').onclick=e=>{
 $('arrangement').onchange=()=>{
  document.querySelector('small').textContent=playing?'Change on next bar':$('arrangement').value==='classic'?'Original':$('arrangement').value==='jam'?'Jam':'Variations'
 }
-function showLoop(index,pass=$('arrangement').value==='classic'?-1:0,spot,page=0){
+function showLoop(index,pass=$('arrangement').value==='classic'?-1:0,spot,page=0,activeTune=tune){
  if(index===-3){
    const chart=charts[style],start=page*4%chart.degrees.length
    const labels=chart.degrees.slice(start,start+4).map((d,i)=>chordLabel(d,Number($('key').value),style,true)+chart.suffix[start+i])
    $('progress').innerHTML=labels.map(n=>'<span>'+n+'</span>').join('')
-   document.querySelector('small').textContent=chart.name+' · '+(spot||passes[pass]||'Original')
+   document.querySelector('small').textContent=chart.name+' · '+(spot||melodyNames[activeTune])
    return
  }
  $('progress').innerHTML=loops[index][1].map(d=>'<span>'+chordLabel(d,Number($('key').value),style,loops[index][2])+'</span>').join('')
- document.querySelector('small').textContent=loops[index][0]+' · '+(spot||passes[pass]||'Original')
+ document.querySelector('small').textContent=loops[index][0]+' · '+(spot||melodyNames[activeTune])
 }
 function chords(){
  bar=0
@@ -548,8 +602,8 @@ new ResizeObserver(resize).observe(canvas)
 resize()
 function receive(now){
  while(visuals.length&&visuals[0].time<=now){
-   const {time,c,slot,events,loop,pass,spot,page}=visuals.shift()
-   if(!slot)showLoop(loop,pass,spot,page)
+   const {time,c,slot,events,loop,pass,spot,page,tune:activeTune}=visuals.shift()
+   if(!slot)showLoop(loop,pass,spot,page,activeTune)
    if(!slot)Array.from($('progress').children).forEach((el,i)=>el.classList.toggle('on',i===c))
    for(const e of events)effects.push({...e,time:time+(e.delay||0),c,angle:slot*tau/16+c*.53})
  }
