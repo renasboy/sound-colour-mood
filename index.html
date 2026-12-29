@@ -200,34 +200,76 @@ function tone(part,n,time,len,velocity){
    launch(o,time,len)
  })
 }
-// Each 48-bar arc introduces a theme, develops it, then brings it back.
+// Each 60-bar arc introduces a theme, develops it, then brings it back.
 const themes=[[0,2,1,0],[1,2,3,1],[2,1,0,1],[0,1,3,2],[2,3,1,2],[1,0,2,1]]
+// Plan a whole line before playback. Degrees refer to ordered chord tones,
+// so the contour survives even when the underlying harmony changes.
+const lengths=[8,10,6,12,8,10]
+const rhythms=[[0,3,5],[0,2,3.5,6],[0,4.5],[0,1.5,4,6],[0,3.5,6],[0,2.5,5.5]]
+let line=[],lineStart=0,previousDegree=1
+function composeLine(section,theme){
+ const size=lengths[section],variant=Math.floor(Math.random()*rhythms.length)
+ const plan=[]
+ let degree=previousDegree
+ for(let b=0;b<size;b++){
+   const closing=b===size-1
+   const response=b>=size/2
+   const rhythm=closing?[0,2.5]:rhythms[(variant+b*2+Math.floor(b/3)+section)%rhythms.length]
+   const pitches=[]
+   for(let i=0;i<rhythm.length;i++){
+     const index=(i+b)%4
+     const shape=theme[response?3-index:index]
+     const arch=Math.sin(Math.PI*(b+i/rhythm.length)/size)
+     let target=shape+Math.round(arch*2)
+     if(section===2||section===4)target=5-target
+     if(closing)target=i===0?2:1
+     // Continue from the previous note, including across bar lines.
+     const limit=i===0?1:2
+     let delta=Math.max(-limit,Math.min(limit,target-degree))
+     if(!delta&&!closing&&i>0)delta=degree>=3?-1:1
+     degree+=delta
+     pitches.push(degree)
+   }
+   plan.push({rhythm,pitches,closing})
+ }
+ previousDegree=degree
+ return plan
+}
 const sections=[
- // dynamics, piano spacing, harp order, melody bars and melody rhythm
- [.88,.10,[0,2,1,3,2],[1,4,6],[0,2,3,5]],
- [.96,.58,[1,2,3,2,0],[0,2,3,6],[1,2.5,4,6]],
- [.76,1.30,[3,1,2,0],[2,5],[0,3,4,6]],
- [1,.23,[0,1,3,2,1],[0,1,3,5,6],[0,1,3,4.5]],
- [.83,.86,[2,3,1,0],[1,3,6],[1,3,5,6]],
- [.91,.12,[0,2,1,3,2],[0,3,5],[0,2,3,5]]
+ // dynamics, piano spacing and harp order
+ [.88,.10,[0,2,1,3,2]],
+ [.96,.58,[1,2,3,2,0]],
+ [.76,1.30,[3,1,2,0]],
+ [1,.23,[0,1,3,2,1]],
+ [.83,.86,[2,3,1,0]],
+ [.91,.12,[0,2,1,3,2]]
 ]
+const arc=lengths.reduce((sum,n)=>sum+n+1,0)
 function arrange(notes,bar,at,duration){
- const density=amount('density'),phase=bar%8,section=Math.floor(bar/8)%6
- const [volume,spacing,pattern,entries,rhythm]=sections[section]
- if(bar===0||!motif)motif=fountain()?themes[0]:themes[1]
- else if(bar%48===0){
+ const density=amount('density')
+ let phase=bar%arc,section=0
+ while(phase>lengths[section])phase-=lengths[section++]+1
+ const [volume,spacing,pattern]=sections[section]
+ if(bar===0||!motif){
+   motif=fountain()?themes[0]:themes[1]
+   previousDegree=1
+ }else if(bar%arc===0){
    const choices=themes.filter(theme=>theme!==motif)
    motif=choices[Math.floor(Math.random()*choices.length)]
  }
- const ring=.66+.34*amount('sustain')
- const swell=volume*(.86+.14*Math.sin(Math.PI*phase/7))
- const play=(part,key,beat,length,level)=>{
-   const offset=beat*duration/8
-   tone(part,key,at+offset,Math.min(length*duration/8,duration-offset)*ring,level*swell)
+ if(phase===0||lineStart!==bar-phase){
+   lineStart=bar-phase
+   line=composeLine(section,motif)
  }
- const rest=phase===7&&(section===2||section===5)
+ const ring=.66+.34*amount('sustain')
+ const swell=volume*(.86+.14*Math.sin(Math.PI*phase/line.length))
+ const play=(part,key,beat,length,level,lead=false)=>{
+   const offset=beat*duration/8
+   tone(part,key,at+offset,Math.min(length*duration/8,duration-offset)*(lead ? .92+.08*ring : ring),level*swell)
+ }
+ const rest=phase===line.length
  const bassVoice=section===2||section===4?1:0
- if(!rest&&(phase!==7||density>.75))play('Cello',36+notes[bassVoice],0,8,.112)
+ if(!rest&&(phase!==line.length-1||density>.75))play('Cello',36+notes[bassVoice],0,8,.112)
  const keys=[48+notes[0],48+notes[2],60+notes[1],60+notes[3]]
  if(section===2||section===4)keys.reverse()
  keys.forEach((key,i)=>{
@@ -235,7 +277,7 @@ function arrange(notes,bar,at,duration){
    play('Piano',key,i*spacing,7,.073-i*.007)
  })
  if(rest)return
- const melody=entries.includes(phase)&&density>.25
+ const melody=density>.25
  if(density>.12&&(phase+section)%4!==0){
    const count=Math.min(pattern.length,2+Math.floor(density*4))
    const stride=section===2?1.65:section===3?1:1.25
@@ -247,16 +289,14 @@ function arrange(notes,bar,at,duration){
  }
  // Pass the contour to the piano in the quieter middle passage.
  if(melody){
-   const phrase=motif.slice()
-   if(section===1||section===4)phrase.reverse()
-   if(section===3)phrase[1]=Math.min(3,phrase[1]+1)
-   if(phase===entries.at(-1))phrase[3]=0
-   const scale=[notes[2]+60,notes[3]+60,notes[0]+72,notes[1]+72]
-   const piano=section===2||(section===4&&phase===3)
-   const count=density<.5||section===2?3:4
+   const {rhythm,pitches,closing}=line[phase]
+   const scale=[60+notes[1],60+notes[2],60+notes[3],72+notes[0],72+notes[1],72+notes[2]]
+   const piano=section===2||(section===4&&phase>=line.length/2)
+   const count=density<.5?Math.min(3,rhythm.length):rhythm.length
    for(let i=0;i<count;i++){
-     const end=i===count-1?8:rhythm[i+1]
-     play(piano?'Piano':'Flute',scale[phrase[i]],rhythm[i],end-rhythm[i]-.06,[.066,.077,.069,.056][i])
+     const end=i===count-1?(closing?6.5:8):rhythm[i+1]
+     const level=(closing ? .052 : .066)*(i===0?1:.92)
+     play(piano?'Piano':'Flute',scale[pitches[i]],rhythm[i],end-rhythm[i]-.035,level,true)
    }
  }else if(phase===3||phase===6)play('Piano',keys[2],5,3,.046)
 }
@@ -277,7 +317,7 @@ function next(){
      recentChords.unshift(chord.join())
      recentChords.length=Math.min(5,recentChords.length)
    }
-   if([7,19,31,39,47].includes(step%48))return home
+   if([8,19,26,39,48,59].includes(step%arc))return home
  }else if(step%2)return home
  const options=[]
  for(let code=0;code<81;code++){
