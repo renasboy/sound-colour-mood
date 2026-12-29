@@ -50,6 +50,7 @@ p,a{font-size:13px;line-height:1.5;color:#b9c3d9}
 <label>Style <select id="style"><option>Reggae</option><option>Hip-hop</option><option>Jazz</option><option>Funk</option><option>Soul</option><option>Bossa nova</option><option>Blues</option><option>Swing</option><option>Disco</option><option>Jungle</option><option>Drum & bass</option></select></label>
 <label>Volume<input type="range" id="volume" value="30"></label>
 <label>Melody<select id="melody"></select></label>
+<label>Listen to<select id="listen"><option>Full band</option><option>Melody only</option><option>Backing only</option></select></label>
 <label>Pattern<select id="loop"></select></label>
 <button id="shuffle">New mix</button>
 <details><summary>Band &amp; sound</summary>
@@ -229,29 +230,68 @@ const lines=[
  [[],[[10,1],[14,0]],[],[[8,0],[10,1],[14,2]]],
  [question,[[4,1],[10,0]],question,[[0,2],[6,1],[10,0],[14,1]]]
 ]
-// Each line spans four measures. A pair means [sixteenth, chord voice].
-// -1 is the top voice down an octave and 3 is the low voice up an octave.
-const melodyNames=['Original','Drift','Skip','Echo','Climb']
+// [sixteenth, semitones above the key centre, duration in sixteenths].
+// The line keeps its own register and rhythm across chord changes.
+const melodyNames=['Original','Long Way Home','Side Street','Lanterns','Kite']
 const melodies=[
  null,
- [[[0,2],[6,1],[12,0]],[[2,1],[10,0]],[[0,2],[6,1],[10,0],[14,-1]],[[4,0],[8,1]]],
- [[[1,0],[4,2],[7,1],[10,2]],[[6,0],[8,0],[12,1]],[[1,0],[4,2],[7,1],[10,2]],[[0,3],[6,2],[12,0]]],
- [[[4,1],[8,2]],[[4,1],[8,2],[14,1]],[],[[2,2],[6,1],[12,0]]],
- [[[0,-1],[4,0],[10,1]],[[0,1],[6,2],[12,3]],[[2,3],[8,2],[12,1]],[[0,0],[10,-1],[14,0]]]
+ [
+  [[0,4,6],[6,2,2],[8,0,7]],
+  [[2,2,4],[6,4,2],[8,9,6]],
+  [[0,7,3],[3,5,3],[6,4,2],[8,2,3],[12,0,4]],
+  [[0,-3,6],[8,-1,7]],
+  [[0,0,8],[10,2,2],[12,4,4]],
+  [[0,9,6],[6,7,2],[8,4,6]],
+  [[2,5,4],[6,4,2],[8,2,4],[12,0,3]],
+  [[0,-1,5],[6,2,3],[10,0,6]]
+ ],
+ [
+  [[3,7,1],[5,7,1],[7,9,2],[11,4,2],[14,2,1]],
+  [[0,2,2],[6,9,2],[9,9,1],[11,7,2]],
+  [[3,7,1],[5,7,1],[7,9,2],[11,0,3]],
+  [[2,2,2],[5,4,1],[7,2,2],[12,-1,3]],
+  [[0,0,2],[3,7,1],[5,7,1],[7,9,2],[11,4,3]],
+  [[6,2,2],[9,4,1],[11,9,2],[14,7,1]],
+  [[0,5,2],[3,5,1],[6,4,2],[10,0,2]],
+  [[3,2,1],[5,2,1],[7,4,2],[10,-1,2],[14,0,2]]
+ ],
+ [
+  [[6,-3,4],[12,2,4]],
+  [[0,2,8]],
+  [[6,-3,4],[12,0,4]],
+  [[0,-5,9],[12,-1,2]],
+  [[0,0,4],[6,-3,4],[12,2,4]],
+  [[0,4,8]],
+  [[4,7,6],[12,5,3]],
+  [[2,2,8]]
+ ],
+ [
+  [[0,0,2],[2,2,2],[4,4,3],[10,9,4]],
+  [[0,9,3],[4,7,2],[6,4,2],[10,2,5]],
+  [[0,0,2],[2,2,2],[4,4,2],[6,5,2],[8,7,6]],
+  [[4,9,2],[6,7,2],[8,2,6]],
+  [[0,4,2],[2,7,2],[4,9,3],[10,12,4]],
+  [[0,9,3],[4,7,2],[6,6,2],[8,4,4]],
+  [[0,5,2],[2,4,2],[4,2,3],[10,0,4]],
+  [[0,2,3],[4,-1,3],[8,0,7]]
+ ]
 ]
 function playLine(id,bar,pass,s,tones,key,style,add){
- const measure=bar%4
- if(pass===2&&measure%2===0)return
+ const measure=bar%8
  const phrase=melodies[id][measure]
- for(const [i,[at,voice]] of phrase.entries()){
+ for(const [at,offset,len] of phrase){
    if(s!==at)continue
-   let degree=voice
-   if(pass===1&&measure%2)degree=2-voice
-   if(pass===3&&measure===3&&i===phrase.length-1)degree=0
-   const octave=[3,5,9,10].includes(style)?0:12
-   const note=tones[(degree+3)%3]+12*Math.floor(degree/3)+key+octave
-   const gap=(phrase[i+1]?.[0]??16)-at
-   add('fill',note,Math.min(gap*.93,[0,4.6,1.35,3.4,2.7][id]),i===0?.139:.115)
+   let note=72+key+offset
+   // Keep passing tones. Resolve a sustained semitone clash with a
+   // chord's third or seventh by moving to the adjacent chord tone.
+   const close=tones.map(n=>(n+key-note+120)%12)
+   if(len>=3&&!close.includes(0)){
+     if(close.includes(11))note--
+     else if(close.includes(1))note++
+   }
+   if([3,5,9,10].includes(style))note-=12
+   const level=pass===2?.129:.172
+   add('fill',note,len*.93,level*(len<=2?.84:1))
  }
 }
 // Finish a full 16-bar arrangement before changing tunes. Draw without
@@ -347,8 +387,8 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
 }
 function onset(style,s){return s+([2,6,7].includes(style)&&s%4===2?2/3:styles[style].swing*(s%2))}
 // Render short instrument samples once, then reuse them at score time.
-function sample(part,n,style){
- const duration={kick:.46,snare:.22,hat:.088,bass:1.75,keys:1.8,fill:.75}[part]
+function sample(part,n,style,voice=0){
+ const duration={kick:.46,snare:.22,hat:.088,bass:1.75,keys:1.8,fill:voice?1.9:.75}[part]
  const data=new Float32Array(Math.ceil(duration*rate))
  const f=440*2**((n-69)/12)
  let prev=0
@@ -378,10 +418,15 @@ function sample(part,n,style){
    if(style===7&&part==='hat')y=(high+.25*Math.sin(17400*t))*Math.exp(-26*t)
    if(style>=9&&part==='bass')y=(Math.sin(x)+.22*Math.sin(2*x)+.06*Math.sin(3*x))*Math.exp(-.4*t)
    if(style>=9&&part==='keys')y=Math.sin(x+.2*Math.sin(2*x))*Math.exp(-2*t)
+   if(part==='fill'&&voice){
+     const fall=[0,2.1,8,2.8,4.4][voice]
+     y=(Math.sin(x)+.16*Math.sin(2*x)*Math.exp(-5*t))*Math.exp(-fall*t)
+   }
    data[i]=y*Math.min(1,t/(part==='bass'?.013:.003),(duration-t)/.03)
  }
  return data
 }
+let listening=0
 let jam=false,alt=false
 let vary=true,form=[],drums,reshuffle=false
 function choose(requested){
@@ -439,10 +484,13 @@ function setupRoom(){
 function sound(event,time,unit){
  const {part,n,gain,length}=event
  const variant=part==='snare'||part==='hat'?Math.floor(Math.random()*4):0
- const id=[style,part,n,variant].join('/')
+ const voice=part==='fill'?tune:0
+ const id=[style,part,n,variant,voice].join('/')
  if(!cache.has(id)){
-   const data=sample(part,n,style),buffer=ctx.createBuffer(1,data.length,rate)
-   buffer.copyToChannel(data,0);cache.set(id,buffer)
+   const data=sample(part,n,style,voice),buffer=ctx.createBuffer(1,data.length,rate)
+   buffer.copyToChannel(data,0)
+   if(cache.size>=160)cache.delete(cache.keys().next().value)
+   cache.set(id,buffer)
  }
  const source=ctx.createBufferSource(),env=ctx.createGain()
  source.buffer=cache.get(id)
@@ -473,13 +521,15 @@ function schedule(){
        currentLoop=form[Math.floor((bar-origin)/4)]
      }else if(chosen===-1)currentLoop=Math.floor((bar-origin)/8)%loops.length
      vary=$('arrangement').value!=='classic'
-     jam=$('arrangement').value==='jam'
+     listening=$('listen').selectedIndex
+     jam=$('arrangement').value==='jam'&&listening===0
      const rhythm=$('rhythm').selectedIndex
      alt=rhythm===1||(rhythm===2&&Math.floor(bar/4)%2===1)
      drums=drumBar(style,bar-origin,alt)
    }
    const localBar=bar-origin
-   const events=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart)
+   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart)
+   const events=listening===0?band:band.filter(e=>(e.part==='fill')===(listening===1))
    for(const e of events)sound(e,time+(e.delay||0),unit)
    if(events.length||slot===0)visuals.push({time,events,tune,c:localBar%4,slot,page:Math.floor(localBar/4),loop:currentLoop,spot:jam&&spotlight(bar),pass:vary?Math.floor(localBar/4)%4:-1})
    next+=unit
@@ -554,11 +604,11 @@ function showLoop(index,pass=$('arrangement').value==='classic'?-1:0,spot,page=0
    const chart=charts[style],start=page*4%chart.degrees.length
    const labels=chart.degrees.slice(start,start+4).map((d,i)=>chordLabel(d,Number($('key').value),style,true)+chart.suffix[start+i])
    $('progress').innerHTML=labels.map(n=>'<span>'+n+'</span>').join('')
-   document.querySelector('small').textContent=chart.name+' · '+(spot||melodyNames[activeTune])
+   document.querySelector('small').textContent=chart.name+' · '+(spot||(listening===2?'Backing only':melodyNames[activeTune]))
    return
  }
  $('progress').innerHTML=loops[index][1].map(d=>'<span>'+chordLabel(d,Number($('key').value),style,loops[index][2])+'</span>').join('')
- document.querySelector('small').textContent=loops[index][0]+' · '+(spot||melodyNames[activeTune])
+ document.querySelector('small').textContent=loops[index][0]+' · '+(spot||(listening===2?'Backing only':melodyNames[activeTune]))
 }
 function chords(){
  bar=0
