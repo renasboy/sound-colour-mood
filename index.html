@@ -49,7 +49,7 @@ main>*{transition:opacity .7s}
 <p>Changes stay in this tab and disappear on reload.</p>
 <label>Performance<select id="performanceStyle"><option>Ensemble</option><option>Original</option><option>Fountain Room</option></select></label>
 <div id="mixer">
-<label hidden id="waterLabel">Water<input id="water" type="range" value="34"></label>
+<label hidden id="waterLabel">Water drops<input id="water" type="range" value="0"></label>
 <label>Density<input id="density" type="range" value="65"></label>
 <p>Slide to zero to mute a part. Density changes the next phrase.</p>
 </div>
@@ -102,7 +102,7 @@ parts.forEach((name,i)=>{
 const fountain=()=>ensemble()&&idx('performanceStyle')===2
 let waterBus, savedMix
 function waterLevel(){
- if(waterBus)waterBus.gain.setTargetAtTime(fountain()?amount('water'):0,audio.currentTime,.12)
+ if(waterBus)waterBus.gain.setTargetAtTime(fountain() ? 0.48*amount('water')**1.5:0,audio.currentTime,.12)
 }
 $('water').oninput=waterLevel
 function switchRoom(){
@@ -119,27 +119,24 @@ function switchRoom(){
  $('water').parentElement.hidden=!fountain()
  waterLevel()
 }
-// Two independent streams of filtered noise with short rising bubble tones.
+// Isolated drops with silent gaps. No continuous noise bed.
 function setupWater(){
  waterBus=audio.createGain()
  waterBus.gain.value=0
  waterBus.connect(master)
- const buffer=audio.createBuffer(2,12*audio.sampleRate,audio.sampleRate)
- for(let side=0;side<2;side++){
-   const data=buffer.getChannelData(side)
-   let slow=0,fast=0
-   for(let i=0;i<data.length;i++){
-     const noise=Math.random()*2-1
-     slow+=.08*(noise-slow)
-     fast+=.31*(noise-fast)
-     data[i]=.047*(fast-slow)
-   }
-   for(let j=0;j<320;j++){
-     const offset=Math.floor(Math.random()*(data.length-.14*audio.sampleRate))
-     const freq=390+Math.random()**2*1450
-     for(let k=0;k<.14*audio.sampleRate;k++){
-       const t=k/audio.sampleRate
-       data[offset+k]+=.009*Math.sin(2*Math.PI*freq*t*(1+t*1.6))*Math.exp(-48*t)
+ const rate=audio.sampleRate
+ const buffer=audio.createBuffer(2,12*rate,rate)
+ for(let at=.5;at<11.6;at+=1.2+Math.random()*1.7){
+   const offset=Math.floor(at*rate)
+   const freq=460+Math.random()*360
+   const pan=.3+.4*Math.random()
+   for(let side=0;side<2;side++){
+     const data=buffer.getChannelData(side)
+     const gain=.012*(side?pan:1-pan)
+     for(let k=0;k<.36*rate;k++){
+       const t=k/rate
+       const envelope=(1-Math.exp(-380*t))*Math.exp(-25*t)
+       data[offset+k]=gain*envelope*Math.sin(2*Math.PI*freq*t*(1+.55*t))
      }
    }
  }
