@@ -37,12 +37,13 @@ output{min-width:57px;font-variant-numeric:tabular-nums;color:#fff}
 <nav aria-label="Style"><button>Reggae</button><button>Hip-hop</button><button>Jazz</button></nav>
 <section>
 <canvas aria-hidden="true"></canvas>
-<div class="center"><small>Experiment 12</small><h1>Groove</h1><button id="play">▶　Play</button></div>
+<div class="center"><small>Experiment 13</small><h1>Groove</h1><button id="play">▶　Play</button></div>
 </section>
 <div id="progress" aria-label="Chord progression"></div>
 <footer>
 <label>Pattern <select id="loop"></select></label>
 <button id="shuffle" style="padding:7px 13px;font-size:13px">New mix</button>
+<label>Arrangement <select id="arrangement"><option value="vary">Variations</option><option value="classic">Original</option></select></label>
 <label>Tempo <input id="tempo" type="range" min="60" max="140" value="76"><output id="bpm">76 BPM</output></label>
 <label>Key <select id="key"></select></label>
 <label>Volume <input type="range" id="volume" value="30"></label>
@@ -119,24 +120,55 @@ function drumBar(style,bar){
  return hits
 }
 
+// Four passes through the same harmony: state, answer, contrast, reprise.
+// Pairs are sixteenth-note positions and indices into the current chord voicing.
+const passes=['Theme','Answer','Bass break','Return']
+const question=[[2,0],[6,1],[10,2]]
+const reply=[[0,2],[6,1],[12,0]]
+const lines=[
+ [question,[[4,1],[10,0]],question,reply],
+ [question,reply,[[2,1],[6,2],[10,1]],[[4,0],[8,1],[14,2]]],
+ [[],[[10,1],[14,0]],[],[[8,0],[10,1],[14,2]]],
+ [question,[[4,1],[10,0]],question,[[0,2],[6,1],[10,0],[14,1]]]
+]
+function bassLine(style,pass,measure){
+ if(pass===1)return [
+   [[0,0,4],[6,7,2],[10,0,5]],
+   [[0,0,6],[8,7,3],[12,0,3]],
+   [[0,0,7.6],[8,7,7.6]]
+ ][style]
+ if(pass===2)return [
+   [[0,0,3],[5,12,2],[8,7,3],[12,4,3]],
+   [[0,0,4],[6,7,2],[10,12,2],[13,7,2.7]],
+   [[0,0,3.8],[4,7,3.8],[8,12,3.8],[12,measure%2?7:4,3.8]]
+ ][style]
+ return styles[style].bass
+}
 // A sixteenth-note grid. Swing delays alternate sixteenths in hip-hop,
 // and the second eighth of each beat in jazz.
-function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar)){
+function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true){
+ const pass=Math.floor(bar/4)%4
  const p=styles[style],c=loops[loop][1][bar%4]-1,events=[]
  const majorOnly=loops[loop][2]
  const tones=majorOnly&&c===1?[62,66,69]:voicing[c]
  const root=36+roots[c]+key
  const add=(part,n,length,gain)=>events.push({part,n,length,gain})
  events.push(...drums[s])
- for(const [at,n,len] of p.bass)if(s===at){
-   const interval=style===2&&s===4&&!majorOnly&&[1,2,5].includes(c)?3:n
+ for(const [at,n,len] of (vary?bassLine(style,pass,bar%4):p.bass))if(s===at){
+   const interval=n===4&&!majorOnly&&[1,2,5].includes(c)?3:n
    add('bass',root+interval,len,.51)
  }
  if(p.keys.includes(s)){
    const notes=tones.slice(0,style===2&&!majorOnly?4:3).map(n=>n+key)
    for(const n of notes)add('keys',n,style===0?.75:style===1?(s===0?5.8:2.4):1.65,.21)
  }
- if(bar%2===1){
+ if(vary){
+   for(const [at,index] of lines[pass][bar%4]){
+     // Lay back in hip-hop and leave the offbeat reggae chords room.
+     const beat=style===0?Math.max(0,at-1):style===1?Math.min(15,at+1):at
+     if(s===beat)add('fill',tones[index]+key+12,2.25,beat>=12?.105:.135)
+   }
+ }else if(bar%2===1){
    const times=style===0?[9,12,15]:style===1?[3,9,14]:[2,8,10]
    const i=times.indexOf(s)
    if(i>=0)add('fill',tones[(bar%8<4?[1,2,0]:[2,0,1])[i]]+key+12,1.6,.145)
@@ -171,7 +203,7 @@ function sample(part,n,style){
  }
  return data
 }
-let form=[],drums,reshuffle=false
+let vary=true,form=[],drums,reshuffle=false
 function choose(requested){
  chosen=requested
  origin=bar
@@ -212,12 +244,13 @@ function schedule(){
        if(bar-origin>=form.length*4)choose(-2)
        currentLoop=form[Math.floor((bar-origin)/4)]
      }else if(chosen===-1)currentLoop=Math.floor((bar-origin)/8)%loops.length
+     vary=$('arrangement').value!=='classic'
      drums=drumBar(style,bar-origin)
    }
    const localBar=bar-origin
-   const events=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums)
+   const events=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary)
    for(const e of events)sound(e,time+(e.delay||0),unit)
-   if(events.length||slot===0)visuals.push({time,events,c:localBar%4,slot,loop:currentLoop})
+   if(events.length||slot===0)visuals.push({time,events,c:localBar%4,slot,loop:currentLoop,pass:vary?Math.floor(localBar/4)%4:-1})
    next+=unit
    if(++slot===16){slot=0;bar++}
  }
@@ -253,9 +286,12 @@ $('key').value='-5'
 $('loop').innerHTML=loops.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')+'<option value="-1">Tour · all eight</option>'
 $('loop').innerHTML+='<option value="-2">Surprise</option>'
 $('loop').value=String(loops.length-1)
-function showLoop(index){
+$('arrangement').onchange=()=>{
+ document.querySelector('small').textContent=playing?'Change on next bar':$('arrangement').value==='classic'?'Original':'Variations'
+}
+function showLoop(index,pass=$('arrangement').value==='classic'?-1:0){
  $('progress').innerHTML=loops[index][1].map(d=>'<span>'+chordLabel(d,Number($('key').value),style,loops[index][2])+'</span>').join('')
- document.querySelector('small').textContent='12 / '+loops[index][0]
+ document.querySelector('small').textContent=loops[index][0]+' · '+(passes[pass]||'Original')
 }
 function chords(){
  bar=0
@@ -295,8 +331,8 @@ new ResizeObserver(resize).observe(canvas)
 resize()
 function receive(now){
  while(visuals.length&&visuals[0].time<=now){
-   const {time,c,slot,events,loop}=visuals.shift()
-   if(!slot)showLoop(loop)
+   const {time,c,slot,events,loop,pass}=visuals.shift()
+   if(!slot)showLoop(loop,pass)
    if(!slot)Array.from($('progress').children).forEach((el,i)=>el.classList.toggle('on',i===c))
    for(const e of events)effects.push({...e,time:time+(e.delay||0),c,angle:slot*tau/16+c*.53})
  }
