@@ -36,11 +36,16 @@ p,a{font-size:13px;line-height:1.5;color:#b9c3d9}
 #error{position:absolute;bottom:105px;left:1em}
 @media(min-width:700px){main{padding:30px}.brand{font-size:17px}dialog{margin:auto 20px auto auto;width:375px;border-radius:24px}}
 @media(max-height:460px){#caption{top:12px;left:27%;width:46%}#world{font-size:21px}small{font-size:9px}main{padding-block:8px}.brand{font-size:0}.brand:before{content:"SCM";font-size:14px}dialog{max-height:98dvh}}
+main{touch-action:pan-y pinch-zoom}
+.sceneNav{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px}
+.sceneNav button{min-width:44px;padding:0;background:#0c13245c;font:26px Georgia}
+#world{margin:0;max-width:calc(100vw - 120px);font-size:clamp(21px,5.9vw,44px)}
+@media(max-height:460px){#world{font-size:18px;max-width:calc(46vw - 104px)}#caption{top:2px}}
 </style>
 <main>
 <canvas aria-hidden="true"></canvas>
 <header><div class="brand">Sound Colour Mood</div><button id="settings" aria-haspopup="dialog">☷　Settings</button></header>
-<div id="caption"><h1 id="world"></h1><small></small></div>
+<div id="caption"><div class="sceneNav"><button id="prev" aria-label="Previous scene">‹</button><h1 id="world" aria-live="polite"></h1><button id="nextScene" aria-label="Next scene">›</button></div><small></small></div>
 <footer><div id="progress" aria-label="Chord progression"></div><button id="play">▶　Play</button></footer>
 <div id="error" role="alert"></div>
 </main>
@@ -360,23 +365,53 @@ function playLine(id,bar,pass,s,tones,key,style,add){
    add('fill',note,len*.93,level*(len<=2?.84:1))
  }
 }
-// The first choice welcomes the style. Shuffle the rest without replacement.
-const suggestions=[
- [2,6,8,7,0], // Reggae
- [7,10,3,2,1], // Hip-hop
- [5,1,0,9,3], // Jazz
- [8,2,6,0,10], // Funk
- [7,5,1,9,0], // Soul
- [9,1,5,3,6], // Bossa nova
- [5,7,0,3,1], // Blues
- [4,5,8,0,9], // Swing
- [8,4,2,6,0], // Disco
- [10,3,6,1,7], // Jungle
- [10,7,3,4,1] // Drum and bass
-]
+// Score a lead against the actual groove. Prefer space between the keys and
+// lead, and fewer attacks per bar when the tempo or drum density is high.
+function rankTunes(st,bpm,rhythm,loop){
+ const p=styles[st]
+ const empty=Array.from({length:16},()=>[])
+ const target=Math.min(4,310/bpm)*Math.min(1,14/(p.hat.length+p.kick.length+p.snare.length))
+ const scores=melodyNames.map((name,id)=>{
+   let hits=0,overlap=0,short=0,clashes=0
+   for(let b=0;b<8;b++){
+     const alt=rhythm===1||(rhythm===2&&b>=4)
+     const harmony=loop===-3?charts[st].degrees:loops[loop][1]
+     const root=roots[harmony[b%harmony.length]-1]
+     for(let s=0;s<16;s++){
+       const notes=pattern(st,b,s,0,loop,empty,true,alt,false,b,id)
+       const note=notes.find(n=>n.part==='fill')
+       if(!note)continue
+       hits++
+       if(notes.some(n=>n.part==='keys'))overlap++
+       if(note.length*15/bpm<.23)short++
+       if(note.length>=2.5&&[1,6].includes((note.n-root+12)%12))clashes++
+     }
+   }
+   let cost=Math.abs(hits/8-target)+(.85*overlap+.6*short+2*clashes)/Math.max(1,hits)
+   // Keep the listening feedback about Side Street as one explicit preference.
+   if(name==='Side Street')cost+=st===0?-5:st===2?5:0
+   return {id,cost}
+ })
+ return scores.sort((a,b)=>a.cost-b.cost).slice(0,5).map(x=>x.id)
+}
+let pool=[],rankKey=''
+function updatePool(){
+ const bpm=Number($('tempo').value),rhythm=$('rhythm').selectedIndex
+ const loop=Number($('loop').value)
+ const chart=loop===-3||loop>=0?loop:currentLoop>=0?currentLoop:7
+ const k=[style,bpm,rhythm,chart].join('/')
+ if(k===rankKey)return
+ rankKey=k
+ pool=rankTunes(style,bpm,rhythm,chart)
+ remaining=pool.filter(id=>id!==tune)
+ melodyMenu()
+ if(!playing&&Number($('melody').value)===-1){
+   chooseTune(-1,0,true)
+   if(currentLoop>=0)showLoop(currentLoop)
+ }
+}
 let tune=5,selection=-1,tuneStart=0,remaining=[]
 function chooseTune(requested,clock,reset=false){
- const pool=suggestions[style]
  if(reset||requested!==selection){
    selection=requested
    tuneStart=clock
@@ -594,13 +629,14 @@ function schedule(){
    const time=next+(onset(style,slot)-slot)*unit
    // Apply a new pattern on the next downbeat, preserving the drum clock.
    if(slot===0){
-     chooseTune(Number($('melody').value),bar)
      const requested=Number($('loop').value)
      if(requested!==chosen||reshuffle)choose(requested)
      if(chosen===-2){
        if(bar-origin>=form.length*4)choose(-2)
        currentLoop=form[Math.floor((bar-origin)/4)]
      }else if(chosen===-1)currentLoop=Math.floor((bar-origin)/8)%loops.length
+     if((chosen===-1||chosen===-2)&&(bar===0||bar-tuneStart>=16))updatePool()
+     chooseTune(Number($('melody').value),bar)
      vary=$('arrangement').value!=='classic'
      listening=$('listen').selectedIndex
      jam=$('arrangement').value==='jam'&&listening===0
@@ -647,19 +683,18 @@ $('play').onclick=async()=>{
  finally{button.disabled=false}
 }
 $('volume').oninput=()=>{if(ctx)master.gain.setTargetAtTime($('volume').value/100*.57,ctx.currentTime,.02)}
+$('tempo').onchange=$('rhythm').onchange=updatePool
 $('tempo').oninput=()=>{manual=true;$('bpm').textContent=$('tempo').value+' BPM'}
 $('key').innerHTML=names.map((n,i)=>'<option value="'+(i>6?i-12:i)+'">'+n+'</option>').join('')
 $('key').value='-5'
 function melodyMenu(){
  const selected=Number($('melody').value||-1)
- const pool=suggestions[style]
  const other=melodyNames.map((_,id)=>id).filter(id=>!pool.includes(id))
  const options=ids=>ids.map(id=>'<option value="'+id+'">'+melodyNames[id]+'</option>').join('')
  $('melody').innerHTML='<option value="-1">Auto · 16 bars</option>'+
-   '<optgroup label="For this style">'+options(pool)+'</optgroup>'+
+   '<optgroup label="Matched to groove">'+options(pool)+'</optgroup>'+
    '<optgroup label="Other melodies">'+options(other)+'</optgroup>'
  $('melody').value=String(selected)
- chooseTune(selected,0,true)
 }
 $('melody').onchange=()=>{
  if(playing)document.querySelector('small').textContent='New melody on the next bar'
@@ -678,6 +713,27 @@ function caption(){
  $('world').textContent=$('scene').options[sceneIndex()].text
 }
 $('scene').onchange=caption
+function moveScene(direction){
+ const scene=$('scene'),count=scene.options.length-1
+ scene.selectedIndex=1+(sceneIndex()-1+direction+count)%count
+ caption()
+}
+$('prev').onclick=()=>moveScene(-1)
+$('nextScene').onclick=()=>moveScene(1)
+let swipe
+const stage=document.querySelector('main')
+stage.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||e.target.closest('button,footer,header'))return
+ swipe={id:e.pointerId,x:e.clientX,y:e.clientY}
+ stage.setPointerCapture(e.pointerId)
+}
+stage.onpointercancel=()=>{swipe=null}
+stage.onpointerup=e=>{
+ if(!swipe||swipe.id!==e.pointerId)return
+ const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y
+ swipe=null
+ if(Math.abs(dx)>48&&Math.abs(dx)>1.6*Math.abs(dy))moveScene(dx<0?1:-1)
+}
 $('settings').onclick=()=>$('panel').showModal()
 $('done').onclick=()=>$('panel').close()
 $('panel').onclick=e=>{
@@ -707,6 +763,7 @@ function chords(){
  restart()
 }
 $('loop').onchange=()=>{
+ updatePool()
  reshuffle=true
  if(!playing)chords()
  else document.querySelector('small').textContent='Next bar · '+(loops[Number($('loop').value)]?.[0]||($('loop').value==='-3'?charts[style].name:$('loop').value==='-2'?'Surprise':'Tour'))
@@ -720,7 +777,6 @@ $('style').onchange=()=>{manual=false;select($('style').selectedIndex)}
 function select(i){
  const old=$('loop').value
  style=i
- melodyMenu()
  caption()
  $('loop').innerHTML=(charts[i]?'<option value="-3">'+charts[i].name+'</option>':'')+commonOptions
  $('loop').value=charts[i]?'-3':old==='-3'||!ctx?String(loops.length-1):old
@@ -728,6 +784,8 @@ function select(i){
  document.body.style.setProperty('--accent',styles[i].colors[0])
  document.body.style.setProperty('--glow',styles[i].glow)
  if(!manual){$('tempo').value=styles[i].bpm;$('bpm').textContent=styles[i].bpm+' BPM'}
+ updatePool()
+ chooseTune(Number($('melody').value),0,true)
  chords()
 }
 
