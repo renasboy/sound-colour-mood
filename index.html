@@ -41,24 +41,46 @@ main{touch-action:pan-y pinch-zoom}
 .sceneNav button{min-width:44px;padding:0;background:#0c13245c;font:26px Georgia}
 #world{margin:0;max-width:calc(100vw - 120px);font-size:clamp(21px,5.9vw,44px)}
 @media(max-height:460px){#world{font-size:18px;max-width:calc(46vw - 104px)}#caption{top:2px}}
+.immersive header,.immersive footer,.immersive #caption,.immersive:after{visibility:hidden}
+#hint{position:absolute;bottom:10%;left:5%;width:90%;text-align:center;pointer-events:none;color:white;text-shadow:0 1px 5px #000}
+#immerse{padding:0;min-width:44px;font-size:23px}
+#surprise{padding:0 12px;color:var(--accent)}
+.brand{margin-right:auto}
+footer{padding:7px 8px;gap:6px;width:min(100%,460px)}
+#play{min-width:78px;padding:0 10px}
+.savedItem{display:flex;gap:6px;margin-bottom:8px}
+.savedItem button:first-child{text-align:left;flex:1;padding:9px 13px}
+#day{width:24px}
+@media(max-width:425px),(max-height:460px){.brand{font-size:0}.brand:before{content:'SCM';font-size:15px}header{gap:6px}#settings{padding:0 10px}#surprise{font-size:13px}}
+@media(max-height:460px){#caption{top:60px;width:100%;left:0}}
+@media(max-width:370px){footer{flex-wrap:wrap;justify-content:center;border-radius:22px}#progress{flex-basis:100%}#progress span{padding:0;font-size:13px}}
+@media(max-width:480px){.brand{font-size:0}.brand:before{content:"SCM";font-size:15px}}
+main:fullscreen{height:100%;width:100%}
 </style>
-<main>
+<main tabindex="-1">
 <canvas aria-hidden="true"></canvas>
-<header><div class="brand">Sound Colour Mood</div><button id="settings" aria-haspopup="dialog">☷　Settings</button></header>
+<header><div class="brand">Sound Colour Mood</div><button id="surprise">✦ Surprise me</button><button id="settings" aria-haspopup="dialog">☷　Settings</button></header>
 <div id="caption"><div class="sceneNav"><button id="prev" aria-label="Previous scene">‹</button><h1 id="world" aria-live="polite"></h1><button id="nextScene" aria-label="Next scene">›</button></div><small></small></div>
-<footer><div id="progress" aria-label="Chord progression"></div><button id="play">▶　Play</button></footer>
+<footer><div id="progress" aria-label="Chord progression"></div><button id="play">▶　Play</button><button id="immerse" title="Fullscreen" aria-label="Fullscreen">⛶</button></footer>
+<div id="hint" role="status"></div>
 <div id="error" role="alert"></div>
 </main>
 <dialog id="panel" aria-labelledby="heading">
 <div class="row"><h2 id="heading">Settings</h2><button id="done">Done</button></div>
+<label>Mood<select id="mood"></select></label>
 <label>Scene<select id="scene"><option>Auto</option><option>Orbit</option><option>Harbour</option><option>Skyline</option><option>Disco</option><option selected>Musical Garden</option><option>Ocean</option><option>Cosmos</option><option>Liquid Paint</option><option>Tropical Island</option><option>Living Sketchbook</option></select></label>
 <label>Style <select id="style"><option>Reggae</option><option>Hip-hop</option><option>Jazz</option><option>Funk</option><option>Soul</option><option>Bossa nova</option><option>Blues</option><option>Swing</option><option>Disco</option><option>Jungle</option><option>Drum & bass</option></select></label>
 <label>Volume<input type="range" id="volume" value="30"></label>
+<details><summary>♡ Favourites (<span id="total">0</span>)</summary>
+<button id="save">♡ Save current mix</button>
+<p id="saveStatus" role="status">Saved on this device only. Volume stays unchanged.</p>
+<div id="saved"></div></details>
+<label>Day / night cycle<input type="checkbox" id="day" checked></label>
+<details><summary>Band &amp; sound</summary>
 <label>Melody<select id="melody"></select></label>
 <label>Listen to<select id="listen"><option>Full band</option><option>Melody only</option><option>Backing only</option></select></label>
 <label>Pattern<select id="loop"></select></label>
 <button id="shuffle">New mix</button>
-<details><summary>Band &amp; sound</summary>
 <label>Rhythm<select id="rhythm" aria-describedby="rhythmHelp"><option>Groove A</option><option>Groove B</option><option>Switch A / B</option></select></label>
 <p id="rhythmHelp">A and B use different drum beats and chord accents. Switch A / B changes between them every four bars.</p>
 <label>Arrangement <select id="arrangement"><option value="jam">Jam</option><option value="vary">Variations</option><option value="classic">Original</option></select></label>
@@ -679,7 +701,7 @@ $('play').onclick=async()=>{
    if(playing){clearInterval(timer);await ctx.suspend();playing=false}
    else{await ctx.resume();playing=true;schedule();timer=setInterval(schedule,25)}
    button.textContent=playing?'Ⅱ　Pause':'▶　Play'
- }catch(e){$('error').textContent=e.message}
+ }catch(e){if(stage.classList.contains('immersive'))immerse(false);$('error').textContent=e.message}
  finally{button.disabled=false}
 }
 $('volume').oninput=()=>{if(ctx)master.gain.setTargetAtTime($('volume').value/100*.57,ctx.currentTime,.02)}
@@ -715,6 +737,7 @@ function caption(){
 $('scene').onchange=caption
 function moveScene(direction){
  const scene=$('scene'),count=scene.options.length-1
+ moodSelect.value='-1'
  scene.selectedIndex=1+(sceneIndex()-1+direction+count)%count
  caption()
 }
@@ -732,6 +755,7 @@ stage.onpointerup=e=>{
  if(!swipe||swipe.id!==e.pointerId)return
  const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y
  swipe=null
+ if(Math.hypot(dx,dy)<12)touchAt(e.clientX,e.clientY)
  if(Math.abs(dx)>48&&Math.abs(dx)>1.6*Math.abs(dy))moveScene(dx<0?1:-1)
 }
 $('settings').onclick=()=>$('panel').showModal()
@@ -745,7 +769,9 @@ $('panel').onclick=e=>{
 $('arrangement').onchange=()=>{
  document.querySelector('small').textContent=playing?'Change on next bar':$('arrangement').value==='classic'?'Original':$('arrangement').value==='jam'?'Jam':'Variations'
 }
+let heardLoop=7,heardTune=5
 function showLoop(index,pass=$('arrangement').value==='classic'?-1:0,spot,page=0,activeTune=tune){
+ heardLoop=index;heardTune=activeTune
  if(index===-3){
    const chart=charts[style],start=page*4%chart.degrees.length
    const labels=chart.degrees.slice(start,start+4).map((d,i)=>chordLabel(d,Number($('key').value),style,true)+chart.suffix[start+i])
@@ -774,12 +800,13 @@ $('shuffle').onclick=()=>{
 }
 $('key').onchange=chords
 $('style').onchange=()=>{manual=false;select($('style').selectedIndex)}
-function select(i){
+function select(i,presetLoop){
  const old=$('loop').value
  style=i
  caption()
  $('loop').innerHTML=(charts[i]?'<option value="-3">'+charts[i].name+'</option>':'')+commonOptions
  $('loop').value=charts[i]?'-3':old==='-3'||!ctx?String(loops.length-1):old
+ if(presetLoop!==undefined)$('loop').value=String(presetLoop)
  $('style').selectedIndex=i
  document.body.style.setProperty('--accent',styles[i].colors[0])
  document.body.style.setProperty('--glow',styles[i].glow)
@@ -812,6 +839,9 @@ function dot(x,y,r,color){
  g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,tau);g.fill()
 }
 // Each scene listens to the same timed hits as the instrument voices.
+function daylight(t){
+ return $('day').checked&&!reduce?Math.sin(t*tau/240):0
+}
 function landscape(scene,t,now,palette){
  const energy=part=>reduce?0:effects.reduce((v,e)=>e.part===part&&now>=e.time?Math.max(v,Math.exp((e.time-now)*(part==='bass'?3:6))):v,0)
  const bass=energy('bass'),kick=energy('kick'),snare=energy('snare'),hat=energy('hat')
@@ -825,9 +855,9 @@ function landscape(scene,t,now,palette){
  }
  if(scene===2){
    // Harbour: chord sun, bass tide, kick reflections and a sail carried by fills.
-   const x=-width*.63,y=height*.21
+   const x=-width*.63,y=height*(.21-.65*Math.abs(daylight(t)))
    g.globalAlpha=.72
-   dot(x,y,height*(.18+.04*chord),palette[1])
+   dot(x,y,height*(.18+.04*chord),daylight(t)<0?"#dceaff":palette[1])
    for(let j=0;j<4;j++){
      const points=[]
      for(let i=0;i<=120;i++){
@@ -864,7 +894,7 @@ function landscape(scene,t,now,palette){
    }
    const moon=Math.min(w*.046,h*.074)
    g.shadowColor='#ffe3ba';g.shadowBlur=22+16*lead
-   dot(width*.62,-height*.65,moon,'#ffebc5')
+   dot(width*.62,height*(-.65+.24*daylight(t)),moon,daylight(t)>.1?'#ffd482':'#ffebc5')
    g.shadowBlur=0
    for(let j=0;j<125;j++){
      const x=width*Math.sin(j*73.9),y=height*(-.96+.96*((j*37)%127)/127)
@@ -1082,7 +1112,8 @@ function world(scene,t,now,palette){
    }
  }else if(scene===9){
    sky('#39204c','#fd8368','#ffc175')
-   dot(w*.62,h*.48,size*(.13+.012*beat),'#ffe297')
+   const cycle=daylight(t)
+   dot(w*.62,h*(.48-.23*Math.abs(cycle)),size*(.13+.012*beat+.05*Math.min(0,cycle)),cycle<0?'#dceaff':'#ffe297')
    wave(h*.575,4,t*.5,'#21667b')
    for(let j=0;j<35;j++){
      const x=w*(.62+.23*sin(j*23+t*.6)),y=h*(.59+j*.011)
@@ -1130,6 +1161,196 @@ function world(scene,t,now,palette){
  }
 }
 
+// Each mood selects compatible sounds and scenes. Volume is always listener-controlled.
+const moods=[
+ {name:'Calm',styles:[5,4,0],scenes:[2,6,9],loops:[3,1,2],speed:.84,heat:87},
+ {name:'Playful',styles:[2,7,3],scenes:[5,10,9],loops:[7,0,4],speed:1,heat:73},
+ {name:'Focused',styles:[1,0,2],scenes:[8,3,7],loops:[3,0,1],speed:.92,heat:77},
+ {name:'Dreamy',styles:[4,5,6],scenes:[7,8,6],loops:[5,6,3],speed:.88,heat:88},
+ {name:'Joyful',styles:[8,0,7],scenes:[4,9,5],loops:[7,1,0],speed:1,heat:67},
+ {name:'Energised',styles:[9,10,8,3],scenes:[1,4,3],loops:[7,2,4],speed:1,heat:59}
+]
+const pick=list=>list[Math.floor(Math.random()*list.length)]
+const moodSelect=$('mood')
+moodSelect.innerHTML='<option value="-1">Custom</option>'+moods.map((m,i)=>'<option value="'+i+'">'+m.name+'</option>').join('')
+function applyMix(m){
+ $('scene').selectedIndex=m.scene
+ $('rhythm').selectedIndex=m.rhythm
+ $('listen').selectedIndex=m.listen
+ $('melody').value=String(m.melody)
+ $('arrangement').value=m.arrangement
+ $('warmth').value=m.heat
+ $('key').value=String(m.key)
+ $('tempo').value=m.bpm
+ $('tempo').oninput()
+ $('day').checked=m.day
+ moodSelect.value=String(m.mood)
+ select(m.style,m.loop)
+}
+function newExperience(id){
+ const m=moods[id]
+ const st=pick(m.styles.filter(i=>i!==style))
+ applyMix({mood:id,style:st,scene:pick(m.scenes.filter(i=>i!==sceneIndex())),
+   key:pick([-5,-3,0,2]),loop:charts[st]?-3:pick(m.loops),bpm:Math.round(styles[st].bpm*m.speed),
+   heat:m.heat,rhythm:id===0?0:pick([0,1,2]),listen:0,melody:-1,
+   arrangement:[0,2,3].includes(id)?'vary':'jam',day:!reduce})
+}
+moodSelect.onchange=()=>{
+ if(Number(moodSelect.value)>=0)newExperience(Number(moodSelect.value))
+}
+$('surprise').onclick=()=>{
+ const ids=moods.map((_,i)=>i).filter(i=>i!==Number(moodSelect.value))
+ newExperience(pick(ids))
+ if(!playing&&!$('play').disabled)$('play').click()
+}
+$('panel').addEventListener('change',e=>{
+ if(e.target!==moodSelect&&e.target.id!=='volume')moodSelect.value='-1'
+})
+// Save the sounding progression and lead, even when automatic rotation is on.
+const storageKey='scm.favourites.v1'
+let saved=[]
+function validMix(m){
+ const range=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b
+ return m&&range(m.style,0,styles.length-1)&&range(m.scene,1,10)&&
+   (range(m.loop,0,loops.length-1)||(m.loop===-3&&charts[m.style]))&&
+   range(m.key,-5,6)&&range(m.bpm,60,190)&&range(m.heat,0,100)&&
+   range(m.melody,0,melodyNames.length-1)&&range(m.rhythm,0,2)&&range(m.listen,0,2)&&
+   ['classic','vary','jam'].includes(m.arrangement)&&range(m.mood,-1,moods.length-1)&&typeof m.day==='boolean'
+}
+try{
+ const data=JSON.parse(localStorage.getItem(storageKey)||'[]')
+ if(Array.isArray(data))saved=data.filter(validMix)
+}catch{}
+function persist(message){
+ try{localStorage.setItem(storageKey,JSON.stringify(saved))}
+ catch{message='Storage unavailable. Changes last only in this tab.'}
+ $('saveStatus').textContent=message
+ renderSaved()
+}
+function renderSaved(){
+ $('saved').replaceChildren()
+ $('total').textContent=saved.length
+ saved.forEach((m,i)=>{
+   const item=document.createElement('div'),load=document.createElement('button'),remove=document.createElement('button')
+   item.className='savedItem'
+   load.textContent=$('scene').options[m.scene].text+' · '+$('style').options[m.style].text+' · '+melodyNames[m.melody]+' · '+(m.loop===-3?charts[m.style].name:loops[m.loop][0])
+   load.onclick=()=>{applyMix(m);$('panel').close()}
+   remove.textContent='×'
+   remove.setAttribute('aria-label','Remove '+load.textContent)
+   remove.onclick=()=>{saved.splice(i,1);persist('Removed from favourites.')}
+   item.append(load,remove)
+   $('saved').append(item)
+ })
+}
+$('save').onclick=()=>{
+ const mix={style,scene:sceneIndex(),key:Number($('key').value),bpm:Number($('tempo').value),
+   rhythm:$('rhythm').selectedIndex,heat:Number($('warmth').value),listen:$('listen').selectedIndex,
+   arrangement:$('arrangement').value,mood:Number(moodSelect.value),day:$('day').checked,
+   melody:heardTune,loop:heardLoop}
+ if(saved.some(m=>JSON.stringify(m)===JSON.stringify(mix))){
+   $('saveStatus').textContent='Already saved.'
+   return
+ }
+ saved.unshift(mix)
+ persist('Saved on this device.')
+}
+renderSaved()
+const touches=[]
+let hideHint
+function immerse(on){
+ if(on){
+   const request=stage.requestFullscreen||stage.webkitRequestFullscreen
+   if(request)try{Promise.resolve(request.call(stage)).catch(()=>{})}catch{}
+ }else if(document.fullscreenElement||document.webkitFullscreenElement){
+   const exit=document.exitFullscreen||document.webkitExitFullscreen
+   if(exit)try{Promise.resolve(exit.call(document)).catch(()=>{})}catch{}
+ }
+ stage.classList.toggle('immersive',on)
+ clearTimeout(hideHint)
+ $('hint').textContent=on?'Double-tap or press Esc to show controls':''
+ if(on){
+   stage.focus({preventScroll:true})
+   hideHint=setTimeout(()=>$('hint').textContent='',3500)
+ }else $('immerse').focus({preventScroll:true})
+}
+function fullscreenChanged(){
+ if(!document.fullscreenElement&&!document.webkitFullscreenElement&&stage.classList.contains('immersive'))immerse(false)
+}
+document.addEventListener('fullscreenchange',fullscreenChanged)
+document.addEventListener('webkitfullscreenchange',fullscreenChanged)
+$('immerse').onclick=()=>{
+ previousTap=null
+ immerse(true)
+ if(!playing&&!$('play').disabled)$('play').click()
+}
+stage.onkeydown=e=>{
+ if(e.key==='Escape')immerse(false)
+ if(e.key==='ArrowRight')moveScene(1)
+ if(e.key==='ArrowLeft')moveScene(-1)
+}
+let previousTap=null
+function touchAt(x,y){
+ const now=performance.now()
+ if(stage.classList.contains('immersive')&&previousTap&&now-previousTap.time<420&&Math.hypot(previousTap.x-x,previousTap.y-y)<50){
+   previousTap=null;immerse(false);return
+ }
+ previousTap={x,y,time:now}
+ touches.push({x:x/w,y:y/h,time:now,scene:sceneIndex()})
+ if(touches.length>14)touches.shift()
+}
+function finishFrame(ms){
+ const scene=sceneIndex()
+ g.save()
+ // Four minutes of playback per light cycle. Pausing freezes the sky.
+ if($('day').checked&&!reduce){
+   const angle=(ctx?ctx.currentTime:0)*tau/240
+   const daylight=Math.sin(angle),dusk=Math.cos(angle)
+   const outdoor=[2,3,5,9,10].includes(scene)
+   const night=Math.max(0,-daylight),day=Math.max(0,daylight)
+   const sky=g.createLinearGradient(0,0,0,h)
+   const hue=daylight>=0?202:248
+   sky.addColorStop(0,'hsla('+hue+',65%,'+(daylight>=0?70:14)+'%,'+(.35*day+.62*night)+')')
+   sky.addColorStop(.58,'rgba('+(dusk>0?'255,177,106':'251,92,112')+','+Math.abs(dusk)*.36+')')
+   sky.addColorStop(1,'rgba(9,12,56,'+(.34*night)+')')
+   g.globalAlpha=outdoor?1:.42
+   g.fillStyle=sky;g.fillRect(0,0,w,h)
+   if(outdoor&&night>.02){
+     g.globalAlpha=.72*night
+     for(let i=0;i<70;i++)dot(w*(.5+.49*Math.sin(73*i)),h*(.2+.19*Math.cos(21*i)),.7+i%3*.3,'#fff7ca')
+   }
+ }
+ while(touches.length&&ms-touches[0].time>1300)touches.shift()
+ for(const touch of touches){
+   if(touch.scene!==scene)continue
+   const f=Math.max(0,(ms-touch.time)/1300),travel=reduce?.25:1-(1-f)**3
+   const x=touch.x*w,y=touch.y*h,r=Math.min(w,h)*.17*travel
+   g.globalAlpha=1-f
+   g.lineWidth=1.5
+   if([2,6,9].includes(scene)){
+     g.strokeStyle='#c0ffff'
+     for(const scale of [.55,1]){
+       g.beginPath();g.ellipse(x,y,r*scale,r*scale*.43,0,0,tau);g.stroke()
+     }
+   }else if(scene===5||scene===10){
+     for(let i=0;i<8;i++){
+       const a=i*tau/8+travel*.6
+       g.fillStyle=scene===5?'#ffbdcc':'#463d58'
+       g.beginPath();g.ellipse(x+Math.cos(a)*r*.4,y+Math.sin(a)*r*.4,r*.28,r*.13,a,0,tau);g.fill()
+     }
+     dot(x,y,r*.2,'#ffdb68')
+   }else{
+     for(let i=0;i<20;i++){
+       const a=i*2.4,d=r*(.5+i%4*.2)
+       dot(x+Math.cos(a)*d,y+Math.sin(a)*d,3*(1-f),styles[style].colors[i%4])
+     }
+   }
+ }
+ g.restore()
+}
+if(reduce){
+ $('day').checked=false
+ $('day').disabled=true
+}
 function draw(ms){
  requestAnimationFrame(draw)
  if(ms-last<(w<700?32:20))return
@@ -1141,9 +1362,9 @@ function draw(ms){
  g.clearRect(0,0,w,h);g.save();g.translate(w/2,h/2)
  g.globalCompositeOperation='lighter'
  const scene=sceneIndex()
- if(scene>=5){world(scene,t,now,palette);g.restore();return}
+ if(scene>=5){world(scene,t,now,palette);g.restore();finishFrame(ms);return}
  if(scene!==1)landscape(scene,t,now,palette)
- if(scene===2||scene===3||scene===4){g.restore();return}
+ if(scene===2||scene===3||scene===4){g.restore();finishFrame(ms);return}
  // Layered, rotating contours around a quiet centre.
  for(let j=0;j<(scene===1?48:12);j++){
    const k=j/(scene===1?48:12)
@@ -1192,6 +1413,7 @@ function draw(ms){
    }
  }
  g.restore()
+ finishFrame(ms)
 }
 select(2)
 requestAnimationFrame(draw)
