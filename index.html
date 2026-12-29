@@ -32,26 +32,32 @@ output{min-width:57px;font-variant-numeric:tabular-nums;color:#fff}
 #error{text-align:center}
 @media(max-width:620px){header,button{font-size:13px}a{font-size:11px}button{padding:10px 12px}footer{gap:12px}input{width:90px}nav{margin-top:24px}#progress{margin-bottom:16px}}
 footer,nav{gap:12px 18px}small{letter-spacing:1.6px}nav{margin-top:14px} @media(max-width:600px){nav,footer{gap:9px}label{font-size:12px;gap:4px}select{max-width:132px}}
+summary{cursor:pointer;color:var(--accent);padding:10px}
+details{position:relative}
+.controls{position:absolute;bottom:100%;right:0;width:min(310px,88vw);padding:20px;background:#171c28;border:1px solid #ffffff30;border-radius:20px;box-shadow:0 12px 40px #0007;max-height:70svh;overflow:auto}
+.controls label{justify-content:space-between;margin:12px 0}
+@media(max-width:750px){.controls{position:fixed;inset:auto 0 76px;margin:auto;z-index:2}}
 </style>
 <main>
 <header><div class="brand"><i></i>Sound Colour Mood</div><a href="experiments.html">Earlier experiments ↗</a></header>
 <nav aria-label="Band">
 <label>Style <select id="style"><option>Reggae</option><option>Hip-hop</option><option>Jazz</option><option>Funk</option><option>Soul</option><option>Bossa nova</option><option>Blues</option><option>Swing</option><option>Disco</option><option>Jungle</option><option>Drum & bass</option></select></label>
-<label>Rhythm <select id="rhythm"><option>First</option><option>Second</option><option>Alternate</option></select></label>
-<label>Scene <select id="scene"><option>Auto</option><option>Orbit</option><option>Harbour</option><option>Skyline</option><option>Dance floor</option></select></label></nav>
+</nav>
 <section>
 <canvas aria-hidden="true"></canvas>
-<div class="center"><small>Experiment 15</small><h1>Groove</h1><button id="play">▶　Play</button></div>
+<div class="center"><small>Experiment 16</small><h1>Groove</h1><button id="play">▶　Play</button></div>
 </section>
 <div id="progress" aria-label="Chord progression"></div>
 <footer>
 <label>Pattern <select id="loop"></select></label>
 <button id="shuffle" style="padding:7px 13px;font-size:13px">New mix</button>
-<label>Arrangement <select id="arrangement"><option value="jam">Jam</option><option value="vary">Variations</option><option value="classic">Original</option></select></label>
+<label>Volume <input type="range" id="volume" value="30"></label>
+<details><summary>Fine tune</summary><div class="controls"><label>Rhythm <select id="rhythm"><option>First</option><option>Second</option><option>Alternate</option></select></label>
+<label>Scene <select id="scene"><option>Auto</option><option>Orbit</option><option>Harbour</option><option>Skyline</option><option>Dance floor</option></select></label><label>Arrangement <select id="arrangement"><option value="jam">Jam</option><option value="vary">Variations</option><option value="classic">Original</option></select></label>
 <label>Tempo <input id="tempo" type="range" min="60" max="190" value="76"><output id="bpm">76 BPM</output></label>
 <label>Key <select id="key"></select></label>
-<label>Warmth <input type="range" id="warmth" value="65" title="Zero restores the dry sound"></label>
-<label>Volume <input type="range" id="volume" value="30"></label>
+<label>Warmth <input type="range" id="warmth" value="75" title="Zero restores the dry sound"></label>
+</div></details>
 </footer>
 <div id="error" role="alert"></div>
 </main>
@@ -83,6 +89,33 @@ function chordLabel(degree,key,style,majorOnly=false){
  return letters[letter]+(diff===11?'♭':diff===1?'♯':'')+quality+
    (!majorOnly&&[2,4,5,7].includes(style)?([1,4].includes(degree)?'maj7':'7'):'')
 }
+// Special charts stay out of Tour and Surprise, which use the shared loops.
+const charts={
+ 3:{name:'Pocket',degrees:[1,1,1,4],suffix:['9','9','9','9'],
+    notes:[[58,62,64],[58,62,64],[58,62,64],[57,63,67]]},
+ 5:{name:'Lagoon',degrees:[1,6,2,5,3,6,2,5],
+    suffix:['maj9','m7','m9','13','m7','7','m9','13'],
+    notes:[[59,62,64,67],[57,60,64,67],[60,64,65,69],[59,62,64,65],
+           [59,62,64,67],[57,61,64,67],[60,64,65,69],[59,62,64,65]]},
+ 7:{name:'Stroll',degrees:[1,6,2,5],suffix:['6','7','m7','7'],
+    notes:[[57,60,64,67],[57,61,64,67],[57,60,62,65],[59,62,65,67]]}
+}
+function lowerBass(n){
+ while(n>37)n-=12
+ return n
+}
+function rhythmSection(style,bar,alt,root,third,nextRoot){
+ if(style===3)return bar%2===0?
+   [[0,0,2.4],[3,12,.8],[6,7,1.3],[9,0,1.6],[12,12,1],[15,7,.8]]:
+   [[0,0,3],[5,7,1],[7,12,1],[10,0,2],[14,third,1]]
+ if(style===5)return [[0,0,5.7],[6,0,1.45],[8,7,5.7],[14,7,1.45]]
+ if(style===7){
+   let target=nextRoot-root
+   while(target<1)target+=12
+   return [[0,0,3.98],[4,bar%2?7:third,3.98],[8,bar%2?third:7,3.98],[12,target-1,3.98]]
+ }
+ if(style>=9)return alt?[[0,0,6],[7,7,3],[10,0,5.9]]:[[0,0,9.7],[10,bar%2?7:0,5.8]]
+}
 const styles=[
  {bpm:76,swing:0,colors:['#a7f8ad','#ffcd63','#ff795f','#64e8dc'],glow:'#163c39',
   kick:[8],snare:[8],hat:[0,2,4,6,8,10,12,14],keys:[2,6,10,14],bass:[[0,0,3],[5,7,2],[8,0,4],[14,12,1.5]]},
@@ -99,11 +132,11 @@ addStyle(104,.08,[0,3,7,10],back,[...eight,5,11,15],[1,3,6,9,14],
  [[0,0,2],[3,12,1],[6,7,1.6],[9,0,2],[13,12,1.6]],'abff6b ffac50 fc6090 69eabc','303e18')
 addStyle(78,.13,[0,6,8],back,eight,[0,5,10],
  [[0,0,5],[6,4,1.8],[8,7,4],[13,12,2]],'ffab84 ff617d eebc59 ab8cff','50253a')
-addStyle(126,0,[0,6,8,14],[3,9],eight,[0,3,6,10,12],
+addStyle(118,0,[0,6,8,14],[3,9],eight,[0,3,6,10,12],
  [[0,0,5.6],[8,7,5.6]],'7be5cc f9d273 ff8860 78caff','163f48')
 addStyle(82,0,[0,8],back,eight,[0,6,8,14],
  [[0,0,3.8],[4,4,3.8],[8,7,3.8],[12,4,3.8]],'94caff 88ecef af9dfe eaba7e','192d52')
-addStyle(138,0,four,back,[0,4,6,8,12,14],[2,8,14],
+addStyle(148,0,four,back,[0,4,6,8,12,14],[2,8,14],
  [[0,0,3.8],[4,4,3.8],[8,7,3.8],[12,12,3.8]],'ffad76 ffd45a f98e93 74d6fd','452c27')
 addStyle(118,0,four,back,eight,[2,6,10,14],
  eight.map(s=>[s,s%4?12:0,1.65]),'ff82cd 7bf8ff 9877ff ffd351','47224f')
@@ -162,13 +195,13 @@ function drumBar(style,bar,alt=false){
  const p=styles[style],end=bar%4===3
  const [kicks,snares]=alt?alternate[style]:[p.kick,p.snare]
  const light=bar%4===0||Math.random()<.25
- const hats=p.hat.filter(s=>s%4===0||(!light&&Math.random()>.18))
+ const hats=style===7?p.hat:p.hat.filter(s=>s%4===0||(!light&&Math.random()>.18))
  const kick=kicks.filter(s=>style!==1||s!==6||!light)
  if(style===1&&!light&&Math.random()<.3)kick.push(15)
  const ghost=end&&Math.random()<.6?14:!light&&Math.random()<.23?10:-1
  const hits=Array.from({length:16},()=>[])
  function hit(part,s,length,level){
-   const touch=.89+.18*Math.random()
+   const touch=(.89+.18*Math.random())*(style===5?.55:style===7&&part!=='hat'?.38:style>=9&&part==='hat'?.58:1)
    const delay=part==='kick'?0:part==='snare'?.006+Math.random()*.006:Math.random()*.008
    hits[s].push({part,n:0,length,gain:level*touch,delay})
  }
@@ -212,21 +245,36 @@ function bassLine(style,pass,measure){
 // and the second eighth of each beat in jazz.
 function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=false,jam=false,clockBar=bar){
  const pass=Math.floor(bar/4)%4
- const p=styles[style],c=loops[loop][1][bar%4]-1,events=[]
- const majorOnly=loops[loop][2]
- const tones=majorOnly&&c===1?[62,66,69]:voicing[c]
+ const chart=loop===-3?charts[style]:null
+ const degrees=chart?chart.degrees:loops[loop][1]
+ const pos=bar%degrees.length
+ const p=styles[style],c=degrees[pos]-1,events=[]
+ const majorOnly=!chart&&loops[loop][2]
+ const tones=chart?chart.notes[pos]:majorOnly&&c===1?[62,66,69]:voicing[c]
  const root=36+roots[c]+key
+ const third=chart?(chart.suffix[pos].startsWith('m')&&!chart.suffix[pos].startsWith('maj')?3:4):!majorOnly&&[1,2,5].includes(c)?3:4
+ const nextRoot=36+key+roots[degrees[(pos+1)%degrees.length]-1]
  const add=(part,n,length,gain)=>events.push({part,n,length,gain})
  events.push(...drums[s])
- for(const [at,n,len] of (vary?bassLine(style,pass,bar%4):p.bass))if(s===at){
-   const interval=n===4&&!majorOnly&&[1,2,5].includes(c)?3:n
+ for(const [at,n,len] of (rhythmSection(style,bar,alt,root,third,nextRoot)||(vary?bassLine(style,pass,bar%4):p.bass)))if(s===at){
+   const interval=n===4&&style!==7?third:n
    add('bass',root+interval,len,.51)
  }
- if((alt?alternate[style][2]:p.keys).includes(s)){
+ let accents=alt?alternate[style][2]:p.keys
+ if(style===5)accents=(bar%2===1)!==alt?[2,5,8,11,14]:p.keys
+ if(style===7&&bar%2)accents=alt?[2,6,12]:[0,6,10]
+ if(accents.includes(s)){
    const notes=tones.slice(0,[2,4,5,7].includes(style)&&!majorOnly?4:3).map(n=>n+key)
-   for(const n of notes)add('keys',n,[3,8].includes(style)?.8:style===0?.75:[1,4,9,10].includes(style)?(s===0?5.8:2.4):1.65,.21)
+   for(const n of notes)add('keys',n,style===3?.65:style===5?2.45:[3,8].includes(style)?.8:style===0?.75:[1,4,9,10].includes(style)?(s===0?5.8:2.4):1.65,.21)
  }
- if(vary){
+ if([3,5,7,9,10].includes(style)){
+   // Leave gaps for the rhythm section; answer the bass at phrase endings.
+   const phrase=style===3?[[7,1],[11,2],[14,0]]:style===5?[[4,2],[7,1],[13,0]]:
+     style===7?[[2,0],[4,1],[6,2],[8,1],[14,0]]:[[6,2],[12,0]]
+   if(bar%2===1)for(const [at,i] of phrase){
+     if(s===at)add('fill',tones[vary&&pass===1?2-i:i]+key+(style===7?12:0),style===3?.8:2,.127)
+   }
+ }else if(vary){
    for(const [at,index] of lines[pass][bar%4]){
      // Lay back in hip-hop and leave the offbeat reggae chords room.
      const beat=style===0?Math.max(0,at-1):style===1?Math.min(15,at+1):at
@@ -237,7 +285,15 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
    const i=times.indexOf(s)
    if(i>=0)add('fill',tones[(bar%8<4?[1,2,0]:[2,0,1])[i]]+key+12,1.6,.145)
  }
- return jam?jamEvents(events,spotlight(clockBar),s,tones,key,root,!majorOnly&&[1,2,5].includes(c)?3:4):events
+ const played=jam?jamEvents(events,spotlight(clockBar),s,tones,key,root,third):events
+ if(style>=9)for(const e of played){
+   if(e.part==='bass'){e.n=lowerBass(e.n);e.gain*=1.1}
+   if(e.part==='keys'||e.part==='fill'){
+     if(e.n>=56)e.n-=12
+     e.gain*=.68
+   }
+ }
+ return played
 }
 function onset(style,s){return s+([2,6,7].includes(style)&&s%4===2?2/3:styles[style].swing*(s%2))}
 // Render short instrument samples once, then reuse them at score time.
@@ -263,6 +319,13 @@ function sample(part,n,style){
      break
     case 'fill':y=Math.sin(x+.35*Math.sin(3*x)*Math.exp(-13*t))*Math.exp(-6*t)
    }
+   if(style===3&&part==='keys')y=Math.tanh(1.7*(Math.sin(x)+.42*Math.sin(3*x)))*Math.exp(-25*t)
+   if(style===3&&part==='bass')y=(Math.sin(x)+.38*Math.sin(2*x)+.22*Math.sin(4*x)*Math.exp(-25*t))*Math.exp(-3.2*t)
+   if(style===5&&part==='keys')y=(Math.sin(x)+.27*Math.sin(2*x)+.09*Math.sin(3*x))*Math.exp(-5.3*t)
+   if(style===5&&part==='snare')y=(Math.sin(3100*t)+.18*noise)*Math.exp(-60*t)
+   if(style===7&&part==='hat')y=(high+.25*Math.sin(17400*t))*Math.exp(-26*t)
+   if(style>=9&&part==='bass')y=(Math.sin(x)+.22*Math.sin(2*x)+.06*Math.sin(3*x))*Math.exp(-.4*t)
+   if(style>=9&&part==='keys')y=Math.sin(x+.2*Math.sin(2*x))*Math.exp(-2*t)
    data[i]=y*Math.min(1,t/(part==='bass'?.013:.003),(duration-t)/.03)
  }
  return data
@@ -273,7 +336,7 @@ function choose(requested){
  chosen=requested
  origin=bar
  if(chosen===-2)form=compose(currentLoop)
- currentLoop=chosen===-2?form[0]:Math.max(0,chosen)
+ currentLoop=chosen===-2?form[0]:chosen===-3?-3:Math.max(0,chosen)
  reshuffle=false
 }
 let currentLoop=-1,chosen=0,origin=0
@@ -365,7 +428,7 @@ function schedule(){
    const localBar=bar-origin
    const events=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar)
    for(const e of events)sound(e,time+(e.delay||0),unit)
-   if(events.length||slot===0)visuals.push({time,events,c:localBar%4,slot,loop:currentLoop,spot:jam&&spotlight(bar),pass:vary?Math.floor(localBar/4)%4:-1})
+   if(events.length||slot===0)visuals.push({time,events,c:localBar%4,slot,page:Math.floor(localBar/4),loop:currentLoop,spot:jam&&spotlight(bar),pass:vary?Math.floor(localBar/4)%4:-1})
    next+=unit
    if(++slot===16){slot=0;bar++}
  }
@@ -405,11 +468,21 @@ $('key').innerHTML=names.map((n,i)=>'<option value="'+(i>6?i-12:i)+'">'+n+'</opt
 $('key').value='-5'
 $('loop').innerHTML=loops.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')+'<option value="-1">Tour · all eight</option>'
 $('loop').innerHTML+='<option value="-2">Surprise</option>'
-$('loop').value=String(loops.length-1)
+const commonOptions=$('loop').innerHTML
+document.addEventListener('pointerdown',e=>{
+ if(!e.target.closest('details'))document.querySelector('details').open=false
+})
 $('arrangement').onchange=()=>{
  document.querySelector('small').textContent=playing?'Change on next bar':$('arrangement').value==='classic'?'Original':$('arrangement').value==='jam'?'Jam':'Variations'
 }
-function showLoop(index,pass=$('arrangement').value==='classic'?-1:0,spot){
+function showLoop(index,pass=$('arrangement').value==='classic'?-1:0,spot,page=0){
+ if(index===-3){
+   const chart=charts[style],start=page*4%chart.degrees.length
+   const labels=chart.degrees.slice(start,start+4).map((d,i)=>chordLabel(d,Number($('key').value),style,true)+chart.suffix[start+i])
+   $('progress').innerHTML=labels.map(n=>'<span>'+n+'</span>').join('')
+   document.querySelector('small').textContent=chart.name+' · '+(spot||passes[pass]||'Original')
+   return
+ }
  $('progress').innerHTML=loops[index][1].map(d=>'<span>'+chordLabel(d,Number($('key').value),style,loops[index][2])+'</span>').join('')
  document.querySelector('small').textContent=loops[index][0]+' · '+(spot||passes[pass]||'Original')
 }
@@ -422,7 +495,7 @@ function chords(){
 $('loop').onchange=()=>{
  reshuffle=true
  if(!playing)chords()
- else document.querySelector('small').textContent='Next bar · '+(loops[Number($('loop').value)]?.[0]||($('loop').value==='-2'?'Surprise':'Tour'))
+ else document.querySelector('small').textContent='Next bar · '+(loops[Number($('loop').value)]?.[0]||($('loop').value==='-3'?charts[style].name:$('loop').value==='-2'?'Surprise':'Tour'))
 }
 $('shuffle').onclick=()=>{
  $('loop').value='-2'
@@ -431,7 +504,10 @@ $('shuffle').onclick=()=>{
 $('key').onchange=chords
 $('style').onchange=()=>{manual=false;select($('style').selectedIndex)}
 function select(i){
+ const old=$('loop').value
  style=i
+ $('loop').innerHTML=(charts[i]?'<option value="-3">'+charts[i].name+'</option>':'')+commonOptions
+ $('loop').value=charts[i]?'-3':old==='-3'||!ctx?String(loops.length-1):old
  $('style').selectedIndex=i
  document.body.style.setProperty('--accent',styles[i].colors[0])
  document.body.style.setProperty('--glow',styles[i].glow)
@@ -451,8 +527,8 @@ new ResizeObserver(resize).observe(canvas)
 resize()
 function receive(now){
  while(visuals.length&&visuals[0].time<=now){
-   const {time,c,slot,events,loop,pass,spot}=visuals.shift()
-   if(!slot)showLoop(loop,pass,spot)
+   const {time,c,slot,events,loop,pass,spot,page}=visuals.shift()
+   if(!slot)showLoop(loop,pass,spot,page)
    if(!slot)Array.from($('progress').children).forEach((el,i)=>el.classList.toggle('on',i===c))
    for(const e of events)effects.push({...e,time:time+(e.delay||0),c,angle:slot*tau/16+c*.53})
  }
