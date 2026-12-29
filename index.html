@@ -32,6 +32,8 @@ main>*{transition:opacity .7s}
 .idle main>*{opacity:0}
 @media(max-width:580px){header,footer{font-size:12px}button{padding:10px 12px}.logo{width:26px;margin-right:4px}footer{flex-wrap:wrap}input{width:85px}}
 [hidden]{display:none!important}
+details{border-top:1px solid #ffffff24;padding:14px 0}
+summary{cursor:pointer;color:#e5ddff}
 </style>
 <canvas aria-hidden="true"></canvas>
 <main>
@@ -46,17 +48,26 @@ main>*{transition:opacity .7s}
 </main>
 <dialog id="panel">
 <div class="row"><h2>Settings</h2><button id="close" aria-label="Close settings">✕</button></div>
-<p>Changes stay in this tab and disappear on reload.</p>
-<label>Performance<select id="performanceStyle"><option>Ensemble</option><option>Original</option><option>Fountain Room</option></select></label>
-<div id="mixer">
-<label hidden id="waterLabel">Water drops<input id="water" type="range" value="0"></label>
-<label>Density<input id="density" type="range" value="65"></label>
-<p>Slide to zero to mute a part. Density changes the next phrase.</p>
-</div>
 <div id="fields"></div>
-<label>Motion<input id="motion" type="range" value="60"></label>
+<label>Performance<select id="performanceStyle"><option>Ensemble</option><option>Original</option><option>Fountain Room</option></select></label>
+<div id="solo"></div>
+<div id="mixer">
+<label>Density<input id="density" type="range" value="65"></label>
+<details><summary>Instrument levels</summary>
+<p>Slide to zero to mute. The piano starts alone.</p>
+<div id="levels"></div>
+<label hidden>Water drops<input id="water" type="range" value="0"></label>
+</details></div>
+<details><summary>Sound settings</summary>
 <label>Sustain<input id="sustain" type="range" value="55"></label>
-<p id="hint"></p>
+<div id="advanced"></div>
+<p>Changing the starting child or tuning restarts the piece.</p>
+</details>
+<details><summary>Visuals</summary>
+<div id="visual"></div>
+<label>Motion<input id="motion" type="range" value="60"></label>
+</details>
+<p>Settings stay in this tab until you reload.</p>
 <button id="done">Back to the scene</button>
 </dialog>
 <script>
@@ -64,17 +75,14 @@ const $=id=>document.getElementById(id)
 const menus={
  from:['Feeling now','Thoughtful','Restless','Calm','Joyful'],
  to:['Moving toward','Calm','Joy','Focus','Wonder'],
- scene:['Visuals','Aurora','Harmonic wheel','Stardust'],
- energy:['Energy colour','Automatic','Root · G','Sacral · A','Solar · B','Heart · C','Throat · D','Intuition · E','Crown · F♯'],
- sign:['Zodiac','None',...'Aries Taurus Gemini Cancer Leo Virgo Libra Scorpio Sagittarius Capricorn Aquarius Pisces'.split(' ')],
- mode:['Music','Explore','One finger','Two fingers'],
+ scene:['Scene','Aurora','Harmonic wheel','Stardust'],
  family:['Starting child','Child 1','Child 2','Child 3'],
  tune:['Tuning','A = 440 Hz','A = 432 Hz','Seven frequencies'],
  sound:['Instrument','Soft keys','Plucked strings'],
- pace:['Chord length','Mood tempo','2 seconds','4 seconds','6 seconds']
 }
 for(const [id,[label,...values]] of Object.entries(menus)){
- $('fields').insertAdjacentHTML('beforeend',(id==='mode'?'<hr>':'')+'<label>'+label+'<select id="'+id+'">'+values.map(x=>'<option>'+x+'</option>').join('')+'</select></label>')
+ const group={scene:'visual',family:'advanced',tune:'advanced',sound:'solo'}[id]||'fields'
+ $(group).insertAdjacentHTML('beforeend','<label>'+label+'<select id="'+id+'">'+values.map(x=>'<option>'+x+'</option>').join('')+'</select></label>')
 }
 const idx=id=>$(id).selectedIndex, amount=id=>$(id).value/100
 const names='C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ')
@@ -90,10 +98,10 @@ function hz(n){
 let step=0, chord=[0,3,6,9], previous=chord, playing=false, timer, audio, master, start=0, last=0
 const parts=['Piano','Cello','Harp','Flute']
 const channels={}, active=new Set()
-const ensemble=()=>idx('mode')===0&&idx('performanceStyle')!==1
+const ensemble=()=>idx('performanceStyle')!==1
 let motif,deadline=0
 parts.forEach((name,i)=>{
- $('mixer').insertAdjacentHTML('beforeend',
+ $('levels').insertAdjacentHTML('beforeend',
    '<label>'+name+'<input id="'+name+'" type="range" value="'+[76,48,48,40][i]+'"></label>')
  $(name).oninput=()=>{
    if(audio)channels[name].gain.setTargetAtTime(amount(name),audio.currentTime,.018)
@@ -182,19 +190,27 @@ function silence(){
 function tone(part,n,time,len,velocity){
  // Relative partial strengths, attack and hold shape each instrument.
  const [partials,attack,hold]={
-   Piano:[[1,.19,.075,.025],.035,.13],
+   Piano:[[1,.42,.18,.09,.04],.019,.18],
    Cello:[[1,.48,.26,.12,.08],.23,.78],
-   Harp:[[1,.34,.11,.045],.009,.06],
-   Flute:[[1,.095,.045],.085,.69]
+   Harp:[[1,.12,.34,.06,.12],.005,.028],
+   Flute:[[1,.06,.09],.16,.85]
  }[part]
  const peak=velocity*(.94+.1*Math.random())
  partials.forEach((level,i)=>{
    const o=audio.createOscillator(),g=audio.createGain()
    o.frequency.value=hz(n)*(i+1)
-   const top=peak*level
+   if(part==='Piano')o.frequency.value*=1+.00022*i*i
+   if(part==='Flute'){
+     // Bring in gentle vibrato after the attack.
+     for(let t=.18;t<len;t+=.025){
+       const cents=6*Math.min(1,(t-.18)*3)*Math.sin(2*Math.PI*4.8*t)
+       o.detune.linearRampToValueAtTime(cents,time+t)
+     }
+   }
+   const top=peak*level*(part==='Harp' ? .77:1)
    g.gain.setValueAtTime(0,time)
    g.gain.linearRampToValueAtTime(top,time+Math.min(attack,len*.25))
-   g.gain.exponentialRampToValueAtTime(top*hold/(1+i*.25),time+len*.72)
+   g.gain.exponentialRampToValueAtTime(top*hold/(1+i*.25),time+len*(part==='Harp' ? .45:part==='Piano' ? .65/(1+.24*i):.72))
    g.gain.linearRampToValueAtTime(0,time+len)
    o.connect(g).connect(channels[part])
    launch(o,time,len)
@@ -295,10 +311,9 @@ function arrange(notes,bar,at,duration){
  const rest=phase===line.length
  const bassVoice=section===2||section===4?1:0
  if(part>=2&&part<arc-2&&!rest&&(phase!==line.length-1||density>.75))play('Cello',36+notes[bassVoice],0,8,.112)
- const keys=[48+notes[0],48+notes[2],60+notes[1],60+notes[3]]
+ const keys=[48+notes[0],48+notes[2],48+notes[3],60+notes[1]]
  if(section===2||section===4)keys.reverse()
- if(mood===3||section===3)keys[1]+=12
- if(mood===0&&section!==3)keys[3]-=12
+ if(section===3)keys[1]+=12
  keys.forEach((key,i)=>{
    if((i===3&&density<.32)||(rest&&part!==arc-1&&i>1))return
    const spread=moods[mood].spacing*.65+spacing*.35
@@ -311,7 +326,7 @@ function arrange(notes,bar,at,duration){
    const stride=[1.45,.95,1.25,1.55][mood]
    for(let i=0;i<count;i++){
      const v=mood===2?[0,2,1,2,0][i]:pattern[phase%3===2?pattern.length-1-i:i]
-     play('Harp',(mood===3&&i%2?72:60)+notes[v],.75+i*stride,3,.063-i*.005)
+     play('Harp',(mood===3||i%3!==0?72:60)+notes[v],.75+i*stride,3,.063-i*.005)
    }
    if(fountain()&&!melody)play('Harp',72+notes[0],6.75,1.25,.026)
  }
@@ -332,12 +347,6 @@ function arrange(notes,bar,at,duration){
 const recentChords=[]
 function next(){
  const home=[0,3,6,9].map(n=>n+familyAt(step))
- if(idx('mode')){
-   const shift=[1,0,-1,0][step%4]
-   home[2]+=shift
-   if(idx('mode')===2)home[3]+=shift
-   return home
- }
  // Alternate excursions with home. Prefer G major tones and the selected centre.
  if(ensemble()){
    if(!step)recentChords.length=0
@@ -368,7 +377,7 @@ function next(){
      if(Math.max(...jumps)>1||jumps.filter(Boolean).length>2||!jumps.some(Boolean))continue
    }
    const fit=c.filter(n=>ensemble()?moods[idx('to')].scale.includes(pitch(n-idx('family'))):centers.includes(pitch(n))).length
-   const weight=2**fit*(c.map(pitch).includes(centers[idx('energy')])?5:1)
+   const weight=2**fit
    // Discourage immediate backtracking without forbidding a familiar resolution.
    const age=ensemble()?recentChords.indexOf(c.join()):-1
    const penalty=age<0?1:age<2?12:3
@@ -391,10 +400,10 @@ function voice(n,time,length){
 const journey=()=>audio?Math.min(1,(audio.currentTime-start)/90):0
 function tick(){
  const t=journey()
- const seconds=idx('mode')?2:([0,2,4,6][idx('pace')]||[4,2.4,6,3][idx('from')]*(1-t)*.55+[6,2.6,4,5][idx('to')]*(.45+.55*t))
+ const seconds=[5.8,4.6,7,5][idx('from')]*(1-t)*.55+[7,4.5,5.6,6.6][idx('to')]*(.45+.55*t)
  previous=chord;chord=next();step++;last=audio.currentTime
  if(ensemble())arrange(chord,step-1,last+.03,seconds)
- else chord.forEach((n,i)=>voice(48+n+(idx('mode')?0:[0,12,0,12][i]),last+.025+i*(idx('mode')?0:.095),seconds))
+ else chord.forEach((n,i)=>voice(48+n+[0,12,0,12][i],last+.025+i*.095,seconds))
  $('notes').textContent='Child '+(familyAt(step-1)+1)+'　·　'+chord.map(n=>names[pitch(n)]).join('　')
  deadline=last+seconds
  timer=setTimeout(tick,Math.max(0,deadline-audio.currentTime)*1000)
@@ -402,19 +411,16 @@ function tick(){
 function update(){
  switchRoom()
  $('mixer').hidden=!ensemble()
- $('performanceStyle').disabled=!!idx('mode')
  $('sound').parentElement.hidden=ensemble()
- $('pace').parentElement.hidden=!!idx('mode')
  $('title').textContent=['Drift into calm','Find your joy','Settle into focus','Wander in wonder'][idx('to')]
  $('status').textContent='0'+(1+idx('scene'))+'　 /　'+$('scene').value
  $('info').textContent=$('from').value+'　→　'+$('to').value+'　·　'+(fountain()?'Fountain Room':ensemble()?'Ensemble':$('sound').value)
- $('hint').textContent='Ensemble and Fountain Room visit all three children and return to the starting child. Changing the destination restarts the piece. Energy colour favours its note in Explore. Exercises always use the original solo sound. Exercises use two seconds per chord. Seven frequencies uses interpolated pitches for the five missing notes.'
 }
-$('sign').onchange=()=>{$('family').selectedIndex=Math.max(0,idx('sign')-1)%3}
-$('performanceStyle').onchange=$('fields').onchange=e=>{
+$('panel').onchange=e=>{
+ if(e.target.tagName!=='SELECT')return
  update()
  if(['from','to'].includes(e.target.id)&&audio)start=audio.currentTime
- if((e.target.id==='to'&&ensemble())||['performanceStyle','family','mode','tune','sound','pace','sign'].includes(e.target.id)){
+ if((e.target.id==='to'&&ensemble())||['performanceStyle','family','tune','sound'].includes(e.target.id)){
    silence()
    step=0
    if(playing){clearTimeout(timer);tick()}
@@ -478,7 +484,7 @@ function draw(now){
  frame=now
  const t=clock, r=Math.min(w*.41,h*.36),scene=idx('scene')
  const age=audio?audio.currentTime-last:10
- const hue=idx('energy')?hues[centers[idx('energy')]]:[260,340,170,40][idx('from')]*(1-journey())+[204,28,173,280][idx('to')]*journey()
+ const hue=[260,340,170,40][idx('from')]*(1-journey())+[204,28,173,280][idx('to')]*journey()
  ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation='lighter'
  glow(w*.32,h*.48,r*1.65,hue,.17)
  glow(w*.75,h*.53,r*1.6,hue+85,.14)
@@ -495,7 +501,7 @@ function draw(now){
    }
  }
  const points=chord.map((n,i)=>{
-   const elapsed=age-(idx('mode')?0:i*(ensemble()?0:.095))-.025
+   const elapsed=age-(ensemble()?0:i*.095)-.025
    const pulse=elapsed<0?0:m*Math.exp(-elapsed*1.6)
    const pos=n+(previous[i]-n)*(m?Math.exp(-Math.max(0,elapsed)*6):0)
    const a=scene===1?pos*tau/12:i*tau/4+t*.32+pos*.065
