@@ -1,618 +1,270 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
-<title>Sound Colour Mood</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groove · Sound Colour Mood</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080919;color:#faf5ff;font:15px system-ui}
-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-main{position:relative;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(16px,4vw,48px)}
-header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header{font-weight:550;letter-spacing:-.4px}
-.logo{vertical-align:middle;margin-right:10px}
-button,select{cursor:pointer;color:inherit;font:inherit;border:1px solid #ffffff36;background:#17172cbb;border-radius:32px;padding:12px 19px}
-button:hover,select:hover{border-color:#d6c3ff}
-section{text-align:center;align-self:center;padding:35px 0}
-small{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#d4cbef}
-h1{font:normal clamp(48px,8vw,108px)/1 Georgia;letter-spacing:-.055em;margin:18px 0;text-shadow:0 2px 25px #070921}
-p{color:#cecbe1;line-height:1.55}
-#play{background:#fff7ed;color:#201834;font-weight:600;padding:16px 27px;margin-top:12px}
-footer{font-size:13px;color:#ddd9ef}
-input{accent-color:#e1cfff;width:110px}
-dialog{background:#14142afd;color:inherit;border:1px solid #ffffff24;border-radius:24px;width:min(395px,94vw);margin:auto 2vw auto auto;padding:24px;max-height:94svh}
-dialog::backdrop{background:#04041a66}
-h2{font:32px Georgia;margin:0}
-dialog label{display:flex;justify-content:space-between;align-items:center;margin:15px 0;font-size:14px}
-select{background:#24243e;padding:9px;width:55%}
-dialog p{font-size:13px}
-hr{border:0;border-top:1px solid #ffffff20;margin:20px 0}
-main>*{transition:opacity .7s}
-.idle main>*{opacity:0}
-@media(max-width:580px){header,footer{font-size:12px}button{padding:10px 12px}.logo{width:26px;margin-right:4px}footer{flex-wrap:wrap}input{width:85px}}
-[hidden]{display:none!important}
-details{border-top:1px solid #ffffff24;padding:14px 0}
-summary{cursor:pointer;color:#e5ddff}
+body{margin:0;color:#fff9e9;background:#10131c;font:15px system-ui;--accent:#a7f8ad;--glow:#163c39}
+main{min-height:100svh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 43%,var(--glow),transparent 66%);padding:clamp(16px,3vw,40px)}
+header,nav,footer,.mix,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:650;letter-spacing:-.4px}
+i{width:29px;height:29px;border:2px solid var(--accent);border-radius:50%;box-shadow:inset 0 0 0 4px #151923,inset 0 0 0 6px var(--accent);background:var(--accent)}
+a{color:#d2d7dd;font-size:13px;text-underline-offset:5px}
+nav{justify-content:center;flex-wrap:wrap;margin:20px auto 0;gap:6px}
+button,select{cursor:pointer;border:1px solid #ffffff36;color:inherit;background:#161923;border-radius:28px;font:inherit;padding:11px 20px}
+button:hover,select:hover{border-color:var(--accent)}
+button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,#10131c)}
+section{position:relative;flex:1;min-height:310px;display:grid;place-items:center}
+canvas{position:absolute;width:100%;height:100%;inset:0}
+.center{position:relative;text-align:center;pointer-events:none}
+small{font-size:10px;text-transform:uppercase;letter-spacing:3px;color:var(--accent)}
+h1{font:italic 600 clamp(40px,7vmin,82px)/1 Georgia;margin:9px 0 16px;letter-spacing:-.06em}
+#play{pointer-events:auto;background:var(--accent);color:#10131c;font-weight:650;padding:12px 25px}
+#progress{display:flex;justify-content:center;gap:8px;margin:0 auto 22px}
+#progress span{width:58px;text-align:center;padding:8px;color:#c3c6d5;border-bottom:3px solid #ffffff20}
+#progress .on{color:var(--accent);border-color:var(--accent)}
+footer{justify-content:center;flex-wrap:wrap;gap:24px}
+label{display:flex;align-items:center;gap:9px;color:#cbd1d9;font-size:13px}
+input{width:112px;accent-color:var(--accent)}
+select{padding:7px 12px;color:white}
+output{min-width:57px;font-variant-numeric:tabular-nums;color:#fff}
+#error{text-align:center}
+@media(max-width:620px){header,button{font-size:13px}a{font-size:11px}button{padding:10px 12px}footer{gap:12px}input{width:90px}nav{margin-top:24px}#progress{margin-bottom:16px}}
 </style>
-<canvas aria-hidden="true"></canvas>
 <main>
-<header><span><svg class="logo" width="38" height="38" viewBox="0 0 40 40" fill="none" stroke-width="2"><circle cx="13" cy="21" r="11" stroke="#77ebe8"/><circle cx="26" cy="21" r="11" stroke="#f59bc7"/><circle cx="20" cy="12" r="11" stroke="#c7a6ff"/></svg>Sound Colour Mood</span>
-<button id="settings">☷　Settings</button></header>
-<section><small id="status">01　 /　 Aurora</small>
-<h1 id="title">Drift into calm</h1>
-<p id="info">Four voices, moving one note at a time.</p>
-<button id="play">▶　Begin experience</button></section>
-<footer><span id="notes">Child 1　·　C　D♯　F♯　A</span>
-<div class="row"><label for="volume">Volume</label><input id="volume" type="range" value="38"><button id="full" aria-label="Toggle fullscreen">⛶</button></div></footer>
+<header><div class="brand"><i></i>Sound Colour Mood</div><a href="experiments.html">Earlier experiments ↗</a></header>
+<nav aria-label="Style"><button>Reggae</button><button>Hip-hop</button><button>Jazz</button></nav>
+<section>
+<canvas aria-hidden="true"></canvas>
+<div class="center"><small>Experiment 09</small><h1>Groove</h1><button id="play">▶　Play</button></div>
+</section>
+<div id="progress" aria-label="Chord progression"></div>
+<footer>
+<label>Tempo <input id="tempo" type="range" min="60" max="140" value="76"><output id="bpm">76 BPM</output></label>
+<label>Key <select id="key"></select></label>
+<label>Volume <input type="range" id="volume" value="30"></label>
+</footer>
+<div id="error" role="alert"></div>
 </main>
-<dialog id="panel">
-<div class="row"><h2>Settings</h2><button id="close" aria-label="Close settings">✕</button></div>
-<div id="fields"></div>
-<label>Performance<select id="performanceStyle"><option>Ensemble</option><option>Original</option><option>Fountain Room</option><option selected>Stillness</option></select></label>
-<div id="solo"></div>
-<div id="mixer">
-<label>Density<input id="density" type="range" value="65"></label>
-<details><summary>Instrument levels</summary>
-<p>Slide to zero to mute. The piano starts alone.</p>
-<div id="levels"></div>
-<label hidden>Water drops<input id="water" type="range" value="0"></label>
-</details></div>
-<details id="soundOptions"><summary>Sound settings</summary>
-<label>Sustain<input id="sustain" type="range" value="55"></label>
-<div id="advanced"></div>
-<p>Changing the starting child or tuning restarts the piece.</p>
-</details>
-<details><summary>Visuals</summary>
-<div id="visual"></div>
-<label>Motion<input id="motion" type="range" value="60"></label>
-</details>
-<p>Settings stay in this tab until you reload.</p>
-<button id="done">Back to the scene</button>
-</dialog>
 <script>
 const $=id=>document.getElementById(id)
-const menus={
- from:['Feeling now','Thoughtful','Restless','Calm','Joyful'],
- to:['Moving toward','Calm','Joy','Focus','Wonder'],
- scene:['Scene','Aurora','Harmonic wheel','Stardust'],
- family:['Starting child','Child 1','Child 2','Child 3'],
- tune:['Tuning','A = 440 Hz','A = 432 Hz','Seven frequencies'],
- sound:['Instrument','Soft keys','Plucked strings'],
-}
-for(const [id,[label,...values]] of Object.entries(menus)){
- const group={scene:'visual',family:'advanced',tune:'advanced',sound:'solo'}[id]||'fields'
- $(group).insertAdjacentHTML('beforeend','<label>'+label+'<select id="'+id+'">'+values.map(x=>'<option>'+x+'</option>').join('')+'</select></label>')
-}
-const idx=id=>$(id).selectedIndex, amount=id=>$(id).value/100
-const names='C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ')
-const hues=[151,180,212,239,268,277,290,355,15,32,44,55]
-const centers=[null,7,9,11,0,2,4,6]
-const pitch=n=>(n+12)%12
-// MIDI 60 is middle C. Fill unspecified pitches by geometric interpolation.
-const custom=[512,Math.sqrt(512*576),576,Math.sqrt(576*640),640,Math.sqrt(640*720),720,768,Math.sqrt(768*864),864,Math.sqrt(864*960),960]
-function hz(n){
- return idx('tune')===2?custom[pitch(n)]*2**(Math.floor(n/12)-6):
- [440,432][idx('tune')]*2**((n-69)/12)
-}
-let step=0, chord=[0,3,6,9], previous=chord, playing=false, timer, audio, master, start=0, last=0
-const parts=['Piano','Cello','Harp','Flute']
-const channels={}, active=new Set()
-const still=()=>idx('performanceStyle')===3
-// MIDI pitch, entrance, release start, end. Common tones remain continuous.
-const padScore=[
- [48,0,49,56],[55,0,49,56],[64,0,30,39],[69,0,15,23],
- [62,17,49,56],[57,33,49,56],
- [41,60,90,98],[53,60,76,84],[60,60,109,119],[57,60,89,97],
- [64,78,109,119],[48,91,109,119],[55,93,109,119]
+const tau=2*Math.PI, rate=24000
+const roots=[0,7,9,5], names='C D♭ D E♭ E F G♭ G A♭ A B♭ B'.split(' ')
+const voicing=[[60,64,67],[59,62,67],[60,64,69],[60,65,69]]
+const styles=[
+ {bpm:76,swing:0,colors:['#a7f8ad','#ffcd63','#ff795f','#64e8dc'],glow:'#163c39',
+  kick:[8],snare:[8],hat:[0,2,4,6,8,10,12,14],keys:[2,6,10,14],bass:[[0,0,3],[5,7,2],[8,0,4],[14,12,1.5]]},
+ {bpm:86,swing:.16,colors:['#f6abdb','#a499ff','#ff825e','#78cbff'],glow:'#392248',
+  kick:[0,6,10],snare:[4,12],hat:[0,2,3,6,8,10,14],keys:[0,7,10],bass:[[0,0,5],[6,12,1.7],[10,0,5]]},
+ {bpm:112,swing:0,colors:['#ffce74','#ff8169','#96c8ff','#ed93d4'],glow:'#49302d',
+  kick:[0,8],snare:[4,12],hat:[0,4,6,8,12,14],keys:[0,6,12],bass:[[0,0,3.8],[4,4,3.7],[8,7,3.8],[12,12,3.6]]}
 ]
-function renderPad(emit){
- for(const [key,begin,release,end] of padScore){
-   const f=440*2**((key-69)/12)
-   for(const [ratio,strength] of [[1,1],[2,.131],[3,.041],[1.002,.155]]){
-     const level=.061*strength*(key>60 ? .68 : 1)
-     const curve=new Float32Array((end-begin)*20+1)
-     for(let i=0;i<curve.length;i++){
-       const t=begin+i/20
-       const x=Math.min(1,(t-begin)/6,(end-t)/(end-release))
-       curve[i]=level*x*x*(3-2*x)*(.93+.07*Math.sin(t*.29+key))
-     }
-     emit(f*ratio,begin,end,curve)
+// A sixteenth-note grid. Swing delays alternate sixteenths in hip-hop,
+// and the second eighth of each beat in jazz.
+function pattern(style,bar,s,key){
+ const p=styles[style],c=bar%4,events=[]
+ const root=36+roots[c]+key
+ const add=(part,n,length,gain)=>events.push({part,n,length,gain})
+ if(p.kick.includes(s)||(style===1&&bar%2&&s===15))add('kick',0,.9,style===2?.37:.76)
+ if(p.snare.includes(s))add('snare',0,.85,style===1?.46:.31)
+ if(p.hat.includes(s))add('hat',0,.48,s%4?.155:.105)
+ for(const [at,n,len] of p.bass)if(s===at){
+   const interval=style===2&&s===4&&c===2?3:n
+   add('bass',root+interval,len,.51)
+ }
+ if(p.keys.includes(s)){
+   const notes=voicing[c].map(n=>n+key)
+   if(style===2)notes.push([71,65,67,64][c]+key)
+   for(const n of notes)add('keys',n,style===0?.75:style===1?(s===0?5.8:2.4):1.65,.21)
+ }
+ if(bar%2===1){
+   const times=style===0?[9,12,15]:style===1?[3,9,14]:[2,8,10]
+   const i=times.indexOf(s)
+   if(i>=0)add('fill',voicing[c][(bar%8<4?[1,2,0]:[2,0,1])[i]]+key+12,1.6,.145)
+ }
+ return events
+}
+function onset(style,s){return s+(style===2&&s%4===2?2/3:styles[style].swing*(s%2))}
+// Render short instrument samples once, then reuse them at score time.
+function sample(part,n,style){
+ const duration={kick:.46,snare:.22,hat:.088,bass:1.75,keys:1.8,fill:.75}[part]
+ const data=new Float32Array(Math.ceil(duration*rate))
+ const f=440*2**((n-69)/12)
+ let prev=0
+ for(let i=0;i<data.length;i++){
+   const t=i/rate,x=tau*f*t,noise=Math.random()*2-1
+   const high=(noise-prev)*.5
+   prev=noise
+   let y
+   switch(part){
+    case 'kick':y=Math.sin(tau*(49*t+2.35*(1-Math.exp(-48*t))))*Math.exp(-11*t);break
+    case 'snare':y=(.63*high+.25*noise+.34*Math.sin(1194*t))*Math.exp(-21*t);break
+    case 'hat':y=high*Math.exp(-52*t);break
+    case 'bass':y=(Math.sin(x)+.28*Math.sin(2*x)+.13*Math.sin(3*x))*Math.exp(-(style===2?4:1.35)*t);break
+    case 'keys':
+     if(style===0)y=(Math.sin(x)+.48*Math.sin(2*x)+.24*Math.sin(3*x))*Math.exp(-12*t)
+     if(style===1)y=Math.sin(x+.78*Math.sin(2*x)*Math.exp(-7*t))*Math.exp(-2.2*t)
+     if(style===2)y=(Math.sin(x)+.31*Math.sin(2.001*x)+.18*Math.sin(3*x)*Math.exp(-10*t))*Math.exp(-4*t)
+     break
+    case 'fill':y=Math.sin(x+.35*Math.sin(3*x)*Math.exp(-13*t))*Math.exp(-6*t)
    }
+   data[i]=y*Math.min(1,t/(part==='bass'?.013:.003),(duration-t)/.03)
+ }
+ return data
+}
+let style=0,ctx,master,bus,playing=false,manual=false,bar=0,slot=0,next=0,timer
+const cache=new Map(), visuals=[]
+function sound(event,time,unit){
+ const {part,n,gain,length}=event
+ const id=[style,part,n].join('/')
+ if(!cache.has(id)){
+   const data=sample(part,n,style),buffer=ctx.createBuffer(1,data.length,rate)
+   buffer.copyToChannel(data,0);cache.set(id,buffer)
+ }
+ const source=ctx.createBufferSource(),env=ctx.createGain()
+ source.buffer=cache.get(id)
+ const end=time+Math.min(source.buffer.duration,length*unit)
+ env.gain.setValueAtTime(gain,time)
+ env.gain.setValueAtTime(gain,end-Math.min(.055,(end-time)*.35))
+ env.gain.linearRampToValueAtTime(0,end)
+ source.connect(env).connect(bus)
+ source.start(time);source.stop(end)
+}
+function schedule(){
+ const unit=15/Number($('tempo').value)
+ if(next<ctx.currentTime-.05)next=ctx.currentTime+.03
+ while(next<ctx.currentTime+.14){
+   const time=next+(onset(style,slot)-slot)*unit
+   const events=pattern(style,bar,slot,Number($('key').value))
+   for(const e of events)sound(e,time,unit)
+   if(events.length||slot===0)visuals.push({time,events,c:bar%4,slot})
+   next+=unit
+   if(++slot===16){slot=0;bar++}
  }
 }
-function beginStill(){
- const origin=audio.currentTime+.08
- deadline=origin+120
- step=1
- renderPad((frequency,begin,end,curve)=>{
-   const o=audio.createOscillator(),g=audio.createGain()
-   o.frequency.value=frequency
-   g.gain.setValueCurveAtTime(curve,origin+begin,end-begin)
-   o.connect(g).connect(master)
-   launch(o,origin+begin,end-begin)
- })
- followStill()
-}
-function followStill(){
- const left=deadline-audio.currentTime
- const seconds=Math.max(0,Math.min(120,Math.ceil(left)))
- $('notes').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' remaining'
- if(left>0){timer=setTimeout(followStill,250);return}
- step=0
- playing=false
- $('play').textContent='▶　Play again'
- wake()
-}
-const ensemble=()=>!still()&&idx('performanceStyle')!==1
-let motif,deadline=0
-parts.forEach((name,i)=>{
- $('levels').insertAdjacentHTML('beforeend',
-   '<label>'+name+'<input id="'+name+'" type="range" value="'+[76,48,48,40][i]+'"></label>')
- $(name).oninput=()=>{
-   if(audio)channels[name].gain.setTargetAtTime(amount(name),audio.currentTime,.018)
- }
-})
-const fountain=()=>ensemble()&&idx('performanceStyle')===2
-let waterBus, savedMix
-function waterLevel(){
- if(waterBus)waterBus.gain.setTargetAtTime(fountain() ? 0.48*amount('water')**1.5:0,audio.currentTime,.12)
-}
-$('water').oninput=waterLevel
-function switchRoom(){
- const sliders=['density','motion','sustain','Piano','Cello','Harp','Flute']
- if(fountain()&&!savedMix){
-   savedMix=sliders.map(id=>$(id).value)
-   const mix=[92,matchMedia('(prefers-reduced-motion: reduce)').matches?0:88,96,66,43,58,32]
-   sliders.forEach((id,i)=>$(id).value=mix[i])
- }else if(!fountain()&&savedMix){
-   sliders.forEach((id,i)=>$(id).value=savedMix[i])
-   savedMix=null
- }
- parts.forEach(name=>$(name).oninput())
- $('water').parentElement.hidden=!fountain()
- waterLevel()
-}
-// Isolated drops with silent gaps. No continuous noise bed.
-function setupWater(){
- waterBus=audio.createGain()
- waterBus.gain.value=0
- waterBus.connect(master)
- const rate=audio.sampleRate
- const buffer=audio.createBuffer(2,12*rate,rate)
- for(let at=.5;at<11.6;at+=1.2+Math.random()*1.7){
-   const offset=Math.floor(at*rate)
-   const freq=460+Math.random()*360
-   const pan=.3+.4*Math.random()
-   for(let side=0;side<2;side++){
-     const data=buffer.getChannelData(side)
-     const gain=.012*(side?pan:1-pan)
-     for(let k=0;k<.36*rate;k++){
-       const t=k/rate
-       const envelope=(1-Math.exp(-380*t))*Math.exp(-25*t)
-       data[offset+k]=gain*envelope*Math.sin(2*Math.PI*freq*t*(1+.55*t))
-     }
-   }
- }
- const stream=audio.createBufferSource()
- stream.buffer=buffer
- stream.loop=true
- stream.connect(waterBus)
- stream.start()
- waterLevel()
-}
-function setupRoom(){
- const room=audio.createConvolver(), wet=audio.createGain()
- const impulse=audio.createBuffer(2,Math.floor(audio.sampleRate*1.65),audio.sampleRate)
- for(let side=0;side<2;side++){
-   const data=impulse.getChannelData(side)
-   for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length)**3
- }
- room.buffer=impulse
- wet.gain.value=.16
- room.connect(wet).connect(master)
- parts.forEach((name,i)=>{
-   const gain=channels[name]=audio.createGain(),pan=audio.createStereoPanner()
-   gain.gain.value=amount(name)
-   pan.pan.value=[-.13,.06,.33,-.28][i]
-   gain.connect(pan).connect(master)
-   pan.connect(room)
- })
-}
-function launch(o,time,length){
- active.add(o)
- o.onended=()=>active.delete(o)
- o.start(time)
- o.stop(time+length)
-}
-function silence(){
- if(!audio)return
- const now=audio.currentTime
- for(const o of active)o.stop(now+.025)
- master.gain.cancelScheduledValues(now)
- master.gain.setTargetAtTime(0,now,.004)
- master.gain.setTargetAtTime(amount('volume'),now+.025,.014)
-}
-function tone(part,n,time,len,velocity){
- // Relative partial strengths, attack and hold shape each instrument.
- const [partials,attack,hold]={
-   Piano:[[1,.42,.18,.09,.04],.019,.18],
-   Cello:[[1,.48,.26,.12,.08],.23,.78],
-   Harp:[[1,.12,.34,.06,.12],.005,.028],
-   Flute:[[1,.06,.09],.16,.85]
- }[part]
- const peak=velocity*(.94+.1*Math.random())
- partials.forEach((level,i)=>{
-   const o=audio.createOscillator(),g=audio.createGain()
-   o.frequency.value=hz(n)*(i+1)
-   if(part==='Piano')o.frequency.value*=1+.00022*i*i
-   if(part==='Flute'){
-     // Bring in gentle vibrato after the attack.
-     for(let t=.18;t<len;t+=.025){
-       const cents=6*Math.min(1,(t-.18)*3)*Math.sin(2*Math.PI*4.8*t)
-       o.detune.linearRampToValueAtTime(cents,time+t)
-     }
-   }
-   const top=peak*level*(part==='Harp' ? .77:1)
-   g.gain.setValueAtTime(0,time)
-   g.gain.linearRampToValueAtTime(top,time+Math.min(attack,len*.25))
-   g.gain.exponentialRampToValueAtTime(top*hold/(1+i*.25),time+len*(part==='Harp' ? .45:part==='Piano' ? .65/(1+.24*i):.72))
-   g.gain.linearRampToValueAtTime(0,time+len)
-   o.connect(g).connect(channels[part])
-   launch(o,time,len)
- })
-}
-// Each 60-bar arc introduces a theme, develops it, then brings it back.
-const themes=[[0,2,1,0],[1,2,3,1],[2,1,0,1],[0,1,3,2],[2,3,1,2],[1,0,2,1]]
-// Plan a whole line before playback. Degrees refer to ordered chord tones,
-// so the contour survives even when the underlying harmony changes.
-const lengths=[8,10,6,12,8,10]
-const rhythms=[[0,3,5],[0,2,3.5,6],[0,4.5],[0,1.5,4,6],[0,3.5,6],[0,2.5,5.5]]
-let line=[],lineStart=0,previousDegree=1
-function composeLine(section,theme){
- const size=lengths[section],variant=Math.floor(Math.random()*rhythms.length)
- const plan=[]
- let degree=previousDegree
- for(let b=0;b<size;b++){
-   const closing=b===size-1
-   const response=b>=size/2
-   const rhythm=closing?[0,2.5]:rhythms[(variant+b*2+Math.floor(b/3)+section)%rhythms.length]
-   const pitches=[]
-   for(let i=0;i<rhythm.length;i++){
-     const index=(i+b)%4
-     const shape=theme[response?3-index:index]
-     const arch=Math.sin(Math.PI*(b+i/rhythm.length)/size)
-     let target=shape+Math.round(arch*2)
-     if(section===2||section===4)target=5-target
-     if(closing)target=i===0?2:1
-     // Continue from the previous note, including across bar lines.
-     const limit=i===0?1:2
-     let delta=Math.max(-limit,Math.min(limit,target-degree))
-     if(!delta&&!closing&&i>0)delta=degree>=3?-1:1
-     degree+=delta
-     pitches.push(degree)
-   }
-   plan.push({rhythm,pitches,closing})
- }
- previousDegree=degree
- return plan
-}
-const sections=[
- // dynamics, piano spacing and harp order
- [.88,.10,[0,2,1,3,2]],
- [.96,.58,[1,2,3,2,0]],
- [.76,1.30,[3,1,2,0]],
- [1,.23,[0,1,3,2,1]],
- [.83,.86,[2,3,1,0]],
- [.91,.12,[0,2,1,3,2]]
-]
-const arc=lengths.reduce((sum,n)=>sum+n+1,0)
-// The first child sets the reference pitch. Each destination has a recurring
-// chord and a scale used to prefer neighbours, with room for chromatic motion.
-const moods=[
- {anchor:[0,3,7,9],scale:[0,2,3,5,7,9,10],spacing:.55,theme:0},
- {anchor:[0,4,7,9],scale:[0,2,4,5,7,9,11],spacing:.12,theme:1},
- {anchor:[0,3,7,10],scale:[0,2,3,5,7,8,10],spacing:.25,theme:2},
- {anchor:[0,4,6,9],scale:[0,2,4,6,7,9,11],spacing:1.05,theme:4}
-]
-const routes=[[0,1,2,1,0,0],[1,0,1,2,1,1],[2,1,0,1,2,2]]
-function position(bar){
- let phase=bar%arc,section=0
- while(phase>lengths[section])phase-=lengths[section++]+1
- return {phase,section}
-}
-function familyAt(bar){
- const start=idx('family')
- if(!ensemble())return start
- const family=routes[start][position(bar).section]
- return start===1&&idx('to')%2?2-family:family
-}
-function anchorAt(bar){
- return moods[idx('to')].anchor.map(n=>n+familyAt(bar))
-}
-function arrange(notes,bar,at,duration){
- const density=amount('density'),part=bar%arc,mood=idx('to')
- const {phase,section}=position(bar)
- const [volume,spacing,pattern]=sections[section]
- if(bar===0||!motif){
-   motif=themes[moods[mood].theme]
-   previousDegree=1
- }else if(bar%arc===0){
-   const choices=themes.filter(theme=>theme!==motif)
-   motif=choices[Math.floor(Math.random()*choices.length)]
- }
- if(phase===0||lineStart!==bar-phase){
-   lineStart=bar-phase
-   line=composeLine(section,motif)
- }
- const ring=.66+.34*amount('sustain')
- // Thin out at both ends of each piece. Allow an early piano response
- // before the flute enters, so the opening melody continues uninterrupted.
- const swell=(.73+.27*Math.min(1,part/7,(arc-1-part)/7))*volume*(.86+.14*Math.sin(Math.PI*phase/line.length))
- const play=(instrument,key,beat,length,level,lead=false)=>{
-   if(part>=arc-2&&instrument!=='Piano')return
-   const offset=beat*duration/8+(beat>0?Math.random()*.018:0)
-   tone(instrument,key,at+offset,Math.min(length*duration/8,duration-offset)*(lead ? .92+.08*ring : ring),level*swell)
- }
- const rest=phase===line.length
- const bassVoice=section===2||section===4?1:0
- if(part>=2&&part<arc-2&&!rest&&(phase!==line.length-1||density>.75))play('Cello',36+notes[bassVoice],0,8,.112)
- const keys=[48+notes[0],48+notes[2],48+notes[3],60+notes[1]]
- if(section===2||section===4)keys.reverse()
- if(section===3)keys[1]+=12
- keys.forEach((key,i)=>{
-   if((i===3&&density<.32)||(rest&&part!==arc-1&&i>1))return
-   const spread=moods[mood].spacing*.65+spacing*.35
-   play('Piano',key,i*spread,part===arc-1?5:7,.073-i*.007)
- })
- if(rest)return
- const melody=density>.25&&part<arc-2
- if(part>=3&&part<arc-4&&density>.12&&(phase+section)%4!==0){
-   const count=Math.min(pattern.length,2+Math.floor(density*4))
-   const stride=[1.45,.95,1.25,1.55][mood]
-   for(let i=0;i<count;i++){
-     const v=mood===2?[0,2,1,2,0][i]:pattern[phase%3===2?pattern.length-1-i:i]
-     play('Harp',(mood===3||i%3!==0?72:60)+notes[v],.75+i*stride,3,.063-i*.005)
-   }
-   if(fountain()&&!melody)play('Harp',72+notes[0],6.75,1.25,.026)
- }
- // Pass the contour to the piano in the quieter middle passage.
- if(melody){
-   const {rhythm,pitches,closing}=line[phase]
-   const scale=[60+notes[1],60+notes[2],60+notes[3],72+notes[0],72+notes[1],72+notes[2]]
-   const piano=part<5||part>=arc-6||mood===2&&section!==3||section===2||(section===4&&phase>=line.length/2)
-   const count=mood===0||density<.5?Math.min(3,rhythm.length):rhythm.length
-   for(let i=0;i<count;i++){
-     const end=i===count-1?(closing?6.5:8):rhythm[i+1]
-     const level=(closing ? .052 : .066)*(i===0?1:.92)
-     play(piano?'Piano':'Flute',scale[pitches[i]],rhythm[i],end-rhythm[i]-.035,level,true)
-   }
- }else if(phase===3||phase===6)play('Piano',keys[2],5,3,.046)
-}
-
-const recentChords=[]
-function next(){
- const home=[0,3,6,9].map(n=>n+familyAt(step))
- // Alternate excursions with home. Prefer G major tones and the selected centre.
- if(ensemble()){
-   if(!step)recentChords.length=0
-   else{
-     recentChords.unshift(chord.join())
-     recentChords.length=Math.min(5,recentChords.length)
-   }
-   const {phase,section}=position(step)
-   const end=lengths[section]
-   const direction=familyAt(step+end-phase+1)-familyAt(step)
-   // Approach a shared chord from home. Two voices move now and the
-   // remaining two can move on the far side of the family boundary.
-   if(direction&&phase===end-1)return home
-   if(direction&&phase===end)return home.map((n,i)=>n+(i%2===0?direction:0))
-   if(phase===0&&step%arc!==0&&familyAt(step-1)!==familyAt(step))return home
-   if(phase===0||phase===end)return anchorAt(step)
-   if(phase===end-1)return home
- }else if(step%2)return home
- const options=[]
- for(let code=0;code<81;code++){
-   const delta=home.map((_,i)=>Math.floor(code/3**i)%3-1)
-   const count=delta.filter(Boolean).length
-   if(!count||count>2)continue
-   const c=home.map((n,i)=>n+delta[i])
-   if(c.some((n,i)=>[1,11].includes(pitch(n-c[(i+1)%4]))))continue
-   if(ensemble()&&step){
-     const jumps=c.map((n,i)=>Math.abs(n-chord[i]))
-     if(Math.max(...jumps)>1||jumps.filter(Boolean).length>2||!jumps.some(Boolean))continue
-   }
-   const fit=c.filter(n=>ensemble()?moods[idx('to')].scale.includes(pitch(n-idx('family'))):centers.includes(pitch(n))).length
-   const weight=2**fit
-   // Discourage immediate backtracking without forbidding a familiar resolution.
-   const age=ensemble()?recentChords.indexOf(c.join()):-1
-   const penalty=age<0?1:age<2?12:3
-   options.push({c,score:Math.random()**(penalty/weight)})
- }
- return options.sort((a,b)=>b.score-a.score)[0]?.c??home
-}
-function voice(n,time,length){
- const pluck=idx('sound'), duration=length*(.6+amount('sustain'))+.4
- for(const [ratio,level] of [[1,1],[2.001,pluck?.34:.17],[3.002,.08],[4.006,pluck?.12:.025]]){
-   const o=audio.createOscillator(), g=audio.createGain()
-   o.frequency.value=hz(n)*ratio
-   g.gain.setValueAtTime(0,time)
-   g.gain.linearRampToValueAtTime(.085*level,time+(pluck?.008:.07))
-   g.gain.exponentialRampToValueAtTime(.00001,time+duration/Math.sqrt(ratio))
-   o.connect(g).connect(master)
-   launch(o,time,duration)
- }
-}
-const journey=()=>audio?Math.min(1,(audio.currentTime-start)/90):0
-function tick(){
- if(still())return beginStill()
- const t=journey()
- const seconds=[5.8,4.6,7,5][idx('from')]*(1-t)*.55+[7,4.5,5.6,6.6][idx('to')]*(.45+.55*t)
- previous=chord;chord=next();step++;last=audio.currentTime
- if(ensemble())arrange(chord,step-1,last+.03,seconds)
- else chord.forEach((n,i)=>voice(48+n+[0,12,0,12][i],last+.025+i*.095,seconds))
- $('notes').textContent='Child '+(familyAt(step-1)+1)+'　·　'+chord.map(n=>names[pitch(n)]).join('　')
- deadline=last+seconds
- timer=setTimeout(tick,Math.max(0,deadline-audio.currentTime)*1000)
-}
-function update(){
- switchRoom()
- $('mixer').hidden=!ensemble()
- $('solo').hidden=ensemble()||still()
- $('soundOptions').hidden=$('fields').hidden=$('visual').hidden=still()
- if(still()){
-   $('title').textContent='Stillness'
-   $('status').textContent='08　 /　 Two minutes'
-   $('info').textContent='Slow chords · One quiet pause · No loop'
-   $('notes').textContent='2:00'
-   return
- }
- $('notes').textContent='Sound Colour Mood'
- $('title').textContent=['Drift into calm','Find your joy','Settle into focus','Wander in wonder'][idx('to')]
- $('status').textContent='0'+(1+idx('scene'))+'　 /　'+$('scene').value
- $('info').textContent=$('from').value+'　→　'+$('to').value+'　·　'+(fountain()?'Fountain Room':ensemble()?'Ensemble':$('sound').value)
-}
-$('panel').onchange=e=>{
- if(e.target.tagName!=='SELECT')return
- update()
- if(['from','to'].includes(e.target.id)&&audio)start=audio.currentTime
- if((e.target.id==='to'&&ensemble())||['performanceStyle','family','tune','sound'].includes(e.target.id)){
-   silence()
-   step=0
-   if(playing){clearTimeout(timer);tick()}
-   else $('play').textContent='▶　Begin experience'
- }
+function restart(){
+ if(!ctx)return
+ if(bus)bus.gain.setTargetAtTime(0,ctx.currentTime,.009)
+ bus=ctx.createGain();bus.connect(master)
+ slot=bar=0;next=ctx.currentTime+.065
+ visuals.length=0;effects.length=0
+ if(playing)schedule()
 }
 $('play').onclick=async()=>{
- if(!audio){
-   audio=new AudioContext()
-   master=audio.createGain();master.connect(audio.destination)
-   master.gain.value=amount('volume')
-   setupRoom()
-   setupWater()
- }
- if(playing){
-   clearTimeout(timer);playing=false
-   await audio.suspend()
- }else{
-   await audio.resume();playing=true
-   if(step===0)tick()
-   else if(still())followStill()
-   else timer=setTimeout(tick,Math.max(0,deadline-audio.currentTime)*1000)
- }
- $('play').textContent=playing?'Ⅱ　Pause':'▶　Resume'
- wake()
+ const button=$('play')
+ button.disabled=true
+ try{
+   if(!ctx){
+     ctx=new AudioContext()
+     master=ctx.createGain();master.gain.value=$('volume').value/100*.57
+     master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination)
+     restart()
+   }
+   if(playing){clearInterval(timer);await ctx.suspend();playing=false}
+   else{await ctx.resume();playing=true;schedule();timer=setInterval(schedule,25)}
+   button.textContent=playing?'Ⅱ　Pause':'▶　Play'
+ }catch(e){$('error').textContent=e.message}
+ finally{button.disabled=false}
 }
-$('volume').oninput=()=>{if(master)master.gain.setTargetAtTime(amount('volume'),audio.currentTime,.02)}
-$('settings').onclick=()=>$('panel').showModal()
-$('close').onclick=$('done').onclick=()=>{$('panel').close();wake()}
-if(!document.fullscreenEnabled)$('full').hidden=true
-$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
-let idle
-function wake(){
- document.body.classList.remove('idle');clearTimeout(idle)
- if(playing)idle=setTimeout(()=>{if(!$('panel').open)document.body.classList.add('idle')},5000)
+$('volume').oninput=()=>{if(ctx)master.gain.setTargetAtTime($('volume').value/100*.57,ctx.currentTime,.02)}
+$('tempo').oninput=()=>{manual=true;$('bpm').textContent=$('tempo').value+' BPM'}
+$('key').innerHTML=names.map((n,i)=>'<option value="'+(i>6?i-12:i)+'">'+n+'</option>').join('')
+function chords(){
+ $('progress').innerHTML=roots.map((n,i)=>'<span>'+names[(n+Number($('key').value)+12)%12]+(i===2?'m':'')+'</span>').join('')
+ restart()
 }
-for(const event of ['pointermove','pointerdown','keydown','focusin'])addEventListener(event,wake)
-update()
-</script>
-<script>
-const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d')
-let w,h,clock=0,frame=0
+$('key').onchange=chords
+const tabs=[...document.querySelectorAll('nav button')]
+function select(i){
+ style=i
+ tabs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+ document.body.style.setProperty('--accent',styles[i].colors[0])
+ document.body.style.setProperty('--glow',styles[i].glow)
+ if(!manual){$('tempo').value=styles[i].bpm;$('bpm').textContent=styles[i].bpm+' BPM'}
+ chords()
+}
+tabs.forEach((b,i)=>b.onclick=()=>select(i))
+const canvas=document.querySelector('canvas'),g=canvas.getContext('2d')
+const effects=[],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+let w,h,last=0
 function resize(){
  const d=Math.min(2,devicePixelRatio)
- canvas.width=(w=innerWidth)*d;canvas.height=(h=innerHeight)*d
- ctx.setTransform(d,0,0,d,0,0)
+ w=canvas.clientWidth;h=canvas.clientHeight
+ canvas.width=w*d;canvas.height=h*d;g.setTransform(d,0,0,d,0,0)
 }
-resize();addEventListener('resize',resize)
-const stars=Array.from({length:1200},()=>[Math.random(),Math.random(),Math.random()])
-const tau=2*Math.PI
-function glow(x,y,r,hue,a){
- const g=ctx.createRadialGradient(x,y,0,x,y,r)
- g.addColorStop(0,'hsla('+hue+',90%,62%,'+a+')')
- g.addColorStop(1,'hsla('+hue+',90%,42%,0)')
- ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)
+new ResizeObserver(resize).observe(canvas)
+resize()
+function receive(now){
+ while(visuals.length&&visuals[0].time<=now){
+   const {time,c,slot,events}=visuals.shift()
+   if(!slot)Array.from($('progress').children).forEach((el,i)=>el.classList.toggle('on',i===c))
+   for(const e of events)effects.push({...e,time,c,angle:slot*tau/16+c*.53})
+ }
+ while(effects.length&&effects[0].time<now-2)effects.shift()
 }
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)$('motion').value=0
-function draw(now){
+function dot(x,y,r,color){
+ g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,tau);g.fill()
+}
+function draw(ms){
  requestAnimationFrame(draw)
- if(now-frame<30)return
- const m=amount('motion')
- if(!audio||playing)clock+=Math.min(60,now-frame)*.00055*m
- frame=now
- const t=clock, r=Math.min(w*.41,h*.36),scene=idx('scene')
- const age=audio?audio.currentTime-last:10
- const hue=[260,340,170,40][idx('from')]*(1-journey())+[204,28,173,280][idx('to')]*journey()
- ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation='lighter'
- if(still()){
-   const seconds=step?Math.max(0,120-deadline+audio.currentTime):0
-   const drift=m?Math.sin(seconds*.115)*m:0
-   const light=step?Math.min(1,Math.abs(seconds-58)/7,(120-seconds)/9):1
-   const radius=Math.max(w*.52,h*.6)
-   glow(w*(.36+drift*.15),h*.46,radius,190+12*drift,.32*light)
-   glow(w*(.68-drift*.12),h*(.56+.1*drift),radius,258+18*drift,.35*light)
-   return
- }
- glow(w*.32,h*.48,r*1.65,hue,.17)
- glow(w*.75,h*.53,r*1.6,hue+85,.14)
- for(const [x,y,z] of stars){
-   ctx.fillStyle='rgba(220,225,255,'+z*(.32+.22*Math.sin(t*3+x*60))+')'
-   ctx.fillRect(x*w,((y+t*.009*z)%1)*h,z*1.7,z*1.7)
- }
- ctx.save();ctx.translate(w/2,h/2)
- if(scene===1){
-   ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.strokeStyle='#ffffff33';ctx.stroke()
-   for(let i=0;i<12;i++){
-     ctx.fillStyle='hsl('+hues[i]+',85%,78%)';ctx.textAlign='center'
-     ctx.fillText(names[i],r*1.09*Math.sin(i*tau/12),4-r*1.09*Math.cos(i*tau/12))
+ if(ms-last<20)return
+ last=ms
+ const now=ctx?ctx.currentTime:0
+ receive(now)
+ const t=reduce?0:now,palette=styles[style].colors
+ const r=Math.min(w*.33,h*.34),pulse=reduce?0:effects.reduce((p,e)=>e.part==='kick'?Math.max(p,Math.exp(-9*(now-e.time))):p,0)
+ g.clearRect(0,0,w,h);g.save();g.translate(w/2,h/2)
+ g.globalCompositeOperation='lighter'
+ // Layered, rotating contours around a quiet centre.
+ for(let j=0;j<48;j++){
+   const k=j/48
+   g.strokeStyle=palette[Math.floor(k*4)];g.globalAlpha=.16
+   g.beginPath()
+   for(let i=0;i<=200;i++){
+     const a=tau*i/200
+     const radius=r*(.86+k*.34+.09*pulse+.12*Math.sin((5+style)*a+t*.63+k*4)+.065*Math.cos(3*a-t*.8+k*5))
+     g.lineTo(Math.cos(a)*radius,Math.sin(a)*radius)
    }
+   g.stroke()
  }
- const points=chord.map((n,i)=>{
-   const elapsed=age-(ensemble()?0:i*.095)-.025
-   const pulse=elapsed<0?0:m*Math.exp(-elapsed*1.6)
-   const pos=n+(previous[i]-n)*(m?Math.exp(-Math.max(0,elapsed)*6):0)
-   const a=scene===1?pos*tau/12:i*tau/4+t*.32+pos*.065
-   const x=r*Math.sin(a),y=-r*Math.cos(a)
-   const color=scene===1?hues[pitch(n)]:hue+i*28+(pos-i*3)*14
-   glow(x,y,r*(.53+pulse*.5),color,.29)
-   if(scene===0){
-     ctx.save();ctx.scale(Math.max(1,w/h*.86),1)
-     for(let j=0;j<46;j++){
-       ctx.beginPath()
-       for(let k=0;k<=160;k++){
-         const b=k*tau/160, f=j/46
-         const radius=r*(.91+.11*Math.sin(3*b+t+i+f*2)+.09*Math.cos(5*b-t*1.4+pos+f)+.12*f+.13*pulse)
-         ctx.lineTo(radius*Math.cos(b),radius*Math.sin(b))
-       }
-       ctx.strokeStyle='hsla('+color+',90%,68%,.061)';ctx.lineWidth=.85;ctx.stroke()
+ for(let i=0;i<100;i++){
+   const a=t*.053+i*2.4,d=r*(1.12+.55*Math.sin(i*37)**2)
+   g.globalAlpha=.25+.22*Math.sin(i+t)
+   dot(Math.cos(a)*d,Math.sin(a)*d,1+i%3*.45,palette[i%4])
+ }
+ if(!reduce)for(const e of effects){
+   const age=now-e.time,a=e.angle
+   const color=palette[(e.n+e.c)%4]
+   g.globalAlpha=Math.max(0,1-age/1.35)*.8
+   if(e.part==='bass'){
+     g.strokeStyle=color;g.beginPath()
+     for(let i=0;i<=160;i++){
+       const b=tau*i/160,d=r*(.91+.53*age+.055*Math.sin(6*b-age*8))
+       g.lineTo(Math.cos(b)*d,Math.sin(b)*d)
      }
-     ctx.restore()
-   }else if(scene===2){
-     for(const [u,v,z] of stars){
-       const b=u*tau+t*z,dist=r*v*(.4+pulse)
-       ctx.fillStyle='hsla('+color+',88%,75%,'+z*.65+')'
-       ctx.fillRect(x+Math.cos(b)*dist,y+Math.sin(b)*dist,2*z,2*z)
+     g.stroke()
+   }else if(e.part==='keys'){
+     const angle=a+e.n*2.4+age*.25,d=r*(1+.19*age)
+     g.save();g.translate(Math.cos(angle)*d,Math.sin(angle)*d);g.rotate(angle+age)
+     g.fillStyle=color;g.beginPath()
+     g.ellipse(0,0,r*.092,r*.045,0,0,tau);g.fill();g.restore()
+   }else if(e.part==='fill'){
+     for(let j=0;j<24;j++){
+       const b=a+age*2-j*.021
+       dot(Math.cos(b)*r*1.25,Math.sin(b)*r*1.25,(24-j)*.23,color)
+     }
+   }else if(age<.55){
+     g.globalAlpha=(1-age/.55)*.76
+     for(let j=0;j<(e.part==='hat'?4:20);j++){
+       const b=a+j*2.4,d=r*(.9+age*(.5+j%5*.33))
+       dot(d*Math.cos(b),d*Math.sin(b),e.part==='hat'?1.5:2.6,palette[j%4])
      }
    }
-   glow(x,y,22+35*pulse,color,.65)
-   ctx.fillStyle='#fffcf2';ctx.beginPath();ctx.arc(x,y,3+pulse*5,0,tau);ctx.fill()
-   return [x,y]
- })
- if(scene===1){
-   ctx.beginPath();points.forEach(p=>ctx.lineTo(...p));ctx.closePath()
-   ctx.strokeStyle='#e3deffa0';ctx.stroke()
  }
- if(fountain()){
-   for(let i=0;i<5;i++){
-     const progress=(t*.6+i/5)%1
-     ctx.strokeStyle='rgba(153,232,255,'+.32*(1-progress)*Math.sin(progress*Math.PI)+')'
-     ctx.beginPath()
-     ctx.ellipse(0,.64*r,progress*r*1.4,progress*r*.29,0,0,tau)
-     ctx.stroke()
-   }
- }
- ctx.restore()
+ g.restore()
 }
+select(0)
 requestAnimationFrame(draw)
 </script>
 </html>
