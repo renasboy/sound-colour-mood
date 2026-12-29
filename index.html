@@ -22,7 +22,7 @@ small{font-size:10px;text-transform:uppercase;letter-spacing:3px;color:var(--acc
 h1{font:italic 600 clamp(40px,7vmin,82px)/1 Georgia;margin:9px 0 16px;letter-spacing:-.06em}
 #play{pointer-events:auto;background:var(--accent);color:#10131c;font-weight:650;padding:12px 25px}
 #progress{display:flex;justify-content:center;gap:8px;margin:0 auto 22px}
-#progress span{width:58px;text-align:center;padding:8px;color:#c3c6d5;border-bottom:3px solid #ffffff20}
+#progress span{width:min(72px,21vw);text-align:center;padding:8px 0;font-size:14px;color:#c3c6d5;border-bottom:3px solid #ffffff20}
 #progress .on{color:var(--accent);border-color:var(--accent)}
 footer{justify-content:center;flex-wrap:wrap;gap:24px}
 label{display:flex;align-items:center;gap:9px;color:#cbd1d9;font-size:13px}
@@ -37,10 +37,11 @@ output{min-width:57px;font-variant-numeric:tabular-nums;color:#fff}
 <nav aria-label="Style"><button>Reggae</button><button>Hip-hop</button><button>Jazz</button></nav>
 <section>
 <canvas aria-hidden="true"></canvas>
-<div class="center"><small>Experiment 09</small><h1>Groove</h1><button id="play">▶　Play</button></div>
+<div class="center"><small>Experiment 10</small><h1>Groove</h1><button id="play">▶　Play</button></div>
 </section>
 <div id="progress" aria-label="Chord progression"></div>
 <footer>
+<label>Pattern <select id="loop"></select></label>
 <label>Tempo <input id="tempo" type="range" min="60" max="140" value="76"><output id="bpm">76 BPM</output></label>
 <label>Key <select id="key"></select></label>
 <label>Volume <input type="range" id="volume" value="30"></label>
@@ -50,8 +51,29 @@ output{min-width:57px;font-variant-numeric:tabular-nums;color:#fff}
 <script>
 const $=id=>document.getElementById(id)
 const tau=2*Math.PI, rate=24000
-const roots=[0,7,9,5], names='C D♭ D E♭ E F G♭ G A♭ A B♭ B'.split(' ')
-const voicing=[[60,64,67],[59,62,67],[60,64,69],[60,65,69]]
+const names='C D♭ D E♭ E F G♭ G A♭ A B♭ B'.split(' ')
+// Degree, then chord tone. Keep the original close voicings and bass octave.
+const roots=[0,2,4,5,7,9]
+const voicing=[[60,64,67,71],[62,65,69,72],[59,64,67,62],
+ [60,65,69,64],[59,62,67,65],[60,64,69,67]]
+const loops=[
+ ['Sunshine',[1,4,5,4]],
+ ['Homecoming',[1,4,5,1]],
+ ['Turnaround',[1,6,2,5]],
+ ['City lights',[2,5,1,1]],
+ ['Old school',[1,6,4,5]],
+ ['Daydream',[4,5,3,6]],
+ ['Original',[1,5,6,4]]
+]
+function chordLabel(degree,key,style){
+ const tonic=(key+12)%12
+ const letters='CDEFGAB'
+ const letter=(letters.indexOf(names[tonic][0])+degree-1)%7
+ const diff=(tonic+roots[degree-1]-[0,2,4,5,7,9,11][letter]+12)%12
+ const quality=[2,3,6].includes(degree)?'m':''
+ return letters[letter]+(diff===11?'♭':diff===1?'♯':'')+quality+
+   (style===2?([1,4].includes(degree)?'maj7':'7'):'')
+}
 const styles=[
  {bpm:76,swing:0,colors:['#a7f8ad','#ffcd63','#ff795f','#64e8dc'],glow:'#163c39',
   kick:[8],snare:[8],hat:[0,2,4,6,8,10,12,14],keys:[2,6,10,14],bass:[[0,0,3],[5,7,2],[8,0,4],[14,12,1.5]]},
@@ -62,20 +84,19 @@ const styles=[
 ]
 // A sixteenth-note grid. Swing delays alternate sixteenths in hip-hop,
 // and the second eighth of each beat in jazz.
-function pattern(style,bar,s,key){
- const p=styles[style],c=bar%4,events=[]
+function pattern(style,bar,s,key,loop=0){
+ const p=styles[style],c=loops[loop][1][bar%4]-1,events=[]
  const root=36+roots[c]+key
  const add=(part,n,length,gain)=>events.push({part,n,length,gain})
  if(p.kick.includes(s)||(style===1&&bar%2&&s===15))add('kick',0,.9,style===2?.37:.76)
  if(p.snare.includes(s))add('snare',0,.85,style===1?.46:.31)
  if(p.hat.includes(s))add('hat',0,.48,s%4?.155:.105)
  for(const [at,n,len] of p.bass)if(s===at){
-   const interval=style===2&&s===4&&c===2?3:n
+   const interval=style===2&&s===4&&[1,2,5].includes(c)?3:n
    add('bass',root+interval,len,.51)
  }
  if(p.keys.includes(s)){
-   const notes=voicing[c].map(n=>n+key)
-   if(style===2)notes.push([71,65,67,64][c]+key)
+   const notes=voicing[c].slice(0,style===2?4:3).map(n=>n+key)
    for(const n of notes)add('keys',n,style===0?.75:style===1?(s===0?5.8:2.4):1.65,.21)
  }
  if(bar%2===1){
@@ -113,7 +134,8 @@ function sample(part,n,style){
  }
  return data
 }
-let style=0,ctx,master,bus,playing=false,manual=false,bar=0,slot=0,next=0,timer
+let currentLoop=0,chosen=0,origin=0
+let style=2,ctx,master,bus,playing=false,manual=false,bar=0,slot=0,next=0,timer
 const cache=new Map(), visuals=[]
 function sound(event,time,unit){
  const {part,n,gain,length}=event
@@ -136,9 +158,16 @@ function schedule(){
  if(next<ctx.currentTime-.05)next=ctx.currentTime+.03
  while(next<ctx.currentTime+.14){
    const time=next+(onset(style,slot)-slot)*unit
-   const events=pattern(style,bar,slot,Number($('key').value))
+   // Apply a new pattern on the next downbeat, preserving the drum clock.
+   if(slot===0){
+     const requested=Number($('loop').value)
+     if(requested!==chosen){chosen=requested;origin=bar}
+     currentLoop=chosen<0?Math.floor((bar-origin)/8)%loops.length:chosen
+   }
+   const localBar=bar-origin
+   const events=pattern(style,localBar,slot,Number($('key').value),currentLoop)
    for(const e of events)sound(e,time,unit)
-   if(events.length||slot===0)visuals.push({time,events,c:bar%4,slot})
+   if(events.length||slot===0)visuals.push({time,events,c:localBar%4,slot,loop:currentLoop})
    next+=unit
    if(++slot===16){slot=0;bar++}
  }
@@ -170,9 +199,22 @@ $('play').onclick=async()=>{
 $('volume').oninput=()=>{if(ctx)master.gain.setTargetAtTime($('volume').value/100*.57,ctx.currentTime,.02)}
 $('tempo').oninput=()=>{manual=true;$('bpm').textContent=$('tempo').value+' BPM'}
 $('key').innerHTML=names.map((n,i)=>'<option value="'+(i>6?i-12:i)+'">'+n+'</option>').join('')
+$('key').value='-5'
+$('loop').innerHTML=loops.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')+'<option value="-1">Tour · all seven</option>'
+function showLoop(index){
+ $('progress').innerHTML=loops[index][1].map(d=>'<span>'+chordLabel(d,Number($('key').value),style)+'</span>').join('')
+ document.querySelector('small').textContent='10 / '+loops[index][0]
+}
 function chords(){
- $('progress').innerHTML=roots.map((n,i)=>'<span>'+names[(n+Number($('key').value)+12)%12]+(i===2?'m':'')+'</span>').join('')
+ chosen=Number($('loop').value)
+ origin=0
+ currentLoop=Math.max(0,chosen)
+ showLoop(currentLoop)
  restart()
+}
+$('loop').onchange=()=>{
+ if(!playing)chords()
+ else document.querySelector('small').textContent='Next bar · '+(loops[Number($('loop').value)]?.[0]||'Tour')
 }
 $('key').onchange=chords
 const tabs=[...document.querySelectorAll('nav button')]
@@ -197,7 +239,8 @@ new ResizeObserver(resize).observe(canvas)
 resize()
 function receive(now){
  while(visuals.length&&visuals[0].time<=now){
-   const {time,c,slot,events}=visuals.shift()
+   const {time,c,slot,events,loop}=visuals.shift()
+   if(!slot)showLoop(loop)
    if(!slot)Array.from($('progress').children).forEach((el,i)=>el.classList.toggle('on',i===c))
    for(const e of events)effects.push({...e,time,c,angle:slot*tau/16+c*.53})
  }
@@ -264,7 +307,7 @@ function draw(ms){
  }
  g.restore()
 }
-select(0)
+select(2)
 requestAnimationFrame(draw)
 </script>
 </html>
