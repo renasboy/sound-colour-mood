@@ -31,6 +31,7 @@ hr{border:0;border-top:1px solid #ffffff20;margin:20px 0}
 main>*{transition:opacity .7s}
 .idle main>*{opacity:0}
 @media(max-width:580px){header,footer{font-size:12px}button{padding:10px 12px}.logo{width:26px;margin-right:4px}footer{flex-wrap:wrap}input{width:85px}}
+[hidden]{display:none!important}
 </style>
 <canvas aria-hidden="true"></canvas>
 <main>
@@ -46,8 +47,9 @@ main>*{transition:opacity .7s}
 <dialog id="panel">
 <div class="row"><h2>Settings</h2><button id="close" aria-label="Close settings">✕</button></div>
 <p>Changes stay in this tab and disappear on reload.</p>
-<label>Performance<select id="performanceStyle"><option>Ensemble</option><option>Original</option></select></label>
+<label>Performance<select id="performanceStyle"><option>Ensemble</option><option>Original</option><option>Fountain Room</option></select></label>
 <div id="mixer">
+<label hidden id="waterLabel">Water<input id="water" type="range" value="34"></label>
 <label>Density<input id="density" type="range" value="65"></label>
 <p>Slide to zero to mute a part. Density changes the next phrase.</p>
 </div>
@@ -88,7 +90,7 @@ function hz(n){
 let step=0, chord=[0,3,6,9], previous=chord, playing=false, timer, audio, master, start=0, last=0
 const parts=['Piano','Cello','Harp','Flute']
 const channels={}, active=new Set()
-const ensemble=()=>idx('mode')===0&&idx('performanceStyle')===0
+const ensemble=()=>idx('mode')===0&&idx('performanceStyle')!==1
 let motif,deadline=0
 parts.forEach((name,i)=>{
  $('mixer').insertAdjacentHTML('beforeend',
@@ -97,6 +99,57 @@ parts.forEach((name,i)=>{
    if(audio)channels[name].gain.setTargetAtTime(amount(name),audio.currentTime,.018)
  }
 })
+const fountain=()=>ensemble()&&idx('performanceStyle')===2
+let waterBus, savedMix
+function waterLevel(){
+ if(waterBus)waterBus.gain.setTargetAtTime(fountain()?amount('water'):0,audio.currentTime,.12)
+}
+$('water').oninput=waterLevel
+function switchRoom(){
+ const sliders=['density','motion','sustain','Piano','Cello','Harp','Flute']
+ if(fountain()&&!savedMix){
+   savedMix=sliders.map(id=>$(id).value)
+   const mix=[92,matchMedia('(prefers-reduced-motion: reduce)').matches?0:88,96,66,43,58,32]
+   sliders.forEach((id,i)=>$(id).value=mix[i])
+ }else if(!fountain()&&savedMix){
+   sliders.forEach((id,i)=>$(id).value=savedMix[i])
+   savedMix=null
+ }
+ parts.forEach(name=>$(name).oninput())
+ $('water').parentElement.hidden=!fountain()
+ waterLevel()
+}
+// Two independent streams of filtered noise with short rising bubble tones.
+function setupWater(){
+ waterBus=audio.createGain()
+ waterBus.gain.value=0
+ waterBus.connect(master)
+ const buffer=audio.createBuffer(2,12*audio.sampleRate,audio.sampleRate)
+ for(let side=0;side<2;side++){
+   const data=buffer.getChannelData(side)
+   let slow=0,fast=0
+   for(let i=0;i<data.length;i++){
+     const noise=Math.random()*2-1
+     slow+=.08*(noise-slow)
+     fast+=.31*(noise-fast)
+     data[i]=.047*(fast-slow)
+   }
+   for(let j=0;j<320;j++){
+     const offset=Math.floor(Math.random()*(data.length-.14*audio.sampleRate))
+     const freq=390+Math.random()**2*1450
+     for(let k=0;k<.14*audio.sampleRate;k++){
+       const t=k/audio.sampleRate
+       data[offset+k]+=.009*Math.sin(2*Math.PI*freq*t*(1+t*1.6))*Math.exp(-48*t)
+     }
+   }
+ }
+ const stream=audio.createBufferSource()
+ stream.buffer=buffer
+ stream.loop=true
+ stream.connect(waterBus)
+ stream.start()
+ waterLevel()
+}
 function setupRoom(){
  const room=audio.createConvolver(), wet=audio.createGain()
  const impulse=audio.createBuffer(2,Math.floor(audio.sampleRate*1.65),audio.sampleRate)
@@ -154,10 +207,15 @@ function arrange(notes,bar,at,duration){
  const density=amount('density'),phase=bar%8
  const ring=.66+.34*amount('sustain')
  // Repeat a short contour, answer it, then leave a bar of space.
- if(bar%16===0)motif=Math.random()<.5?[0,1,2,1]:[1,2,1,0]
+ if(fountain())motif=[0,2,1,0]
+ else if(bar%16===0)motif=Math.random()<.5?[0,1,2,1]:[1,2,1,0]
  const play=(part,key,beat,length,level)=>{
    const offset=beat*duration/8
    tone(part,key,at+offset,Math.min(length*duration/8,duration-offset)*ring,level)
+ }
+ if(fountain()&&density>.12){
+   // Answer the last harp note with a soft reflection across the pool.
+   play('Harp',72+notes[0],6.5,1.5,.026)
  }
  const bass=notes[0]+36
  if(phase!==7||density>.75)play('Cello',bass,0,8,.112)
@@ -174,6 +232,8 @@ function arrange(notes,bar,at,duration){
    })
  }
  if(density>.25&&[1,2,4,6].includes(phase)){
+   // Keep the same melodic landmark across visits, leaving longer pauses.
+   if(fountain()&&phase===2)return
    const phrase=motif.slice()
    if(phase===4)phrase.reverse()
    if(phase===6)phrase[3]=0
@@ -236,13 +296,14 @@ function tick(){
  timer=setTimeout(tick,Math.max(0,deadline-audio.currentTime)*1000)
 }
 function update(){
+ switchRoom()
  $('mixer').hidden=!ensemble()
  $('performanceStyle').disabled=!!idx('mode')
  $('sound').parentElement.hidden=ensemble()
  $('pace').parentElement.hidden=!!idx('mode')
  $('title').textContent=['Drift into calm','Find your joy','Settle into focus','Wander in wonder'][idx('to')]
  $('status').textContent='0'+(1+idx('scene'))+'　 /　'+$('scene').value
- $('info').textContent=$('from').value+'　→　'+$('to').value+'　·　'+(ensemble()?'Ensemble':$('sound').value)
+ $('info').textContent=$('from').value+'　→　'+$('to').value+'　·　'+(fountain()?'Fountain Room':ensemble()?'Ensemble':$('sound').value)
  $('hint').textContent='Zodiac sets the starting child. Energy colour favours its note in Explore. Exercises always use the original solo sound. Exercises use two seconds per chord. Seven frequencies uses interpolated pitches for the five missing notes.'
 }
 $('sign').onchange=()=>{$('family').selectedIndex=Math.max(0,idx('sign')-1)%3}
@@ -261,6 +322,7 @@ $('play').onclick=async()=>{
    master=audio.createGain();master.connect(audio.destination)
    master.gain.value=amount('volume')
    setupRoom()
+   setupWater()
  }
  if(playing){
    clearTimeout(timer);playing=false
@@ -362,6 +424,15 @@ function draw(now){
  if(scene===1){
    ctx.beginPath();points.forEach(p=>ctx.lineTo(...p));ctx.closePath()
    ctx.strokeStyle='#e3deffa0';ctx.stroke()
+ }
+ if(fountain()){
+   for(let i=0;i<5;i++){
+     const progress=(t*.6+i/5)%1
+     ctx.strokeStyle='rgba(153,232,255,'+.32*(1-progress)*Math.sin(progress*Math.PI)+')'
+     ctx.beginPath()
+     ctx.ellipse(0,.64*r,progress*r*1.4,progress*r*.29,0,0,tau)
+     ctx.stroke()
+   }
  }
  ctx.restore()
 }
