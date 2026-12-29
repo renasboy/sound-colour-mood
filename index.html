@@ -37,11 +37,12 @@ output{min-width:57px;font-variant-numeric:tabular-nums;color:#fff}
 <nav aria-label="Style"><button>Reggae</button><button>Hip-hop</button><button>Jazz</button></nav>
 <section>
 <canvas aria-hidden="true"></canvas>
-<div class="center"><small>Experiment 10</small><h1>Groove</h1><button id="play">▶　Play</button></div>
+<div class="center"><small>Experiment 11</small><h1>Groove</h1><button id="play">▶　Play</button></div>
 </section>
 <div id="progress" aria-label="Chord progression"></div>
 <footer>
 <label>Pattern <select id="loop"></select></label>
+<button id="shuffle" style="padding:7px 13px;font-size:13px">New mix</button>
 <label>Tempo <input id="tempo" type="range" min="60" max="140" value="76"><output id="bpm">76 BPM</output></label>
 <label>Key <select id="key"></select></label>
 <label>Volume <input type="range" id="volume" value="30"></label>
@@ -82,15 +83,47 @@ const styles=[
  {bpm:112,swing:0,colors:['#ffce74','#ff8169','#96c8ff','#ed93d4'],glow:'#49302d',
   kick:[0,8],snare:[4,12],hat:[0,4,6,8,12,14],keys:[0,6,12],bass:[[0,0,3.8],[4,4,3.7],[8,7,3.8],[12,12,3.6]]}
 ]
+// Pick a small cast of progressions. Reprise the opening after a contrasting middle.
+function compose(previous=-1){
+ const pool=loops.map((_,i)=>i)
+ const pick=()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]
+ const count=2+Math.floor(Math.random()*3)
+ const themes=Array.from({length:count},pick)
+ if(themes[0]===previous) [themes[0],themes[1]]=[themes[1],themes[0]]
+ const [a,b,c,d]=themes
+ const forms=count===2?[[a,b,b,a],[a,a,b,a],[a,b,a,b,b,a]]:
+   count===3?[[a,b,a,c,a],[a,a,b,c,b,a],[a,b,c,c,a]]:
+   [[a,b,c,b,d,a],[a,a,b,c,d,b,a],[a,b,a,c,d,a]]
+ return forms[Math.floor(Math.random()*forms.length)]
+}
+// Decide the drummer's phrasing once per bar. Keep the main backbeat steady.
+function drumBar(style,bar){
+ const p=styles[style],end=bar%4===3
+ const light=bar%4===0||Math.random()<.25
+ const hats=p.hat.filter(s=>s%4===0||(!light&&Math.random()>.18))
+ const kick=p.kick.filter(s=>style!==1||s!==6||!light)
+ if(style===1&&!light&&Math.random()<.3)kick.push(15)
+ const ghost=end&&Math.random()<.6?14:!light&&Math.random()<.23?10:-1
+ const hits=Array.from({length:16},()=>[])
+ function hit(part,s,length,level){
+   const touch=.89+.18*Math.random()
+   const delay=part==='kick'?0:part==='snare'?.006+Math.random()*.006:Math.random()*.008
+   hits[s].push({part,n:0,length,gain:level*touch,delay})
+ }
+ for(const s of kick)hit('kick',s,.9,(style===2?.37:.76)*(s===15?.54:1))
+ for(const s of p.snare)hit('snare',s,.85,(style===1?.46:.31)*(light?.82:1))
+ if(ghost>=0)hit('snare',ghost,.52,.095)
+ for(const s of hats)if(s!==ghost)hit('hat',s,.48,s%4?.126:s%8?.115:.084)
+ return hits
+}
+
 // A sixteenth-note grid. Swing delays alternate sixteenths in hip-hop,
 // and the second eighth of each beat in jazz.
-function pattern(style,bar,s,key,loop=0){
+function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar)){
  const p=styles[style],c=loops[loop][1][bar%4]-1,events=[]
  const root=36+roots[c]+key
  const add=(part,n,length,gain)=>events.push({part,n,length,gain})
- if(p.kick.includes(s)||(style===1&&bar%2&&s===15))add('kick',0,.9,style===2?.37:.76)
- if(p.snare.includes(s))add('snare',0,.85,style===1?.46:.31)
- if(p.hat.includes(s))add('hat',0,.48,s%4?.155:.105)
+ events.push(...drums[s])
  for(const [at,n,len] of p.bass)if(s===at){
    const interval=style===2&&s===4&&[1,2,5].includes(c)?3:n
    add('bass',root+interval,len,.51)
@@ -134,12 +167,21 @@ function sample(part,n,style){
  }
  return data
 }
-let currentLoop=0,chosen=0,origin=0
+let form=[],drums,reshuffle=false
+function choose(requested){
+ chosen=requested
+ origin=bar
+ if(chosen===-2)form=compose(currentLoop)
+ currentLoop=chosen===-2?form[0]:Math.max(0,chosen)
+ reshuffle=false
+}
+let currentLoop=-1,chosen=0,origin=0
 let style=2,ctx,master,bus,playing=false,manual=false,bar=0,slot=0,next=0,timer
 const cache=new Map(), visuals=[]
 function sound(event,time,unit){
  const {part,n,gain,length}=event
- const id=[style,part,n].join('/')
+ const variant=part==='snare'||part==='hat'?Math.floor(Math.random()*4):0
+ const id=[style,part,n,variant].join('/')
  if(!cache.has(id)){
    const data=sample(part,n,style),buffer=ctx.createBuffer(1,data.length,rate)
    buffer.copyToChannel(data,0);cache.set(id,buffer)
@@ -161,12 +203,16 @@ function schedule(){
    // Apply a new pattern on the next downbeat, preserving the drum clock.
    if(slot===0){
      const requested=Number($('loop').value)
-     if(requested!==chosen){chosen=requested;origin=bar}
-     currentLoop=chosen<0?Math.floor((bar-origin)/8)%loops.length:chosen
+     if(requested!==chosen||reshuffle)choose(requested)
+     if(chosen===-2){
+       if(bar-origin>=form.length*4)choose(-2)
+       currentLoop=form[Math.floor((bar-origin)/4)]
+     }else if(chosen===-1)currentLoop=Math.floor((bar-origin)/8)%loops.length
+     drums=drumBar(style,bar-origin)
    }
    const localBar=bar-origin
-   const events=pattern(style,localBar,slot,Number($('key').value),currentLoop)
-   for(const e of events)sound(e,time,unit)
+   const events=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums)
+   for(const e of events)sound(e,time+(e.delay||0),unit)
    if(events.length||slot===0)visuals.push({time,events,c:localBar%4,slot,loop:currentLoop})
    next+=unit
    if(++slot===16){slot=0;bar++}
@@ -201,20 +247,26 @@ $('tempo').oninput=()=>{manual=true;$('bpm').textContent=$('tempo').value+' BPM'
 $('key').innerHTML=names.map((n,i)=>'<option value="'+(i>6?i-12:i)+'">'+n+'</option>').join('')
 $('key').value='-5'
 $('loop').innerHTML=loops.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')+'<option value="-1">Tour · all seven</option>'
+$('loop').innerHTML+='<option value="-2">Surprise</option>'
+$('loop').value='-2'
 function showLoop(index){
  $('progress').innerHTML=loops[index][1].map(d=>'<span>'+chordLabel(d,Number($('key').value),style)+'</span>').join('')
- document.querySelector('small').textContent='10 / '+loops[index][0]
+ document.querySelector('small').textContent='11 / '+loops[index][0]
 }
 function chords(){
- chosen=Number($('loop').value)
- origin=0
- currentLoop=Math.max(0,chosen)
+ bar=0
+ choose(Number($('loop').value))
  showLoop(currentLoop)
  restart()
 }
 $('loop').onchange=()=>{
+ reshuffle=true
  if(!playing)chords()
- else document.querySelector('small').textContent='Next bar · '+(loops[Number($('loop').value)]?.[0]||'Tour')
+ else document.querySelector('small').textContent='Next bar · '+(loops[Number($('loop').value)]?.[0]||($('loop').value==='-2'?'Surprise':'Tour'))
+}
+$('shuffle').onclick=()=>{
+ $('loop').value='-2'
+ $('loop').onchange()
 }
 $('key').onchange=chords
 const tabs=[...document.querySelectorAll('nav button')]
@@ -242,7 +294,7 @@ function receive(now){
    const {time,c,slot,events,loop}=visuals.shift()
    if(!slot)showLoop(loop)
    if(!slot)Array.from($('progress').children).forEach((el,i)=>el.classList.toggle('on',i===c))
-   for(const e of events)effects.push({...e,time,c,angle:slot*tau/16+c*.53})
+   for(const e of events)effects.push({...e,time:time+(e.delay||0),c,angle:slot*tau/16+c*.53})
  }
  while(effects.length&&effects[0].time<now-2)effects.shift()
 }
@@ -278,6 +330,7 @@ function draw(ms){
  }
  if(!reduce)for(const e of effects){
    const age=now-e.time,a=e.angle
+   if(age<0)continue
    const color=palette[(e.n+e.c)%4]
    g.globalAlpha=Math.max(0,1-age/1.35)*.8
    if(e.part==='bass'){
