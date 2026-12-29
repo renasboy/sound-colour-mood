@@ -46,6 +46,11 @@ main>*{transition:opacity .7s}
 <dialog id="panel">
 <div class="row"><h2>Settings</h2><button id="close" aria-label="Close settings">✕</button></div>
 <p>Changes stay in this tab and disappear on reload.</p>
+<label>Performance<select id="performanceStyle"><option>Ensemble</option><option>Original</option></select></label>
+<div id="mixer">
+<label>Density<input id="density" type="range" value="65"></label>
+<p>Slide to zero to mute a part. Density changes the next phrase.</p>
+</div>
 <div id="fields"></div>
 <label>Motion<input id="motion" type="range" value="60"></label>
 <label>Sustain<input id="sustain" type="range" value="55"></label>
@@ -81,6 +86,105 @@ function hz(n){
  [440,432][idx('tune')]*2**((n-69)/12)
 }
 let step=0, chord=[0,3,6,9], previous=chord, playing=false, timer, audio, master, start=0, last=0
+const parts=['Piano','Cello','Harp','Flute']
+const channels={}, active=new Set()
+const ensemble=()=>idx('mode')===0&&idx('performanceStyle')===0
+let motif,deadline=0
+parts.forEach((name,i)=>{
+ $('mixer').insertAdjacentHTML('beforeend',
+   '<label>'+name+'<input id="'+name+'" type="range" value="'+[76,48,48,40][i]+'"></label>')
+ $(name).oninput=()=>{
+   if(audio)channels[name].gain.setTargetAtTime(amount(name),audio.currentTime,.018)
+ }
+})
+function setupRoom(){
+ const room=audio.createConvolver(), wet=audio.createGain()
+ const impulse=audio.createBuffer(2,Math.floor(audio.sampleRate*1.65),audio.sampleRate)
+ for(let side=0;side<2;side++){
+   const data=impulse.getChannelData(side)
+   for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length)**3
+ }
+ room.buffer=impulse
+ wet.gain.value=.16
+ room.connect(wet).connect(master)
+ parts.forEach((name,i)=>{
+   const gain=channels[name]=audio.createGain(),pan=audio.createStereoPanner()
+   gain.gain.value=amount(name)
+   pan.pan.value=[-.13,.06,.33,-.28][i]
+   gain.connect(pan).connect(master)
+   pan.connect(room)
+ })
+}
+function launch(o,time,length){
+ active.add(o)
+ o.onended=()=>active.delete(o)
+ o.start(time)
+ o.stop(time+length)
+}
+function silence(){
+ if(!audio)return
+ const now=audio.currentTime
+ for(const o of active)o.stop(now+.025)
+ master.gain.cancelScheduledValues(now)
+ master.gain.setTargetAtTime(0,now,.004)
+ master.gain.setTargetAtTime(amount('volume'),now+.025,.014)
+}
+function tone(part,n,time,len,velocity){
+ // Relative partial strengths, attack and hold shape each instrument.
+ const [partials,attack,hold]={
+   Piano:[[1,.19,.075,.025],.035,.13],
+   Cello:[[1,.48,.26,.12,.08],.23,.78],
+   Harp:[[1,.34,.11,.045],.009,.06],
+   Flute:[[1,.095,.045],.085,.69]
+ }[part]
+ const peak=velocity*(.94+.1*Math.random())
+ partials.forEach((level,i)=>{
+   const o=audio.createOscillator(),g=audio.createGain()
+   o.frequency.value=hz(n)*(i+1)
+   const top=peak*level
+   g.gain.setValueAtTime(0,time)
+   g.gain.linearRampToValueAtTime(top,time+Math.min(attack,len*.25))
+   g.gain.exponentialRampToValueAtTime(top*hold/(1+i*.25),time+len*.72)
+   g.gain.linearRampToValueAtTime(0,time+len)
+   o.connect(g).connect(channels[part])
+   launch(o,time,len)
+ })
+}
+function arrange(notes,bar,at,duration){
+ const density=amount('density'),phase=bar%8
+ const ring=.66+.34*amount('sustain')
+ // Repeat a short contour, answer it, then leave a bar of space.
+ if(bar%16===0)motif=Math.random()<.5?[0,1,2,1]:[1,2,1,0]
+ const play=(part,key,beat,length,level)=>{
+   const offset=beat*duration/8
+   tone(part,key,at+offset,Math.min(length*duration/8,duration-offset)*ring,level)
+ }
+ const bass=notes[0]+36
+ if(phase!==7||density>.75)play('Cello',bass,0,8,.112)
+ const keys=[48+notes[0],48+notes[2],60+notes[1],60+notes[3]]
+ keys.forEach((key,i)=>{
+   if(i===3&&density<.32)return
+   play('Piano',key,i*.09,7,.073-i*.007)
+ })
+ if(phase===3||phase===6)play('Piano',keys[2],5,3,.046)
+ if(density>.12&&phase!==0&&phase!==5){
+   const pattern=phase%2?[0,2,1,3,2,1]:[1,3,2,0,1,2]
+   pattern.forEach((voice,i)=>{
+     if(i<2+Math.floor(density*4))play('Harp',60+notes[voice],1+i,3,.063-i*.004)
+   })
+ }
+ if(density>.25&&[1,2,4,6].includes(phase)){
+   const phrase=motif.slice()
+   if(phase===4)phrase.reverse()
+   if(phase===6)phrase[3]=0
+   const scale=[notes[2]+60,notes[3]+60,notes[0]+72,notes[1]+72]
+   phrase.forEach((v,i)=>{
+     if(i===3&&density<.5)return
+     play('Flute',scale[v+(bar%16>=8?1:0)],[0,2,3,5][i],[1.9,.95,1.9,2.7][i],.075)
+   })
+ }
+}
+
 function next(){
  const home=[0,3,6,9].map(n=>n+idx('family'))
  if(idx('mode')){
@@ -90,7 +194,7 @@ function next(){
    return home
  }
  // Alternate excursions with home. Prefer G major tones and the selected centre.
- if(step%2)return home
+ if(ensemble()?step%8===7:step%2)return home
  const options=[]
  for(let code=0;code<81;code++){
    const delta=home.map((_,i)=>Math.floor(code/3**i)%3-1)
@@ -98,11 +202,15 @@ function next(){
    if(!count||count>2)continue
    const c=home.map((n,i)=>n+delta[i])
    if(c.some((n,i)=>[1,11].includes(pitch(n-c[(i+1)%4]))))continue
+   if(ensemble()&&step){
+     const jumps=c.map((n,i)=>Math.abs(n-chord[i]))
+     if(Math.max(...jumps)>1||jumps.filter(Boolean).length>2||!jumps.some(Boolean))continue
+   }
    const fit=c.filter(n=>centers.includes(pitch(n))).length
    const weight=2**fit*(c.map(pitch).includes(centers[idx('energy')])?5:1)
    options.push({c,score:Math.random()**(1/weight)})
  }
- return options.sort((a,b)=>b.score-a.score)[0].c
+ return options.sort((a,b)=>b.score-a.score)[0]?.c??home
 }
 function voice(n,time,length){
  const pluck=idx('sound'), duration=length*(.6+amount('sustain'))+.4
@@ -113,7 +221,7 @@ function voice(n,time,length){
    g.gain.linearRampToValueAtTime(.085*level,time+(pluck?.008:.07))
    g.gain.exponentialRampToValueAtTime(.00001,time+duration/Math.sqrt(ratio))
    o.connect(g).connect(master)
-   o.start(time);o.stop(time+duration)
+   launch(o,time,duration)
  }
 }
 const journey=()=>audio?Math.min(1,(audio.currentTime-start)/90):0
@@ -121,21 +229,28 @@ function tick(){
  const t=journey()
  const seconds=idx('mode')?2:([0,2,4,6][idx('pace')]||[4,2.4,6,3][idx('from')]*(1-t)+[6,2.6,4,5][idx('to')]*t)
  previous=chord;chord=next();step++;last=audio.currentTime
- chord.forEach((n,i)=>voice(48+n+(idx('mode')?0:[0,12,0,12][i]),last+.025+i*(idx('mode')?0:.095),seconds))
+ if(ensemble())arrange(chord,step-1,last+.03,seconds)
+ else chord.forEach((n,i)=>voice(48+n+(idx('mode')?0:[0,12,0,12][i]),last+.025+i*(idx('mode')?0:.095),seconds))
  $('notes').textContent=$('family').value+'　·　'+chord.map(n=>names[pitch(n)]).join('　')
- timer=setTimeout(tick,seconds*1000)
+ deadline=last+seconds
+ timer=setTimeout(tick,Math.max(0,deadline-audio.currentTime)*1000)
 }
 function update(){
+ $('mixer').hidden=!ensemble()
+ $('performanceStyle').disabled=!!idx('mode')
+ $('sound').parentElement.hidden=ensemble()
+ $('pace').parentElement.hidden=!!idx('mode')
  $('title').textContent=['Drift into calm','Find your joy','Settle into focus','Wander in wonder'][idx('to')]
  $('status').textContent='0'+(1+idx('scene'))+'　 /　'+$('scene').value
- $('info').textContent=$('from').value+'　→　'+$('to').value+'　·　'+$('sound').value
- $('hint').textContent='Zodiac sets the starting child. Energy colour favours its note in Explore. Exercises use two seconds per chord. Seven frequencies uses interpolated pitches for the five missing notes.'
+ $('info').textContent=$('from').value+'　→　'+$('to').value+'　·　'+(ensemble()?'Ensemble':$('sound').value)
+ $('hint').textContent='Zodiac sets the starting child. Energy colour favours its note in Explore. Exercises always use the original solo sound. Exercises use two seconds per chord. Seven frequencies uses interpolated pitches for the five missing notes.'
 }
 $('sign').onchange=()=>{$('family').selectedIndex=Math.max(0,idx('sign')-1)%3}
-$('fields').onchange=e=>{
+$('performanceStyle').onchange=$('fields').onchange=e=>{
  update()
  if(['from','to'].includes(e.target.id)&&audio)start=audio.currentTime
- if(['family','mode','tune','sound','pace','sign'].includes(e.target.id)){
+ if(['performanceStyle','family','mode','tune','sound','pace','sign'].includes(e.target.id)){
+   silence()
    step=0
    if(playing){clearTimeout(timer);tick()}
  }
@@ -145,6 +260,7 @@ $('play').onclick=async()=>{
    audio=new AudioContext()
    master=audio.createGain();master.connect(audio.destination)
    master.gain.value=amount('volume')
+   setupRoom()
  }
  if(playing){
    clearTimeout(timer);playing=false
@@ -152,7 +268,7 @@ $('play').onclick=async()=>{
  }else{
    await audio.resume();playing=true
    if(step===0)tick()
-   else timer=setTimeout(tick,300)
+   else timer=setTimeout(tick,Math.max(0,deadline-audio.currentTime)*1000)
  }
  $('play').textContent=playing?'Ⅱ　Pause':'▶　Resume'
  wake()
@@ -213,7 +329,7 @@ function draw(now){
    }
  }
  const points=chord.map((n,i)=>{
-   const elapsed=age-(idx('mode')?0:i*.095)-.025
+   const elapsed=age-(idx('mode')?0:i*(ensemble()?0:.095))-.025
    const pulse=elapsed<0?0:m*Math.exp(-elapsed*1.6)
    const pos=n+(previous[i]-n)*(m?Math.exp(-Math.max(0,elapsed)*6):0)
    const a=scene===1?pos*tau/12:i*tau/4+t*.32+pos*.065
