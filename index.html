@@ -49,7 +49,7 @@ summary{cursor:pointer;color:#e5ddff}
 <dialog id="panel">
 <div class="row"><h2>Settings</h2><button id="close" aria-label="Close settings">✕</button></div>
 <div id="fields"></div>
-<label>Performance<select id="performanceStyle"><option>Ensemble</option><option>Original</option><option>Fountain Room</option></select></label>
+<label>Performance<select id="performanceStyle"><option>Ensemble</option><option>Original</option><option>Fountain Room</option><option selected>Stillness</option></select></label>
 <div id="solo"></div>
 <div id="mixer">
 <label>Density<input id="density" type="range" value="65"></label>
@@ -58,7 +58,7 @@ summary{cursor:pointer;color:#e5ddff}
 <div id="levels"></div>
 <label hidden>Water drops<input id="water" type="range" value="0"></label>
 </details></div>
-<details><summary>Sound settings</summary>
+<details id="soundOptions"><summary>Sound settings</summary>
 <label>Sustain<input id="sustain" type="range" value="55"></label>
 <div id="advanced"></div>
 <p>Changing the starting child or tuning restarts the piece.</p>
@@ -98,7 +98,53 @@ function hz(n){
 let step=0, chord=[0,3,6,9], previous=chord, playing=false, timer, audio, master, start=0, last=0
 const parts=['Piano','Cello','Harp','Flute']
 const channels={}, active=new Set()
-const ensemble=()=>idx('performanceStyle')!==1
+const still=()=>idx('performanceStyle')===3
+// MIDI pitch, entrance, release start, end. Common tones remain continuous.
+const padScore=[
+ [48,0,49,56],[55,0,49,56],[64,0,30,39],[69,0,15,23],
+ [62,17,49,56],[57,33,49,56],
+ [41,60,90,98],[53,60,76,84],[60,60,109,119],[57,60,89,97],
+ [64,78,109,119],[48,91,109,119],[55,93,109,119]
+]
+function renderPad(emit){
+ for(const [key,begin,release,end] of padScore){
+   const f=440*2**((key-69)/12)
+   for(const [ratio,strength] of [[1,1],[2,.131],[3,.041],[1.002,.155]]){
+     const level=.061*strength*(key>60 ? .68 : 1)
+     const curve=new Float32Array((end-begin)*20+1)
+     for(let i=0;i<curve.length;i++){
+       const t=begin+i/20
+       const x=Math.min(1,(t-begin)/6,(end-t)/(end-release))
+       curve[i]=level*x*x*(3-2*x)*(.93+.07*Math.sin(t*.29+key))
+     }
+     emit(f*ratio,begin,end,curve)
+   }
+ }
+}
+function beginStill(){
+ const origin=audio.currentTime+.08
+ deadline=origin+120
+ step=1
+ renderPad((frequency,begin,end,curve)=>{
+   const o=audio.createOscillator(),g=audio.createGain()
+   o.frequency.value=frequency
+   g.gain.setValueCurveAtTime(curve,origin+begin,end-begin)
+   o.connect(g).connect(master)
+   launch(o,origin+begin,end-begin)
+ })
+ followStill()
+}
+function followStill(){
+ const left=deadline-audio.currentTime
+ const seconds=Math.max(0,Math.min(120,Math.ceil(left)))
+ $('notes').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' remaining'
+ if(left>0){timer=setTimeout(followStill,250);return}
+ step=0
+ playing=false
+ $('play').textContent='▶　Play again'
+ wake()
+}
+const ensemble=()=>!still()&&idx('performanceStyle')!==1
 let motif,deadline=0
 parts.forEach((name,i)=>{
  $('levels').insertAdjacentHTML('beforeend',
@@ -399,6 +445,7 @@ function voice(n,time,length){
 }
 const journey=()=>audio?Math.min(1,(audio.currentTime-start)/90):0
 function tick(){
+ if(still())return beginStill()
  const t=journey()
  const seconds=[5.8,4.6,7,5][idx('from')]*(1-t)*.55+[7,4.5,5.6,6.6][idx('to')]*(.45+.55*t)
  previous=chord;chord=next();step++;last=audio.currentTime
@@ -411,7 +458,16 @@ function tick(){
 function update(){
  switchRoom()
  $('mixer').hidden=!ensemble()
- $('sound').parentElement.hidden=ensemble()
+ $('solo').hidden=ensemble()||still()
+ $('soundOptions').hidden=$('fields').hidden=$('visual').hidden=still()
+ if(still()){
+   $('title').textContent='Stillness'
+   $('status').textContent='08　 /　 Two minutes'
+   $('info').textContent='Slow chords · One quiet pause · No loop'
+   $('notes').textContent='2:00'
+   return
+ }
+ $('notes').textContent='Sound Colour Mood'
  $('title').textContent=['Drift into calm','Find your joy','Settle into focus','Wander in wonder'][idx('to')]
  $('status').textContent='0'+(1+idx('scene'))+'　 /　'+$('scene').value
  $('info').textContent=$('from').value+'　→　'+$('to').value+'　·　'+(fountain()?'Fountain Room':ensemble()?'Ensemble':$('sound').value)
@@ -424,6 +480,7 @@ $('panel').onchange=e=>{
    silence()
    step=0
    if(playing){clearTimeout(timer);tick()}
+   else $('play').textContent='▶　Begin experience'
  }
 }
 $('play').onclick=async()=>{
@@ -440,6 +497,7 @@ $('play').onclick=async()=>{
  }else{
    await audio.resume();playing=true
    if(step===0)tick()
+   else if(still())followStill()
    else timer=setTimeout(tick,Math.max(0,deadline-audio.currentTime)*1000)
  }
  $('play').textContent=playing?'Ⅱ　Pause':'▶　Resume'
@@ -486,6 +544,15 @@ function draw(now){
  const age=audio?audio.currentTime-last:10
  const hue=[260,340,170,40][idx('from')]*(1-journey())+[204,28,173,280][idx('to')]*journey()
  ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation='lighter'
+ if(still()){
+   const seconds=step?Math.max(0,120-deadline+audio.currentTime):0
+   const drift=m?Math.sin(seconds*.115)*m:0
+   const light=step?Math.min(1,Math.abs(seconds-58)/7,(120-seconds)/9):1
+   const radius=Math.max(w*.52,h*.6)
+   glow(w*(.36+drift*.15),h*.46,radius,190+12*drift,.32*light)
+   glow(w*(.68-drift*.12),h*(.56+.1*drift),radius,258+18*drift,.35*light)
+   return
+ }
  glow(w*.32,h*.48,r*1.65,hue,.17)
  glow(w*.75,h*.53,r*1.6,hue+85,.14)
  for(const [x,y,z] of stars){
