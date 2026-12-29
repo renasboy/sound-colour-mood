@@ -232,7 +232,7 @@ const lines=[
 ]
 // [sixteenth, semitones above the key centre, duration in sixteenths].
 // The line keeps its own register and rhythm across chord changes.
-const melodyNames=['Original','Long Way Home','Side Street','Lanterns','Kite']
+const melodyNames=['Original','Long Way Home','Side Street','Lanterns','Kite','Blue Hour','Mango','Velvet','Brass Buttons','Tidepool','Night Train']
 const melodies=[
  null,
  [
@@ -274,6 +274,72 @@ const melodies=[
   [[0,9,3],[4,7,2],[6,6,2],[8,4,4]],
   [[0,5,2],[2,4,2],[4,2,3],[10,0,4]],
   [[0,2,3],[4,-1,3],[8,0,7]]
+ ],
+ // Blue Hour: a late entrance and a long answer across the bar.
+ [
+  [[6,4,2],[8,7,5],[14,9,2]],
+  [[0,7,4],[6,4,2],[8,2,6]],
+  [[2,0,2],[4,2,3],[8,4,2],[10,5,4]],
+  [[0,2,9],[12,-1,3]],
+  [[6,4,2],[8,7,4],[12,11,2],[14,12,2]],
+  [[0,9,6],[8,7,2],[10,4,3]],
+  [[2,5,4],[6,4,2],[8,2,4],[14,-1,2]],
+  [[0,0,10]]
+ ],
+ // Mango: short calls in the gaps between offbeat chords.
+ [
+  [[0,7,2],[4,4,2],[11,2,1],[12,4,2]],
+  [[4,2,3],[12,-3,3]],
+  [[0,0,2],[4,4,2],[11,5,1],[12,7,2]],
+  [[3,4,1],[4,2,4]],
+  [[0,7,2],[4,4,2],[8,9,2],[12,7,3]],
+  [[4,2,3],[8,0,2],[12,-3,2]],
+  [[0,0,3],[7,2,1],[8,4,2],[12,2,2]],
+  [[4,0,5],[12,-1,2]]
+ ],
+ // Velvet: low, spacious phrases.
+ [
+  [[0,-5,7],[9,-3,2],[11,0,4]],
+  [[3,2,6],[12,4,4]],
+  [[0,5,8],[10,4,2],[12,0,4]],
+  [[4,-1,8]],
+  [[0,-5,6],[8,-3,3],[11,0,4]],
+  [[3,4,5],[9,2,3],[12,-3,3]],
+  [[0,0,7],[10,2,4]],
+  [[2,-1,3],[5,0,9]]
+ ],
+ // Brass Buttons: repeated stabs and rests.
+ [
+  [[0,4,1],[3,4,1],[6,7,2],[13,0,2]],
+  [[5,2,1],[7,2,1],[10,4,2]],
+  [[0,4,1],[3,4,1],[6,7,2],[9,9,1],[13,7,2]],
+  [[4,2,2],[10,0,3]],
+  [[0,7,1],[3,7,1],[6,4,2],[13,0,2]],
+  [[5,2,1],[7,2,1],[10,4,2],[14,7,1]],
+  [[1,9,2],[6,7,2],[10,4,2]],
+  [[0,2,2],[3,2,1],[6,0,4]]
+ ],
+ // Tidepool: a two-bar phrase with shifting accents.
+ [
+  [[2,9,4],[7,7,3],[11,4,4]],
+  [[3,2,4],[8,4,5]],
+  [[0,7,3],[5,5,4],[11,0,4]],
+  [[3,2,8]],
+  [[2,9,4],[7,7,3],[11,12,4]],
+  [[3,9,4],[8,7,3],[13,4,2]],
+  [[0,5,3],[5,4,4],[11,2,4]],
+  [[3,0,8]]
+ ],
+ // Night Train: a half-time hook above faster drums.
+ [
+  [[0,0,6],[8,7,6]],
+  [[6,4,2],[8,2,7]],
+  [[0,0,6],[8,9,6]],
+  [[0,7,4],[8,2,6]],
+  [[0,0,6],[8,7,4],[14,9,2]],
+  [[0,4,6],[8,2,7]],
+  [[0,5,8],[10,4,4]],
+  [[0,2,4],[6,-1,2],[8,0,7]]
  ]
 ]
 function playLine(id,bar,pass,s,tones,key,style,add){
@@ -294,17 +360,32 @@ function playLine(id,bar,pass,s,tones,key,style,add){
    add('fill',note,len*.93,level*(len<=2?.84:1))
  }
 }
-// Finish a full 16-bar arrangement before changing tunes. Draw without
-// replacement so all five are heard before a new cycle begins.
-let tune=1,selection=-1,tuneStart=0,remaining=[0,2,3,4]
-function chooseTune(requested,clock){
- if(requested!==selection){
+// The first choice welcomes the style. Shuffle the rest without replacement.
+const suggestions=[
+ [2,6,8,7,0], // Reggae
+ [7,10,3,2,1], // Hip-hop
+ [5,1,0,9,3], // Jazz
+ [8,2,6,0,10], // Funk
+ [7,5,1,9,0], // Soul
+ [9,1,5,3,6], // Bossa nova
+ [5,7,0,3,1], // Blues
+ [4,5,8,0,9], // Swing
+ [8,4,2,6,0], // Disco
+ [10,3,6,1,7], // Jungle
+ [10,7,3,4,1] // Drum and bass
+]
+let tune=5,selection=-1,tuneStart=0,remaining=[]
+function chooseTune(requested,clock,reset=false){
+ const pool=suggestions[style]
+ if(reset||requested!==selection){
    selection=requested
    tuneStart=clock
-   remaining=melodyNames.map((_,i)=>i).filter(i=>i!==tune)
-   if(requested>=0){tune=requested;return}
- }else if(selection>=0||clock-tuneStart<16)return
- if(!remaining.length)remaining=melodyNames.map((_,i)=>i)
+   tune=requested>=0?requested:pool[0]
+   remaining=pool.filter(i=>i!==tune)
+   return
+ }
+ if(selection>=0||clock-tuneStart<16)return
+ if(!remaining.length)remaining=pool.slice()
  const choices=remaining.filter(i=>i!==tune)
  tune=choices[Math.floor(Math.random()*choices.length)]
  remaining=remaining.filter(i=>i!==tune)
@@ -419,7 +500,7 @@ function sample(part,n,style,voice=0){
    if(style>=9&&part==='bass')y=(Math.sin(x)+.22*Math.sin(2*x)+.06*Math.sin(3*x))*Math.exp(-.4*t)
    if(style>=9&&part==='keys')y=Math.sin(x+.2*Math.sin(2*x))*Math.exp(-2*t)
    if(part==='fill'&&voice){
-     const fall=[0,2.1,8,2.8,4.4][voice]
+     const fall=[0,2.1,8,2.8,4.4,3.2,6.1,2.4,8.5,3.5,2.7][voice]
      y=(Math.sin(x)+.16*Math.sin(2*x)*Math.exp(-5*t))*Math.exp(-fall*t)
    }
    data[i]=y*Math.min(1,t/(part==='bass'?.013:.003),(duration-t)/.03)
@@ -569,8 +650,17 @@ $('volume').oninput=()=>{if(ctx)master.gain.setTargetAtTime($('volume').value/10
 $('tempo').oninput=()=>{manual=true;$('bpm').textContent=$('tempo').value+' BPM'}
 $('key').innerHTML=names.map((n,i)=>'<option value="'+(i>6?i-12:i)+'">'+n+'</option>').join('')
 $('key').value='-5'
-$('melody').innerHTML='<option value="-1">Auto · 16 bars</option>'+melodyNames.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')
-$('melody').value='-1'
+function melodyMenu(){
+ const selected=Number($('melody').value||-1)
+ const pool=suggestions[style]
+ const other=melodyNames.map((_,id)=>id).filter(id=>!pool.includes(id))
+ const options=ids=>ids.map(id=>'<option value="'+id+'">'+melodyNames[id]+'</option>').join('')
+ $('melody').innerHTML='<option value="-1">Auto · 16 bars</option>'+
+   '<optgroup label="For this style">'+options(pool)+'</optgroup>'+
+   '<optgroup label="Other melodies">'+options(other)+'</optgroup>'
+ $('melody').value=String(selected)
+ chooseTune(selected,0,true)
+}
 $('melody').onchange=()=>{
  if(playing)document.querySelector('small').textContent='New melody on the next bar'
  else{
@@ -630,6 +720,7 @@ $('style').onchange=()=>{manual=false;select($('style').selectedIndex)}
 function select(i){
  const old=$('loop').value
  style=i
+ melodyMenu()
  caption()
  $('loop').innerHTML=(charts[i]?'<option value="-3">'+charts[i].name+'</option>':'')+commonOptions
  $('loop').value=charts[i]?'-3':old==='-3'||!ctx?String(loops.length-1):old
