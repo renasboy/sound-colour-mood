@@ -31,20 +31,24 @@ select{padding:7px 12px;color:white}
 output{min-width:57px;font-variant-numeric:tabular-nums;color:#fff}
 #error{text-align:center}
 @media(max-width:620px){header,button{font-size:13px}a{font-size:11px}button{padding:10px 12px}footer{gap:12px}input{width:90px}nav{margin-top:24px}#progress{margin-bottom:16px}}
+footer,nav{gap:12px 18px}small{letter-spacing:1.6px}nav{margin-top:14px} @media(max-width:600px){nav,footer{gap:9px}label{font-size:12px;gap:4px}select{max-width:132px}}
 </style>
 <main>
 <header><div class="brand"><i></i>Sound Colour Mood</div><a href="experiments.html">Earlier experiments ↗</a></header>
-<nav aria-label="Style"><button>Reggae</button><button>Hip-hop</button><button>Jazz</button></nav>
+<nav aria-label="Band">
+<label>Style <select id="style"><option>Reggae</option><option>Hip-hop</option><option>Jazz</option><option>Funk</option><option>Soul</option><option>Bossa nova</option><option>Blues</option><option>Swing</option><option>Disco</option><option>Jungle</option><option>Drum & bass</option></select></label>
+<label>Rhythm <select id="rhythm"><option>First</option><option>Second</option><option>Alternate</option></select></label>
+<label>Scene <select id="scene"><option>Auto</option><option>Orbit</option><option>Harbour</option><option>Skyline</option><option>Dance floor</option></select></label></nav>
 <section>
 <canvas aria-hidden="true"></canvas>
-<div class="center"><small>Experiment 13</small><h1>Groove</h1><button id="play">▶　Play</button></div>
+<div class="center"><small>Experiment 14</small><h1>Groove</h1><button id="play">▶　Play</button></div>
 </section>
 <div id="progress" aria-label="Chord progression"></div>
 <footer>
 <label>Pattern <select id="loop"></select></label>
 <button id="shuffle" style="padding:7px 13px;font-size:13px">New mix</button>
-<label>Arrangement <select id="arrangement"><option value="vary">Variations</option><option value="classic">Original</option></select></label>
-<label>Tempo <input id="tempo" type="range" min="60" max="140" value="76"><output id="bpm">76 BPM</output></label>
+<label>Arrangement <select id="arrangement"><option value="jam">Jam</option><option value="vary">Variations</option><option value="classic">Original</option></select></label>
+<label>Tempo <input id="tempo" type="range" min="60" max="190" value="76"><output id="bpm">76 BPM</output></label>
 <label>Key <select id="key"></select></label>
 <label>Volume <input type="range" id="volume" value="30"></label>
 </footer>
@@ -76,7 +80,7 @@ function chordLabel(degree,key,style,majorOnly=false){
  const diff=(tonic+roots[degree-1]-[0,2,4,5,7,9,11][letter]+12)%12
  const quality=!majorOnly&&[2,3,6].includes(degree)?'m':''
  return letters[letter]+(diff===11?'♭':diff===1?'♯':'')+quality+
-   (!majorOnly&&style===2?([1,4].includes(degree)?'maj7':'7'):'')
+   (!majorOnly&&[2,4,5,7].includes(style)?([1,4].includes(degree)?'maj7':'7'):'')
 }
 const styles=[
  {bpm:76,swing:0,colors:['#a7f8ad','#ffcd63','#ff795f','#64e8dc'],glow:'#163c39',
@@ -86,6 +90,58 @@ const styles=[
  {bpm:112,swing:0,colors:['#ffce74','#ff8169','#96c8ff','#ed93d4'],glow:'#49302d',
   kick:[0,8],snare:[4,12],hat:[0,4,6,8,12,14],keys:[0,6,12],bass:[[0,0,3.8],[4,4,3.7],[8,7,3.8],[12,12,3.6]]}
 ]
+const eight=[0,2,4,6,8,10,12,14],four=[0,4,8,12],back=[4,12]
+const addStyle=(bpm,swing,kick,snare,hat,keys,bass,palette,glow)=>{
+ styles.push({bpm,swing,kick,snare,hat,keys,bass,colors:palette.split(' ').map(c=>'#'+c),glow:'#'+glow})
+}
+addStyle(104,.08,[0,3,7,10],back,[...eight,5,11,15],[1,3,6,9,14],
+ [[0,0,2],[3,12,1],[6,7,1.6],[9,0,2],[13,12,1.6]],'abff6b ffac50 fc6090 69eabc','303e18')
+addStyle(78,.13,[0,6,8],back,eight,[0,5,10],
+ [[0,0,5],[6,4,1.8],[8,7,4],[13,12,2]],'ffab84 ff617d eebc59 ab8cff','50253a')
+addStyle(126,0,[0,6,8,14],[3,9],eight,[0,3,6,10,12],
+ [[0,0,5.6],[8,7,5.6]],'7be5cc f9d273 ff8860 78caff','163f48')
+addStyle(82,0,[0,8],back,eight,[0,6,8,14],
+ [[0,0,3.8],[4,4,3.8],[8,7,3.8],[12,4,3.8]],'94caff 88ecef af9dfe eaba7e','192d52')
+addStyle(138,0,four,back,[0,4,6,8,12,14],[2,8,14],
+ [[0,0,3.8],[4,4,3.8],[8,7,3.8],[12,12,3.8]],'ffad76 ffd45a f98e93 74d6fd','452c27')
+addStyle(118,0,four,back,eight,[2,6,10,14],
+ eight.map(s=>[s,s%4?12:0,1.65]),'ff82cd 7bf8ff 9877ff ffd351','47224f')
+addStyle(164,.075,[0,3,10],[4,7,12,15],[...eight,1,7,13],[0,10],
+ [[0,0,6],[7,7,2],[10,0,5]],'bef973 66f7cb fbb14b 76bfff','183c31')
+addStyle(174,0,[0,10],back,eight,[0,6],
+ [[0,0,9],[10,7,5]],'6bf1ff 9682ff ff709b d3fa70','1d2757')
+// Second groove for each style, with separate chord accents and drum placements.
+const alternate=[
+ [[0,8],[8],[2,6,14]],[[0,3,9,14],back,[0,6,13]],[[0,6,12],back,[2,8,14]],
+ [[0,2,6,11,14],back,[0,5,7,10,15]],[[0,7,10],back,[0,7,12]],
+ [[0,6,8,14],[2,8,11],[0,4,7,10,14]],[[0,6,8],back,[0,4,10]],
+ [[0,8],back,[0,6,10,12]],[four,back,[2,5,10,13]],
+ [[0,6,9,14],[4,10,12],[2,8,14]],[[0,7,10],back,[0,10,14]]
+]
+const spots={3:'No drums',6:'Keys solo',9:'Bass solo',11:'Drum solo',14:'Melody solo'}
+function jamEvents(events,bar,s,tones,key,root,third){
+ const spot=spots[bar%16]
+ if(!spot)return events
+ if(spot==='No drums')return events.filter(e=>!['hat','snare','kick'].includes(e.part))
+ if(spot==='Drum solo'){
+   const hits=events.filter(e=>['kick','snare','hat'].includes(e.part))
+   for(const [at,part,gain] of [[0,'kick',.55],[3,'snare',.19],[6,'kick',.4],[9,'snare',.24],[11,'snare',.14],[13,'snare',.17],[14,'kick',.46],[15,'snare',.3]]){
+     if(s===at&&!hits.some(e=>e.part===part))hits.push({part,n:0,length:.8,gain})
+   }
+   return hits
+ }
+ if(spot==='Keys solo'){
+   if(s===0||s===12)return tones.slice(0,3).map(n=>({part:'keys',n:n+key,length:3.6,gain:.23}))
+   const i=[4,6,8,10].indexOf(s)
+   return i<0?[]:[{part:'keys',n:tones[[0,1,2,1][i]]+key+12,length:1.9,gain:.23}]
+ }
+ const bass=spot==='Bass solo'
+ const i=[0,3,6,8,10,14].indexOf(s)
+ if(i<0)return []
+ const n=bass?root+[0,7,12,7,third,0][i]:tones[[0,1,2,1,0,2][i]]+key+12
+ return [{part:bass?'bass':'fill',n,length:1.95,gain:bass?.56:.16}]
+}
+
 // Pick a small cast of progressions. Reprise the opening after a contrasting middle.
 function compose(previous=-1){
  const pool=loops.map((_,i)=>i)
@@ -100,11 +156,12 @@ function compose(previous=-1){
  return forms[Math.floor(Math.random()*forms.length)]
 }
 // Decide the drummer's phrasing once per bar. Keep the main backbeat steady.
-function drumBar(style,bar){
+function drumBar(style,bar,alt=false){
  const p=styles[style],end=bar%4===3
+ const [kicks,snares]=alt?alternate[style]:[p.kick,p.snare]
  const light=bar%4===0||Math.random()<.25
  const hats=p.hat.filter(s=>s%4===0||(!light&&Math.random()>.18))
- const kick=p.kick.filter(s=>style!==1||s!==6||!light)
+ const kick=kicks.filter(s=>style!==1||s!==6||!light)
  if(style===1&&!light&&Math.random()<.3)kick.push(15)
  const ghost=end&&Math.random()<.6?14:!light&&Math.random()<.23?10:-1
  const hits=Array.from({length:16},()=>[])
@@ -114,8 +171,8 @@ function drumBar(style,bar){
    hits[s].push({part,n:0,length,gain:level*touch,delay})
  }
  for(const s of kick)hit('kick',s,.9,(style===2?.37:.76)*(s===15?.54:1))
- for(const s of p.snare)hit('snare',s,.85,(style===1?.46:.31)*(light?.82:1))
- if(ghost>=0)hit('snare',ghost,.52,.095)
+ for(const s of snares)hit('snare',s,.85,(style===1?.46:.31)*(light?.82:1))
+ if(ghost>=0&&!snares.includes(ghost))hit('snare',ghost,.52,.095)
  for(const s of hats)if(s!==ghost)hit('hat',s,.48,s%4?.126:s%8?.115:.084)
  return hits
 }
@@ -132,6 +189,11 @@ const lines=[
  [question,[[4,1],[10,0]],question,[[0,2],[6,1],[10,0],[14,1]]]
 ]
 function bassLine(style,pass,measure){
+ if(style>=3){
+   const line=styles[style].bass
+   if(pass!==1&&pass!==2)return line
+   return line.map(([at,n,len],i)=>[at,i===0?0:pass===1?(i%2?7:0):[0,12,7,4][i%4],len])
+ }
  if(pass===1)return [
    [[0,0,4],[6,7,2],[10,0,5]],
    [[0,0,6],[8,7,3],[12,0,3]],
@@ -146,7 +208,7 @@ function bassLine(style,pass,measure){
 }
 // A sixteenth-note grid. Swing delays alternate sixteenths in hip-hop,
 // and the second eighth of each beat in jazz.
-function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true){
+function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=false,jam=false){
  const pass=Math.floor(bar/4)%4
  const p=styles[style],c=loops[loop][1][bar%4]-1,events=[]
  const majorOnly=loops[loop][2]
@@ -158,9 +220,9 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true){
    const interval=n===4&&!majorOnly&&[1,2,5].includes(c)?3:n
    add('bass',root+interval,len,.51)
  }
- if(p.keys.includes(s)){
-   const notes=tones.slice(0,style===2&&!majorOnly?4:3).map(n=>n+key)
-   for(const n of notes)add('keys',n,style===0?.75:style===1?(s===0?5.8:2.4):1.65,.21)
+ if((alt?alternate[style][2]:p.keys).includes(s)){
+   const notes=tones.slice(0,[2,4,5,7].includes(style)&&!majorOnly?4:3).map(n=>n+key)
+   for(const n of notes)add('keys',n,[3,8].includes(style)?.8:style===0?.75:[1,4,9,10].includes(style)?(s===0?5.8:2.4):1.65,.21)
  }
  if(vary){
    for(const [at,index] of lines[pass][bar%4]){
@@ -173,9 +235,9 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true){
    const i=times.indexOf(s)
    if(i>=0)add('fill',tones[(bar%8<4?[1,2,0]:[2,0,1])[i]]+key+12,1.6,.145)
  }
- return events
+ return jam?jamEvents(events,bar,s,tones,key,root,!majorOnly&&[1,2,5].includes(c)?3:4):events
 }
-function onset(style,s){return s+(style===2&&s%4===2?2/3:styles[style].swing*(s%2))}
+function onset(style,s){return s+([2,6,7].includes(style)&&s%4===2?2/3:styles[style].swing*(s%2))}
 // Render short instrument samples once, then reuse them at score time.
 function sample(part,n,style){
  const duration={kick:.46,snare:.22,hat:.088,bass:1.75,keys:1.8,fill:.75}[part]
@@ -191,11 +253,11 @@ function sample(part,n,style){
     case 'kick':y=Math.sin(tau*(49*t+2.35*(1-Math.exp(-48*t))))*Math.exp(-11*t);break
     case 'snare':y=(.63*high+.25*noise+.34*Math.sin(1194*t))*Math.exp(-21*t);break
     case 'hat':y=high*Math.exp(-52*t);break
-    case 'bass':y=(Math.sin(x)+.28*Math.sin(2*x)+.13*Math.sin(3*x))*Math.exp(-(style===2?4:1.35)*t);break
+    case 'bass':y=(Math.sin(x)+.28*Math.sin(2*x)+.13*Math.sin(3*x))*Math.exp(-([2,5,7].includes(style)?4:style>=9?.74:1.35)*t);break
     case 'keys':
-     if(style===0)y=(Math.sin(x)+.48*Math.sin(2*x)+.24*Math.sin(3*x))*Math.exp(-12*t)
-     if(style===1)y=Math.sin(x+.78*Math.sin(2*x)*Math.exp(-7*t))*Math.exp(-2.2*t)
-     if(style===2)y=(Math.sin(x)+.31*Math.sin(2.001*x)+.18*Math.sin(3*x)*Math.exp(-10*t))*Math.exp(-4*t)
+     if([0,3,8].includes(style))y=(Math.sin(x)+.48*Math.sin(2*x)+.24*Math.sin(3*x))*Math.exp(-12*t)
+     if([1,4,9,10].includes(style))y=Math.sin(x+.78*Math.sin(2*x)*Math.exp(-7*t))*Math.exp(-2.2*t)
+     if([2,5,6,7].includes(style))y=(Math.sin(x)+.31*Math.sin(2.001*x)+.18*Math.sin(3*x)*Math.exp(-10*t))*Math.exp(-4*t)
      break
     case 'fill':y=Math.sin(x+.35*Math.sin(3*x)*Math.exp(-13*t))*Math.exp(-6*t)
    }
@@ -203,6 +265,7 @@ function sample(part,n,style){
  }
  return data
 }
+let jam=false,alt=false
 let vary=true,form=[],drums,reshuffle=false
 function choose(requested){
  chosen=requested
@@ -245,12 +308,15 @@ function schedule(){
        currentLoop=form[Math.floor((bar-origin)/4)]
      }else if(chosen===-1)currentLoop=Math.floor((bar-origin)/8)%loops.length
      vary=$('arrangement').value!=='classic'
-     drums=drumBar(style,bar-origin)
+     jam=$('arrangement').value==='jam'
+     const rhythm=$('rhythm').selectedIndex
+     alt=rhythm===1||(rhythm===2&&Math.floor(bar/4)%2===1)
+     drums=drumBar(style,bar-origin,alt)
    }
    const localBar=bar-origin
-   const events=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary)
+   const events=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam)
    for(const e of events)sound(e,time+(e.delay||0),unit)
-   if(events.length||slot===0)visuals.push({time,events,c:localBar%4,slot,loop:currentLoop,pass:vary?Math.floor(localBar/4)%4:-1})
+   if(events.length||slot===0)visuals.push({time,events,c:localBar%4,slot,loop:currentLoop,spot:jam&&spots[localBar%16],pass:vary?Math.floor(localBar/4)%4:-1})
    next+=unit
    if(++slot===16){slot=0;bar++}
  }
@@ -287,11 +353,11 @@ $('loop').innerHTML=loops.map(([name],i)=>'<option value="'+i+'">'+name+'</optio
 $('loop').innerHTML+='<option value="-2">Surprise</option>'
 $('loop').value=String(loops.length-1)
 $('arrangement').onchange=()=>{
- document.querySelector('small').textContent=playing?'Change on next bar':$('arrangement').value==='classic'?'Original':'Variations'
+ document.querySelector('small').textContent=playing?'Change on next bar':$('arrangement').value==='classic'?'Original':$('arrangement').value==='jam'?'Jam':'Variations'
 }
-function showLoop(index,pass=$('arrangement').value==='classic'?-1:0){
+function showLoop(index,pass=$('arrangement').value==='classic'?-1:0,spot){
  $('progress').innerHTML=loops[index][1].map(d=>'<span>'+chordLabel(d,Number($('key').value),style,loops[index][2])+'</span>').join('')
- document.querySelector('small').textContent=loops[index][0]+' · '+(passes[pass]||'Original')
+ document.querySelector('small').textContent=loops[index][0]+' · '+(spot||passes[pass]||'Original')
 }
 function chords(){
  bar=0
@@ -309,16 +375,16 @@ $('shuffle').onclick=()=>{
  $('loop').onchange()
 }
 $('key').onchange=chords
-const tabs=[...document.querySelectorAll('nav button')]
+$('style').onchange=()=>{manual=false;select($('style').selectedIndex)}
 function select(i){
  style=i
- tabs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+ $('style').selectedIndex=i
  document.body.style.setProperty('--accent',styles[i].colors[0])
  document.body.style.setProperty('--glow',styles[i].glow)
  if(!manual){$('tempo').value=styles[i].bpm;$('bpm').textContent=styles[i].bpm+' BPM'}
  chords()
 }
-tabs.forEach((b,i)=>b.onclick=()=>select(i))
+
 const canvas=document.querySelector('canvas'),g=canvas.getContext('2d')
 const effects=[],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 let w,h,last=0
@@ -331,8 +397,8 @@ new ResizeObserver(resize).observe(canvas)
 resize()
 function receive(now){
  while(visuals.length&&visuals[0].time<=now){
-   const {time,c,slot,events,loop,pass}=visuals.shift()
-   if(!slot)showLoop(loop,pass)
+   const {time,c,slot,events,loop,pass,spot}=visuals.shift()
+   if(!slot)showLoop(loop,pass,spot)
    if(!slot)Array.from($('progress').children).forEach((el,i)=>el.classList.toggle('on',i===c))
    for(const e of events)effects.push({...e,time:time+(e.delay||0),c,angle:slot*tau/16+c*.53})
  }
@@ -340,6 +406,88 @@ function receive(now){
 }
 function dot(x,y,r,color){
  g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,tau);g.fill()
+}
+// Each scene listens to the same timed hits as the instrument voices.
+function landscape(scene,t,now,palette){
+ const energy=part=>reduce?0:effects.reduce((v,e)=>e.part===part&&now>=e.time?Math.max(v,Math.exp((e.time-now)*(part==='bass'?3:6))):v,0)
+ const bass=energy('bass'),kick=energy('kick'),snare=energy('snare'),hat=energy('hat')
+ const chord=energy('keys'),lead=energy('fill')
+ const width=w/2,height=h/2
+ g.save()
+ function line(points,color,alpha){
+   g.beginPath();g.strokeStyle=color;g.globalAlpha=alpha
+   for(const [x,y] of points)g.lineTo(x,y)
+   g.stroke()
+ }
+ if(scene===2){
+   // Harbour: chord sun, bass tide, kick reflections and a sail carried by fills.
+   const x=-width*.63,y=height*.21
+   g.globalAlpha=.72
+   dot(x,y,height*(.18+.04*chord),palette[1])
+   for(let j=0;j<4;j++){
+     const points=[]
+     for(let i=0;i<=120;i++){
+       const u=i/120
+       points.push([(2*u-1)*width,height*(.4+j*.045-.39*Math.abs(2*u-1)-.10*Math.sin(16*u+j)-.06*Math.sin(27*u-j))])
+     }
+     line(points,palette[j],.36)
+   }
+   for(let j=0;j<18;j++){
+     const points=[]
+     for(let i=0;i<=120;i++){
+       const u=i/120
+       points.push([(2*u-1)*width,height*(.47+j*.031)+Math.sin(20*u+t+j*.6)*(2+6*bass)])
+     }
+     line(points,palette[j%4],.17+.18*kick)
+     g.globalAlpha=.55
+     g.fillStyle=palette[1]
+     g.fillRect(x+Math.sin(j+t)*9,height*(.47+j*.031),10+kick*14,1.4)
+   }
+   g.save();g.translate(width*(.61+.13*Math.sin(.28*t)),height*.49-7*bass)
+   g.rotate(Math.sin(t)*.08)
+   g.fillStyle=palette[0];g.globalAlpha=.75
+   g.beginPath();g.moveTo(0,-38-12*lead);g.lineTo(22,-6);g.lineTo(0,-6);g.fill()
+   line([[-11,-3],[0,2],[22,2],[30,-3]],palette[0],.9);g.restore()
+ }else if(scene===3){
+   // Skyline: bass-lit rooftops, chord windows and a moving train.
+   for(let j=0;j<32;j++){
+     const x=-width+w*j/32,bw=w/32
+     const y=height*(.73-.62*Math.abs(x/width)-.27*Math.sin(j*12.7)) - bass*10
+     g.fillStyle=palette[j%4];g.globalAlpha=.1+.11*kick
+     g.fillRect(x,y,bw-2,height-y)
+     line([[x,y],[x+bw-2,y]],palette[j%4],.5)
+     for(let k=0;k<12&&y+10+k*9<height;k++){
+       if((j+3*k+Math.floor(t*.6))%5>2)continue
+       g.globalAlpha=.25+.49*chord
+       g.fillRect(x+2,y+5+k*9,bw*.42,3)
+     }
+   }
+   const x=((t*56)%(w+150))-width-150
+   line([[-width,height*.81],[width,height*.81]],palette[2],.54)
+   for(let i=0;i<5;i++){
+     g.globalAlpha=.5+.4*lead;g.fillStyle=palette[1]
+     g.fillRect(x+i*29,height*.81-10,26,8)
+   }
+ }else{
+   // Perspective floor: kick moves the rows; each chord lights a tile column.
+   const floor=d=>height*(.36+.65*d*d)
+   for(let j=-12;j<=12;j++){
+     line([[j*w*.014,floor(0)],[j*w*.097,floor(1)]],palette[Math.abs(j)%4],.35+.25*chord)
+   }
+   for(let i=0;i<14;i++){
+     const d=(i/14+t*.22)%1
+     line([[-width,floor(d)],[width,floor(d)]],palette[i%4],.27+.35*kick)
+   }
+   for(let j=-5;j<=5;j++){
+     const x=j*width/5
+     line([[x,-height],[x*.45+width*.4*Math.sin(t*.73+j),floor(0)]],palette[Math.abs(j)%4],.12+.32*(j%2?bass:lead))
+   }
+ }
+ for(let i=0;i<78;i++){
+   g.globalAlpha=.22+hat*.47
+   dot(width*Math.sin(i*53.41),height*(-.55+.45*Math.sin(i*7.5+t*.16)),1+snare*1.6,palette[i%4])
+ }
+ g.restore()
 }
 function draw(ms){
  requestAnimationFrame(draw)
@@ -351,14 +499,16 @@ function draw(ms){
  const r=Math.min(w*.33,h*.34),pulse=reduce?0:effects.reduce((p,e)=>e.part==='kick'?Math.max(p,Math.exp(-9*(now-e.time))):p,0)
  g.clearRect(0,0,w,h);g.save();g.translate(w/2,h/2)
  g.globalCompositeOperation='lighter'
+ const scene=$('scene').selectedIndex||[2,3,3,4,3,2,3,3,4,2,4][style]
+ if(scene!==1)landscape(scene,t,now,palette)
  // Layered, rotating contours around a quiet centre.
- for(let j=0;j<48;j++){
-   const k=j/48
+ for(let j=0;j<(scene===1?48:12);j++){
+   const k=j/(scene===1?48:12)
    g.strokeStyle=palette[Math.floor(k*4)];g.globalAlpha=.16
    g.beginPath()
    for(let i=0;i<=200;i++){
      const a=tau*i/200
-     const radius=r*(.86+k*.34+.09*pulse+.12*Math.sin((5+style)*a+t*.63+k*4)+.065*Math.cos(3*a-t*.8+k*5))
+     const radius=r*(.86+k*.34+.09*pulse+.12*Math.sin((5+style%3)*a+t*.63+k*4)+.065*Math.cos(3*a-t*.8+k*5))
      g.lineTo(Math.cos(a)*radius,Math.sin(a)*radius)
    }
    g.stroke()
