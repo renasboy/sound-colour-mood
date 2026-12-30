@@ -1,5 +1,9 @@
 # Release history
 
+## 1.9.1
+
+- Reduced first-play synthesis work by rendering only the audible part of long samples and reusing buffers. Prepare each group of notes before assigning its shared audio and visual start time.
+
 ## 1.9.0
 
 - Simplified the browser icon to three solid circles. The page logo is unchanged.

@@ -44,7 +44,7 @@ for(style=0;style<11;style++){
  for(const amount of [0,65,100]){
    value.value=amount;adjustRoom()
    assert.equal(wet.gain.value,spaces[style][0]*(amount/100)*1.6)
-   for(const part of ['kick','snare','bass','hat','keys','fill'])sound({part,n:52,gain:.3,length:.75},0,15/190)
+   for(const part of ['kick','snare','bass','hat','keys','fill'])playNote(prepareNote({part,n:52,gain:.3,length:.75},15/190),0,15/190)
  }
  for(let b=0;b<96;b++){
   const local=b%12,d=drumBar(style,local)

@@ -125,7 +125,7 @@ footer{backdrop-filter:blur(16px)}
 <label>Warmth<input type="range" id="warmth" value="75"></label>
 </details>
 <details><summary>How to play</summary>
-<p>Sound Colour Mood · 1.9.0<br>Music you can watch. Colours you can hear.</p>
+<p>Sound Colour Mood · 1.9.1<br>Music you can watch. Colours you can hear.</p>
 <p>Choose a mood, then tap Done and Play. Surprise me starts a new mix right away.</p>
 <p>Tap the artwork to make it bloom, ripple or sparkle. Swipe or use the arrows to change scenes without changing the music.</p>
 <p>Use ⛶ to hide the controls. Double-tap or press Escape to bring them back.</p>
@@ -619,9 +619,9 @@ const bassTone=[
  [1.45,.29,.12,.11], null, [1.72,.31,.14,.12], null,
  [1.9,.34,.14,.21], [.48,.24,.08,.16], [.4,.22,.06,.12]
 ]
-function sample(part,n,style,voice=0,stroke='normal'){
+function sample(part,n,style,voice=0,stroke='normal',limit=Infinity){
  const duration={kick:.46,snare:.22,hat:stroke==='loose'?.18:.088,bass:1.75,keys:1.8,fill:voice?1.9:.75}[part]
- const data=new Float32Array(Math.ceil(duration*rate))
+ const data=new Float32Array(Math.ceil(Math.min(duration,limit)*rate))
  const f=440*2**((n-69)/12)
  const upright=style===2||style===5||style===7
  const piano=style===2||style===6||style===7
@@ -631,9 +631,13 @@ function sample(part,n,style,voice=0,stroke='normal'){
  const brushed=style===2||style===7
  const hatDecay=loose?(brushed?17:23):style===7?32:55
  const bodyHz=[205,164,185,197,173,493,178,192,209,211,198][style]
+ const noisy=part==='snare'||part==='hat'||(part==='keys'&&style===3)
+ const shortKeys=style===0||style===8
+ const softKeys=style===1||style===4
+ const fall=voice?[0,2.1,8,2.8,4.4,3.2,6.1,2.4,8.5,3.5,2.7][voice]:0
  let prev=0
  for(let i=0;i<data.length;i++){
-   const t=i/rate,x=tau*f*t,noise=Math.random()*2-1
+   const t=i/rate,x=tau*f*t,noise=noisy?Math.random()*2-1:0
    const high=(noise-prev)*.5
    prev=noise
    let y
@@ -665,8 +669,8 @@ function sample(part,n,style,voice=0,stroke='normal'){
      }
      break
     case 'keys':
-     if([0,3,8].includes(style))y=(Math.sin(x)+.48*Math.sin(2*x)+.24*Math.sin(3*x))*Math.exp(-12*t)
-     if([1,4,9,10].includes(style))y=Math.sin(x+.78*Math.sin(2*x)*Math.exp(-7*t))*Math.exp(-2.2*t)
+     if(shortKeys)y=(Math.sin(x)+.48*Math.sin(2*x)+.24*Math.sin(3*x))*Math.exp(-12*t)
+     if(softKeys)y=Math.sin(x+.78*Math.sin(2*x)*Math.exp(-7*t))*Math.exp(-2.2*t)
      if(piano){
        // Hammer brightness dies away before the string. Slightly stretch
        // upper partials to approximate string stiffness, without a chorus.
@@ -680,15 +684,14 @@ function sample(part,n,style,voice=0,stroke='normal'){
        y=(Math.sin(x)+.32*Math.sin(2*x)*Math.exp(-4*t)
           +.17*Math.sin(3*x)*Math.exp(-14*t)+.09*Math.sin(5*x)*Math.exp(-38*t))*Math.exp(-5.3*t)
      }
+     if(style===3)y=(.54*Math.sin(x)+.45*Math.sin(2*x)+.32*Math.sin(4*x)+.12*high)*Math.exp(-32*t)
+     if(style>=9)y=Math.sin(x+.2*Math.sin(2*x))*Math.exp(-2*t)
      break
-    case 'fill':y=Math.sin(x+.35*Math.sin(3*x)*Math.exp(-13*t))*Math.exp(-6*t)
-   }
-   if(style===3&&part==='keys')y=(.54*Math.sin(x)+.45*Math.sin(2*x)+.32*Math.sin(4*x)+.12*high)*Math.exp(-32*t)
-   if(style===3&&part==='fill')y=Math.tanh(1.6*Math.sin(x)+.48*Math.sin(2*x))*Math.exp(-14*t)
-   if(style>=9&&part==='keys')y=Math.sin(x+.2*Math.sin(2*x))*Math.exp(-2*t)
-   if(part==='fill'&&voice){
-     const fall=[0,2.1,8,2.8,4.4,3.2,6.1,2.4,8.5,3.5,2.7][voice]
-     y=(Math.sin(x)+.16*Math.sin(2*x)*Math.exp(-5*t))*Math.exp(-fall*t)
+    case 'fill':
+     if(voice)y=(Math.sin(x)+.16*Math.sin(2*x)*Math.exp(-5*t))*Math.exp(-fall*t)
+     else if(style===3)y=Math.tanh(1.6*Math.sin(x)+.48*Math.sin(2*x))*Math.exp(-14*t)
+     else y=Math.sin(x+.35*Math.sin(3*x)*Math.exp(-13*t))*Math.exp(-6*t)
+     break
    }
    data[i]=y*Math.min(1,t/(part==='bass'?.013:.003),(duration-t)/.03)
  }
@@ -782,7 +785,7 @@ function articulation(event,style,bar,slot){
  const due=style===8||style===7||bar%2===1
  return due&&slot===opening?'loose':'normal'
 }
-function sound(event,time,unit){
+function prepareNote(event,unit){
  const {part,n}=event
  const stroke=articulation(event,style,bar,slot)
  const length=stroke==='loose'?.96:event.length
@@ -791,17 +794,28 @@ function sound(event,time,unit){
  const variant=part==='snare'||part==='hat'?Math.floor(Math.random()*4):0
  const voice=part==='fill'?tune:0
  const id=[style,part,n,variant,voice,stroke].join('/')
- if(!cache.has(id)){
-   const data=sample(part,n,style,voice,stroke),buffer=ctx.createBuffer(1,data.length,rate)
-   buffer.copyToChannel(data,0)
-   if(cache.size>=160)cache.delete(cache.keys().next().value)
-   cache.set(id,buffer)
- }
- const source=ctx.createBufferSource(),env=ctx.createGain()
- source.buffer=cache.get(id)
  const pitched=part==='keys'||part==='fill'
  const amount=pitched?warmth():0
  const tail=amount*spaces[style][1]*Math.min(1,unit/.125)
+ const seconds=length*unit+tail
+ // Cache only audible portions of long samples. Round up for reuse across
+ // small tempo changes. Preserve the natural envelope of the full note.
+ const limit=pitched||part==='bass'?Math.ceil(seconds*8)/8:Infinity
+ let entry=cache.get(id)
+ if(!entry||entry.limit<limit){
+   const data=sample(part,n,style,voice,stroke,limit)
+   const buffer=ctx.createBuffer(1,data.length,rate)
+   buffer.copyToChannel(data,0)
+   if(!entry&&cache.size>=160)cache.delete(cache.keys().next().value)
+   entry={buffer,limit:buffer.duration<limit?Infinity:limit}
+   cache.set(id,entry)
+ }
+ return {part,n,length,touch,gain,amount,tail,buffer:entry.buffer,delay:event.delay||0}
+}
+function playNote(note,time,unit){
+ const {part,n,length,touch,gain,amount,tail,buffer}=note
+ const source=ctx.createBufferSource(),env=ctx.createGain()
+ source.buffer=buffer
  const end=time+Math.min(source.buffer.duration,length*unit+tail)
  const fade=Math.min(.055+tail*1.5,(end-time)*.65,length*unit*.35+tail)
  env.gain.setValueAtTime(amount?0:gain,time)
@@ -825,7 +839,7 @@ function schedule(){
  const unit=15/Number($('tempo').value)
  if(next<ctx.currentTime-.05)next=ctx.currentTime+.03
  while(next<ctx.currentTime+.14){
-   const time=next+(onset(style,slot)-slot)*unit
+
    // Apply a new pattern on the next downbeat, preserving the drum clock.
    if(slot===0){
      const requested=Number($('loop').value)
@@ -848,7 +862,12 @@ function schedule(){
    const evolving=vary&&selection===-1&&listening===0&&!(jam&&spotlight(bar))
    const mix=evolving?shapeBand(band,section*16+bar-tuneStart,slot):band
    const events=listening===0?mix:band.filter(e=>(e.part==='fill')===(listening===1))
-   for(const e of events)sound(e,time+(e.delay||0),unit)
+   // Prepare the entire hit before assigning times. A cold cache must
+   // never split a chord or leave the artwork on the old clock.
+   const notes=events.map(e=>prepareNote(e,unit))
+   if(next<ctx.currentTime+.012)next=ctx.currentTime+.012
+   const time=next+(onset(style,slot)-slot)*unit
+   for(const note of notes)playNote(note,time+note.delay,unit)
    if(events.length||slot===0)visuals.push({time,events,tune,c:localBar%4,slot,page:Math.floor(localBar/4),loop:currentLoop,spot:jam&&spotlight(bar),pass:vary?Math.floor(localBar/4)%4:-1})
    next+=unit
    if(++slot===16){slot=0;bar++}

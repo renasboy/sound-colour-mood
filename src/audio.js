@@ -86,7 +86,7 @@ function articulation(event,style,bar,slot){
  const due=style===8||style===7||bar%2===1
  return due&&slot===opening?'loose':'normal'
 }
-function sound(event,time,unit){
+function prepareNote(event,unit){
  const {part,n}=event
  const stroke=articulation(event,style,bar,slot)
  const length=stroke==='loose'?.96:event.length
@@ -95,17 +95,28 @@ function sound(event,time,unit){
  const variant=part==='snare'||part==='hat'?Math.floor(Math.random()*4):0
  const voice=part==='fill'?tune:0
  const id=[style,part,n,variant,voice,stroke].join('/')
- if(!cache.has(id)){
-   const data=sample(part,n,style,voice,stroke),buffer=ctx.createBuffer(1,data.length,rate)
-   buffer.copyToChannel(data,0)
-   if(cache.size>=160)cache.delete(cache.keys().next().value)
-   cache.set(id,buffer)
- }
- const source=ctx.createBufferSource(),env=ctx.createGain()
- source.buffer=cache.get(id)
  const pitched=part==='keys'||part==='fill'
  const amount=pitched?warmth():0
  const tail=amount*spaces[style][1]*Math.min(1,unit/.125)
+ const seconds=length*unit+tail
+ // Cache only audible portions of long samples. Round up for reuse across
+ // small tempo changes. Preserve the natural envelope of the full note.
+ const limit=pitched||part==='bass'?Math.ceil(seconds*8)/8:Infinity
+ let entry=cache.get(id)
+ if(!entry||entry.limit<limit){
+   const data=sample(part,n,style,voice,stroke,limit)
+   const buffer=ctx.createBuffer(1,data.length,rate)
+   buffer.copyToChannel(data,0)
+   if(!entry&&cache.size>=160)cache.delete(cache.keys().next().value)
+   entry={buffer,limit:buffer.duration<limit?Infinity:limit}
+   cache.set(id,entry)
+ }
+ return {part,n,length,touch,gain,amount,tail,buffer:entry.buffer,delay:event.delay||0}
+}
+function playNote(note,time,unit){
+ const {part,n,length,touch,gain,amount,tail,buffer}=note
+ const source=ctx.createBufferSource(),env=ctx.createGain()
+ source.buffer=buffer
  const end=time+Math.min(source.buffer.duration,length*unit+tail)
  const fade=Math.min(.055+tail*1.5,(end-time)*.65,length*unit*.35+tail)
  env.gain.setValueAtTime(amount?0:gain,time)
@@ -129,7 +140,7 @@ function schedule(){
  const unit=15/Number($('tempo').value)
  if(next<ctx.currentTime-.05)next=ctx.currentTime+.03
  while(next<ctx.currentTime+.14){
-   const time=next+(onset(style,slot)-slot)*unit
+
    // Apply a new pattern on the next downbeat, preserving the drum clock.
    if(slot===0){
      const requested=Number($('loop').value)
@@ -152,7 +163,12 @@ function schedule(){
    const evolving=vary&&selection===-1&&listening===0&&!(jam&&spotlight(bar))
    const mix=evolving?shapeBand(band,section*16+bar-tuneStart,slot):band
    const events=listening===0?mix:band.filter(e=>(e.part==='fill')===(listening===1))
-   for(const e of events)sound(e,time+(e.delay||0),unit)
+   // Prepare the entire hit before assigning times. A cold cache must
+   // never split a chord or leave the artwork on the old clock.
+   const notes=events.map(e=>prepareNote(e,unit))
+   if(next<ctx.currentTime+.012)next=ctx.currentTime+.012
+   const time=next+(onset(style,slot)-slot)*unit
+   for(const note of notes)playNote(note,time+note.delay,unit)
    if(events.length||slot===0)visuals.push({time,events,tune,c:localBar%4,slot,page:Math.floor(localBar/4),loop:currentLoop,spot:jam&&spotlight(bar),pass:vary?Math.floor(localBar/4)%4:-1})
    next+=unit
    if(++slot===16){slot=0;bar++}
