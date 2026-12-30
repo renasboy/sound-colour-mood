@@ -13,12 +13,15 @@ The priority is a simple experience people can leave playing. This is a working 
 
 Implemented for feedback. Garden petals follow melody notes, grass moves with bass, jellyfish contract on snares, underwater lights rise with melody notes and comets trace overlapping phrases in Cosmos. Use the existing scene arrows to compare these with the same music. Test quiet passages, busy arrangements and reduced motion on phones.
 
+## 1.5.0 — Second visual pass
+
+Liquid Paint uses fewer pixels and draws curves directly. Compare on a phone during busy music and after rotating. Check that other scenes regain their usual sharpness. Disco, Skyline, Harbour, Tropical Island, Living Sketchbook and Orbit now have new visual details. Feedback on the first three upgraded environments was positive.
+
 ## Next priorities
 
-1. **Finish the visual pass.** Try independent dancers and instrumental spotlights in Disco, passing trains in Skyline and evolving reflections in Harbour. Review Orbit, Liquid Paint, Tropical Island and Living Sketchbook for a distinct response to each part. Keep the title readable and the controls still.
-2. **Give longer sessions a visual arc.** Explore subtle changes tied to musical sections and occasional solos. Avoid forced scene changes and constant spectacle.
-3. **Keep improving the band.** Compare drum articulation, bass character, phrasing and balance at matched volume. Include electronic styles. Listen again to Funk, Bossa Nova and Swing. Keep rhythm recognisable and solos rare.
-4. **Review with listeners.** Ask which mix they returned to, what they touched first and when it became tiring. Use feedback to decide whether to add worlds or refine existing ones.
+1. **Give longer sessions a visual arc.** Explore subtle changes tied to musical sections and occasional solos. Avoid forced scene changes and constant spectacle.
+2. **Keep improving the band.** Compare drum articulation, bass character, phrasing and balance at matched volume. Include electronic styles. Listen again to Funk, Bossa Nova and Swing. Keep rhythm recognisable and solos rare.
+3. **Review with listeners.** Ask which mix they returned to, what they touched first and when it became tiring. Use feedback to decide whether to add worlds or refine existing ones.
 
 ## Check with each release
 

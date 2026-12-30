@@ -1,5 +1,10 @@
 # Release history
 
+## 1.5.0
+
+- Reduced Liquid Paint pixel count and allocations. Scene changes restore normal resolution.
+- Added instrument-led dancing, city traffic, a harbour lighthouse, tropical surf and dolphins, a paper plane and rotating Orbit geometry.
+
 ## 1.4.0
 
 - Added layered hills, grass and note-driven petals in Musical Garden, pulsing jellyfish and rising lights in Ocean, and an asteroid belt and melodic comet trails in Cosmos.

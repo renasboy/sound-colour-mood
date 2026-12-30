@@ -109,9 +109,20 @@ function draw(ms){
  if(scene>=5){world(scene,t,now,palette);g.restore();finishFrame(ms);return}
  if(scene!==1)landscape(scene,t,now,palette)
  if(scene===2||scene===3||scene===4){g.restore();finishFrame(ms);return}
+ // Counter-rotating geometry leaves the outer contours readable.
+ for(let ring=0;ring<2;ring++){
+   const sides=6+style%3
+   g.beginPath()
+   for(let j=0;j<=sides*2;j++){
+     const a=j*Math.PI/sides+(ring?1:-1)*t*.19
+     const d=r*(j%2?.28+.09*pulse:.62-ring*.12)
+     g.lineTo(Math.cos(a)*d,Math.sin(a)*d)
+   }
+   g.globalAlpha=.42;g.strokeStyle=palette[ring*2];g.stroke()
+ }
  // Layered, rotating contours around a quiet centre.
- for(let j=0;j<(scene===1?48:12);j++){
-   const k=j/(scene===1?48:12)
+ for(let j=0;j<36;j++){
+   const k=j/36
    g.strokeStyle=palette[Math.floor(k*4)];g.globalAlpha=.16
    g.beginPath()
    for(let i=0;i<=200;i++){

@@ -124,7 +124,7 @@ footer{backdrop-filter:blur(16px)}
 <label>Warmth<input type="range" id="warmth" value="75"></label>
 </details>
 <details><summary>How to play</summary>
-<p>Sound Colour Mood · 1.4.0<br>Music you can watch. Colours you can hear.</p>
+<p>Sound Colour Mood · 1.5.0<br>Music you can watch. Colours you can hear.</p>
 <p>Choose a mood, then tap Done and Play. Surprise me starts a new mix right away.</p>
 <p>Tap the artwork to make it bloom, ripple or sparkle. Swipe or use the arrows to change scenes without changing the music.</p>
 <p>Use ⛶ to hide the controls. Double-tap or press Escape to bring them back.</p>
@@ -1018,6 +1018,17 @@ function landscape(scene,t,now,palette){
      }
      line(points,palette[j],.36)
    }
+   // Harbour lighthouse with a slowly sweeping beam and broken reflection.
+   const pier=-width*.29,water=height*.47,tower=Math.min(w,h)*.15
+   g.globalAlpha=.9;g.fillStyle='#ffedcd'
+   g.beginPath();g.moveTo(pier-tower*.1,water);g.lineTo(pier-tower*.055,water-tower)
+   g.lineTo(pier+tower*.055,water-tower);g.lineTo(pier+tower*.1,water);g.fill()
+   g.fillStyle=palette[2];g.fillRect(pier-.12*tower,water-tower,.24*tower,4)
+   const lamp=water-tower-4,reach=Math.sin(t*.57)*width*.79
+   g.fillStyle='#ffeab4';g.globalAlpha=.1+.12*lead
+   g.beginPath();g.moveTo(pier,lamp);g.lineTo(pier+reach,lamp-tower*.31)
+   g.lineTo(pier+reach,lamp+tower*.15);g.fill()
+   g.globalAlpha=.95;dot(pier,lamp,3+lead*2,'#fff6b8')
    for(let j=0;j<18;j++){
      const points=[]
      for(let i=0;i<=120;i++){
@@ -1026,8 +1037,16 @@ function landscape(scene,t,now,palette){
      }
      line(points,palette[j%4],.17+.18*kick)
      g.globalAlpha=.55
+     g.fillStyle='#ffe4b4';g.globalAlpha=.55-j*.027
+     g.fillRect(pier+Math.sin(j*3+t)*6-5,height*(.47+j*.031),10+7*bass,1.8)
+     g.globalAlpha=.55
      g.fillStyle=palette[1]
      g.fillRect(x+Math.sin(j+t)*9,height*(.47+j*.031),10+kick*14,1.4)
+   }
+   for(let i=0;i<4;i++){
+     const bx=(t*18+i*19)%(w+100)-width-50,by=-height*.1+Math.sin(i*3+t*.42)*12
+     const flap=4*Math.sin(t*3+i)+hat*2
+     line([[bx-6,by-flap],[bx,by],[bx+6,by-flap]],'#ffedd9',.8)
    }
    g.save();g.translate(width*(.61+.13*Math.sin(.28*t)),height*.49-7*bass)
    g.rotate(Math.sin(t)*.08)
@@ -1054,6 +1073,11 @@ function landscape(scene,t,now,palette){
      g.globalAlpha=.32+.16*Math.sin(j+t)+.46*flicker
      dot(x,y,.65+(j%4)*.21+flicker*.65,'#ffefdf')
    }
+   const plane=width+65-(t*24)%(w+150),altitude=-height*.32+plane*.08
+   line([[plane,altitude],[plane+60,altitude+4.8]],'#ffe0c5',.18)
+   g.globalAlpha=.94
+   dot(plane,altitude,1.6,'#fff4d7')
+   dot(plane+6,altitude,1+hat,'#ff746f')
    for(let layer=0;layer<2;layer++){
      const count=Math.max(10,Math.round(w/(layer?58:32))),bw=w/count
      for(let j=0;j<count;j++){
@@ -1083,6 +1107,16 @@ function landscape(scene,t,now,palette){
          g.fillRect(x+(col+.23)*bw/cols,top+7+row*11,bw/cols*.53,5)
        }
      }
+   }
+   // Two lanes cross a bridge below the apartment windows.
+   const bridge=height*.71
+   g.globalAlpha=1;g.fillStyle='#141830';g.fillRect(-width,bridge,w,5)
+   for(let j=0;j<8;j++){
+     const side=j%2?1:-1
+     const x=side*(((t*(31+j*4)+j*127)%(w+36))-width-18)
+     const y=bridge-3-(j%2)*5
+     g.fillStyle='#25243b';g.fillRect(x-7,y-3,14,5)
+     dot(x+6*side,y,1.5,'#fff0c4');dot(x-6*side,y,1.2,'#ff675b')
    }
    const rail=height*.85
    g.globalAlpha=1;g.fillStyle='#080e20';g.fillRect(-width,rail,w,height-rail)
@@ -1121,17 +1155,28 @@ function landscape(scene,t,now,palette){
      line([[x,-height],[x*.45+width*.4*Math.sin(t*.73+j),floor(0)]],palette[Math.abs(j)%4],.12+.32*(j%2?bass:lead))
    }
    g.globalCompositeOperation='source-over'
+   // Each dancer follows one player, including during instrument breaks.
+   const dancers=[bass,snare,kick,lead,chord]
    for(let j=-2;j<=2;j++){
+     const hit=dancers[j+2],x0=j*w*.19
+     g.globalAlpha=.04+.17*hit;g.fillStyle=palette[(j+2)%4]
+     g.beginPath();g.moveTo(-x0*.4,-height)
+     g.lineTo(x0-w*.09,height*.53);g.lineTo(x0+w*.09,height*.53);g.fill()
+     g.beginPath();g.ellipse(x0,height*.53,w*.095,h*.024,0,0,tau);g.fill()
+     g.globalAlpha=1
+   }
+   for(let j=-2;j<=2;j++){
+     const hit=dancers[j+2],step=Math.sin(t*(2.5+.24*j)+j*2)
      g.save()
      const scale=Math.min(w/530,h/430)*(j===0?1.18:.85)
      g.translate(j*w*.19,height*.53)
      g.scale(scale,scale)
      g.lineCap='round'
-     const x=12*Math.sin(t*3+j),y=-76+kick*10
+     const x=(9+hit*10)*step,y=-76+kick*5+hit*(j%2?-11:13)
      g.lineWidth=12
      for(const side of [-1,1]){
-       line([[x,y],[side*14,-39],[side*29,0]],'#101126',1)
-       line([[x,y-49],[side*32,y-34+side*22*Math.sin(t*4+j)],[side*38,y-52+side*42*Math.sin(t*4+j)-16*lead]],'#101126',1)
+       line([[x,y],[side*14,-39],[side*(29+hit*6),-Math.max(0,side*step)*hit*22]],'#101126',1)
+       line([[x,y-49],[side*32,y-34+side*22*Math.sin(t*4+j)],[side*38,y-52+side*42*Math.sin(t*4+j)-24*hit]],'#101126',1)
      }
      g.lineWidth=29
      line([[x,y],[x,y-48]],'#101126',1)
@@ -1354,6 +1399,25 @@ function world(scene,t,now,palette){
      const x=w*(.62+.23*sin(j*23+t*.6)),y=h*(.59+j*.011)
      path([[x,y],[x+14+keys*18,y]],'#ffd07890',1.8)
    }
+   // Shallow surf follows the bass. A pod crosses the bay between palms.
+   for(let i=0;i<3;i++){
+     const phase=(t*.15+i/3)%1
+     g.globalAlpha=.46*sin(phase*Math.PI)
+     wave(h*(.69+.14*phase),size*.014,t+i,'#ffefd4')
+     wave(h*(.69+.14*phase)+2+bass*4,size*.014,t+i,'#257383')
+   }
+   g.globalAlpha=1
+   for(let i=0;i<3;i++){
+     const u=(t*.046+.34-i*.067+1)%1,x=u*(w+60)-30
+     const jump=Math.max(0,sin(u*8*Math.PI)),r=size*(.029+i*.004)
+     const y=h*.695-r*jump*(1.9+lead)
+     g.save();g.translate(x,y);g.rotate(-.64*cos(u*8*Math.PI)*jump)
+     oval(0,0,r,r*.29,0,'#193550')
+     path([[-r*.4,0],[-r*.31,-r*.68],[r*.24,0]],'#193550',1,true)
+     path([[-r*.7,0],[-r*1.35,-r*.37],[-r*1.28,r*.33]],'#193550',1,true)
+     g.restore()
+     oval(x,h*.7,r*1.25,1.4,0,'#ffeac582')
+   }
    wave(h*.82,12,t*.53,'#392343')
    wave(h*.88,16,t*.61,'#18182b')
    for(const side of [-1,1]){
@@ -1381,11 +1445,23 @@ function world(scene,t,now,palette){
      for(let j=0;j<=120;j++)points.push([w*j/120,h*(.56+.1*i+.075*sin(j*.07+i*4)) +sin(j*3)*1.3])
      path(points,ink,1.8)
    }
+   // The cast watches the paper plane and waves as it passes.
+   const planeX=(t*size*.14+w*.35)%(w+size*.3)-size*.15
+   const planeY=h*.4+size*.05*sin(t*.9)-size*.035*lead
+   g.save();g.translate(planeX,planeY);g.rotate(-.17+.24*cos(t*.9))
+   const a=size*.068
+   const paper=[[-a,-a*.5],[a,0],[-a,a*.48],[-a*.55,0],[-a,-a*.5]]
+   path(paper,'#fff8df',1,true);path(paper,ink,1.5)
+   path([[-a*.55,0],[a,0]],ink,1);g.restore()
    for(let i=0;i<5;i++){
      const x=w*(.1+.2*i),y=h*(.59+.08*sin(i*17))-power('keys',i+1)*25-beat*6,r=size*.042
+     const wave=Math.max(0,1-Math.abs(planeX-x)/(w*.25))
      oval(x,y,r,r*1.15,.12,ink)
+     path([[x-r*.76,y],[x-r*1.32,y+r*.4-wave*r],[x-r*1.64,y+r*.68-wave*r*2]],ink,2)
+     path([[x+r*.85,y],[x+r*1.45,y+r*.43-snare*r]],ink,2)
+     g.strokeStyle='#fff4d8';g.lineWidth=1.5;g.beginPath();g.arc(x,y+r*.17,r*.28,0,Math.PI);g.stroke()
      for(const side of [-1,1]){
-       dot(x+side*r*.35,y-3,r*.25,'#fff4d8');dot(x+side*r*.35+1,y-3,r*.12,ink)
+       dot(x+side*r*.35,y-3,r*.25,'#fff4d8');dot(x+side*r*.35+r*.11*Math.sign(planeX-x),y-3,r*.12,ink)
        path([[x+side*r*.4,y+r],[x+side*r*.53,y+r*1.65],[x+side*r,y+r*1.65]],ink,2)
      }
      path([[x+r*.5,y-r*.8],[x+r*.5,y-r*2],[x+r*1.2,y-r*1.6-lead*6]],ink,2)
@@ -1601,9 +1677,20 @@ function draw(ms){
  if(scene>=5){world(scene,t,now,palette);g.restore();finishFrame(ms);return}
  if(scene!==1)landscape(scene,t,now,palette)
  if(scene===2||scene===3||scene===4){g.restore();finishFrame(ms);return}
+ // Counter-rotating geometry leaves the outer contours readable.
+ for(let ring=0;ring<2;ring++){
+   const sides=6+style%3
+   g.beginPath()
+   for(let j=0;j<=sides*2;j++){
+     const a=j*Math.PI/sides+(ring?1:-1)*t*.19
+     const d=r*(j%2?.28+.09*pulse:.62-ring*.12)
+     g.lineTo(Math.cos(a)*d,Math.sin(a)*d)
+   }
+   g.globalAlpha=.42;g.strokeStyle=palette[ring*2];g.stroke()
+ }
  // Layered, rotating contours around a quiet centre.
- for(let j=0;j<(scene===1?48:12);j++){
-   const k=j/(scene===1?48:12)
+ for(let j=0;j<36;j++){
+   const k=j/36
    g.strokeStyle=palette[Math.floor(k*4)];g.globalAlpha=.16
    g.beginPath()
    for(let i=0;i<=200;i++){
