@@ -123,9 +123,30 @@ function loadUpright(){
 }
 function uprightNote(n,style){
  if(!uprightBank||!(style===2||style===5||style===7)||$('bassSound').value!=='sampled')return null
+ return pitchedTake(uprightBank,n)
+}
+let pianoBank=null
+function loadPiano(){
+ try{
+   pianoBank=pianoPCM.map(([hz,encoded])=>({hz,buffer:pcmBuffer(encoded,16000,16384)}))
+ }catch{
+   pianoBank=null
+   $('pianoSound').disabled=true
+   $('pianoSound').value='synth'
+   $('pianoHelp').textContent='Recorded piano unavailable. Playing synthesised piano.'
+ }
+}
+function recordedPiano(part,n,style){
+ if(!pianoBank||!(style===2||style===6||style===7))return null
+ const mode=$('pianoSound').value
+ if(mode!=='full'&&mode!=='chords')return null
+ if(part!=='keys'&&!(part==='fill'&&style===2&&mode==='full'))return null
+ return pitchedTake(pianoBank,n)
+}
+function pitchedTake(bank,n){
  const hz=440*2**((n-69)/12)
  // Nearest take in semitones, using measured pitch instead of file names.
- const take=uprightBank.reduce((a,b)=>hz*hz>a.hz*b.hz?b:a)
+ const take=bank.reduce((a,b)=>hz*hz>a.hz*b.hz?b:a)
  const speed=hz/take.hz
  return speed>=.75&&speed<=1.34?{buffer:take.buffer,speed}:null
 }
@@ -182,6 +203,8 @@ function prepareNote(event,unit){
  const pitched=part==='keys'||part==='fill'
  const amount=pitched?warmth():0
  const tail=amount*spaces[style][1]*Math.min(1,unit/.125)
+ const piano=pitched&&recordedPiano(part,n,style)
+ if(piano)return {part,n,length,touch,gain,amount,tail,...piano,delay:event.delay||0}
  const seconds=length*unit+tail
  // Cache only audible portions of long samples. Round up for reuse across
  // small tempo changes. Preserve the natural envelope of the full note.

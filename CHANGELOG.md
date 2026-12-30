@@ -1,5 +1,10 @@
 # Release history
 
+## 2.6.0
+
+- Added recorded upright piano for Jazz, Blues and Swing. Jazz can use recordings for both the chords and melody or for the chords alone.
+- Added independent fallback to synthesis and verified both bass sources reach the simulated mixer.
+
 ## 2.5.0
 
 - Added recorded upright bass for Jazz, Swing and Bossa nova. Switch back to the original under More without changing the drums.

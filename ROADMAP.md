@@ -71,6 +71,10 @@ Compare the three drum modes on phones and headphones. Check first-play timing a
 
 Recorded drums won the listening comparison. Evaluate the upright independently against the smoother synthesised bass before considering recorded piano. Check mobile startup and fast switches between Jazz and Drum & bass.
 
+## 2.6.0 — Piano comparison
+
+The upright bass change was hard to hear. Compare the chords and melody separately in Jazz before expanding the sample bank. Check mobile startup and simplify the comparison controls after listening.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.

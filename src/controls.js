@@ -10,6 +10,7 @@ $('play').onclick=async()=>{
      setupRoom()
      loadKit()
      loadUpright()
+     loadPiano()
      restart()
    }
    if(playing){clearInterval(timer);await ctx.suspend();playing=false}

@@ -44,6 +44,26 @@ $('bassSound').value='synth'
 const classic=bass()
 assert(!classic.speed)
 assert.notEqual(first.buffer,classic.buffer)
+// Follow each selected sound through the scheduled source to the mixer.
+const sources=[]
+const param={setValueAtTime(){},linearRampToValueAtTime(){}}
+const node=()=>({gain:param,frequency:{},connect(target){this.target=target;return target}})
+ctx.createGain=ctx.createBiquadFilter=node
+ctx.createBufferSource=()=>{
+ const source={...node(),playbackRate:{value:1},start(){sources.push(this)},stop(){}}
+ return source
+}
+bus=node()
+for(const note of [first,classic]){
+ playNote(note,1,.125)
+ const source=sources.at(-1)
+ assert.equal(source.buffer,note.buffer)
+ assert.equal(source.playbackRate.value,note.speed||1)
+ let output=source
+ while(output.target)output=output.target
+ assert.equal(output,bus)
+}
+assert.notDeepEqual(sources[0].buffer.data,sources[1].buffer.data)
 $('bassSound').value='sampled'
 assert.equal(bass().buffer,first.buffer)
 ctx.createBuffer=()=>{throw Error('unavailable')}

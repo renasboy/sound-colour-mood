@@ -24,6 +24,12 @@ In Jazz, Swing or Bossa nova, use Settings → More → Upright bass to switch b
 
 Eight quiet pizzicato takes from [Sneakybass](https://github.com/sfzinstruments/karoryfer.sneakybass/tree/cc1a67e5c913678b85eaad1a3b5cb180d3be3e2d) by Drogomir Smolken, Karoryfer Samples ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)), are embedded in the page. The optional pack-bass.py rebuild trims, filters and levels them. Playback follows the measured tuning of each take.
 
+## Compare piano sounds
+
+In Jazz, open Settings → More → Piano. Start with Synthesised, switch to Recorded chords only, then try Recorded to hear piano on the melody too. Blues and Swing keep their distinct lead sounds in both recorded modes. All other styles are unchanged.
+
+The 15 soft piano notes come from [FreePats Upright Piano KW](https://github.com/freepats/upright-piano-KW/tree/570f6c60ed2eff67accad3b85d5b452e57a3ad28) ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The optional pack-piano.py rebuild trims and levels the recordings and measures pitch for transposition. The player generates the musical phrases locally.
+
 ## Watch a musical cycle
 
 Leave **Melody** on **Auto · 16 bars**. New mixes use the full band and alternate rhythms every four bars. The scenes follow the rhythm section over 96 bars. Three rings appear during the first four bars and return at bar 81 if the same melody comes back. With Jazz at 112 BPM and a fixed progression, look for them again around 2:51. Reduced motion disables these effects.
