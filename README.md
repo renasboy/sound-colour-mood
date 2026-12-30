@@ -6,11 +6,26 @@ Press **Play** to hear a small virtual band and see each instrument move the art
 
 Six moods draw on eleven styles and ten scenes. Use **Another like this** for a fresh melody in the same mood, style and scene. It starts playback and returns the melody to Auto. Use **More** for Melody, Pattern, screen wake when supported, help and resetting preferences. A favourite remembers the mix. The musicians can still play it differently next time.
 
-## Jazz songs
+## Play a written song
 
-In Settings, choose Jazz and then a song. Original jam keeps the original generator, including Jazz in G. The two other choices play independent 48-bar scores. Rain on the Quay is an E minor clarinet waltz with a piano interlude. Last Tram Out is in F with trumpet calls, stop-time breaks, a piano chorus and a contrasting bridge.
+Choose a style and then a title under Song. Each written piece has its own score and loops after the ending. **Next song** goes through the full collection in the order below. Switching styles while a song is selected opens the first song in the new style. Return to **Original jam** for the generator, Melody, Pattern and Another like this.
 
-Each score repeats after its ending. Another like this switches between the two pieces. Melody and Pattern return when you select Original jam. Favourites from the retired 2.9 arrangements use Original jam with their saved tempo, melody and progression.
+| Style | Song | Listen for |
+|---|---|---|
+| Reggae | Lantern Yard | One-drop rhythm, trumpet answer and a dub break |
+| Hip-hop | Underpass | Low piano chops and a heavy backbeat |
+| Jazz | Last Tram Out | Trumpet calls and stop-time breaks |
+| Jazz | The Brass Balcony | Piano and trumpet trading a B-flat theme |
+| Funk | Loose Hinge | A clipped E9 riff and horn punches |
+| Soul | Unsent Letters | Descending bass, clarinet and electric piano |
+| Bossa nova | Salt on the Steps | A slower nylon guitar tune that slips into minor |
+| Blues | Hot Solder | Twelve-bar guitar and piano exchanges |
+| Swing | Hat Check | A fast head with a clarinet bridge |
+| Disco | Chrome Carousel | Octave bass and a brass refrain |
+| Jungle | Switchyard | Broken drums and a low F minor call |
+| Drum & bass | Below the Buoys | Sustained sub notes with a high answering line |
+
+Older favourites can still play Rain on the Quay. Songs use the existing instrument banks. No additional downloads are required.
 
 ## Hear a different performance
 

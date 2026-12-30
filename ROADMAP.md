@@ -87,6 +87,10 @@ The recorded nylon guitar won. Listen to the new instruments independently again
 
 The 2.9 arrangements sounded too similar. Compare the first eight bars of each new song with the original Jazz jam, then listen through the piano sections and endings. Decide whether either piece deserves a permanent place. Keep Swing as it is.
 
+## 2.11.0 — Songbook across all styles
+
+The owner loved Last Tram Out. Compare the new scores individually and keep the strongest. Listen for memorable phrases, how long the song holds interest, instrument balance and how naturally the ending loops. Keep room for unusual song forms in future releases.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.

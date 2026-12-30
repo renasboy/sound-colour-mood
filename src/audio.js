@@ -256,12 +256,18 @@ function prepareNote(event,unit){
  }
  const wind=event.voice==='trumpet'||event.voice==='clarinet'
  const voice=part==='fill'?(event.voice?1:tune):0
- const timbre=wind?(event.voice==='trumpet'?7:4):style
- const id=[timbre,part,n,variant,voice,stroke].join('/')
+ const pianoSolo=event.voice==='piano'&&style!==2
+ const epSolo=event.voice==='electricPiano'
+ const timbre=pianoSolo?2:epSolo?1:wind?(event.voice==='trumpet'?7:4):style
+ const sourcePart=pianoSolo?'keys':part
+ const id=[timbre,sourcePart,n,variant,voice,stroke].join('/')
  const pitched=part==='keys'||part==='fill'
  const amount=pitched?warmth():0
  const tail=amount*spaces[style][1]*Math.min(1,unit/.125)
- const take=wind?bandNote('fill',n,event.voice==='trumpet'?7:4):pitched&&(bandNote(part,n,style)||(style===5?recordedGuitar(part,n,style):recordedPiano(part,n,style)))
+ let take
+ if(wind||epSolo)take=bandNote('fill',n,timbre)
+ else if(pianoSolo)take=recordedPiano('fill',n,2)
+ else if(pitched)take=bandNote(part,n,style)||(style===5?recordedGuitar(part,n,style):recordedPiano(part,n,style))
  if(take)return {part,n,length,touch,gain:gain*(take.trim||1),amount,tail,...take,delay:event.delay||0}
  const seconds=length*unit+tail
  // Cache only audible portions of long samples. Round up for reuse across
@@ -269,7 +275,7 @@ function prepareNote(event,unit){
  const limit=pitched||part==='bass'?Math.ceil(seconds*8)/8:Infinity
  let entry=cache.get(id)
  if(!entry||entry.limit<limit){
-   const data=sample(part,n,timbre,voice,stroke,limit)
+   const data=sample(sourcePart,n,timbre,voice,stroke,limit)
    const buffer=ctx.createBuffer(1,data.length,rate)
    buffer.copyToChannel(data,0)
    if(!entry&&cache.size>=160)cache.delete(cache.keys().next().value)
@@ -307,7 +313,8 @@ function scheduleSong(song,unit){
  const events=songEvents(songId,b,slot)
  const notes=events.map(e=>prepareNote(e,unit))
  if(next<ctx.currentTime+.012)next=ctx.currentTime+.012
- const time=next+(song.steps===16&&slot%4===2?.37*unit:0)
+ const feel=song.feel??(song.steps===16?.37:0)
+ const time=next+unit*(style===1||style===9?slot%2:slot%4===2?1:0)*feel
  for(const note of notes)playNote(note,time+note.delay,unit)
  const cue={steps:song.steps,position:b,seconds:unit*song.steps,opening:b===0||b===32,melody:song.steps===12?3:8}
  if(!slot||events.length)visuals.push({time,events,slot,c:b%4,page:Math.floor(b/4),cue})

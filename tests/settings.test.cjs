@@ -37,6 +37,18 @@ assert.notEqual(playerId,before)
 const legacy={...defaultMix(-1,2,5),melody:5}
 delete legacy.playerId
 assert(validMix(legacy))
+assert(!validMix({...legacy,songId:'constructor'}))
+assert(!validMix({...legacy,songId:'yard'}))
+for(const [id,piece] of Object.entries(songs)){
+ const mix={...legacy,style:piece.style,songId:id}
+ assert(validMix(mix))
+ applyMix(JSON.parse(JSON.stringify(mix)))
+ assert.equal(songId,id)
+ assert.equal(result.st,piece.style)
+ assert.equal(Number($('tempo').value),piece.bpm)
+}
+applyMix(legacy)
+assert.equal(songId,'')
 assert(!validMix({...legacy,playerId:'constructor'}))
 const remembered={...legacy,playerId:playerId}
 applyMix(legacy)

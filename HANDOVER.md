@@ -23,6 +23,12 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 - Warmth shapes the keys and lead with filtering, room sound and tails. Preserve the centred bass and kick. The owner liked the 1.1 sound. The owner liked the 1.2 acoustic instruments and the repetition in Drum and Bass. Favourites are references. Continue improving every style, including electronic ones. Use the full product name or the rings alone. Avoid initials. Keep scene arrows stationary across title changes. Avoid adding another effects panel.
 - The disco dancers got a laugh. Keep that playfulness. Skyline windows should light independently. Visual events follow the audible clock, even though notes are scheduled ahead.
 
+## 2.11 Songbook
+
+Last Tram Out is the owner's strongest favourite. Preserve the 2.10 performance (1d544f6) along with the original Jazz jam. Rain on the Quay was disliked, so keep it accessible to saved favourites only. The owner wants more independent songs and welcomes experiments. No listening verdict yet on the eleven new scores.
+
+The two original scores live in songs.js. catalogue.js registers new scores by style and stable song ID. Each chapter pairs one chord per bar with an explicit lead line. Groove rows specify percussion, accompaniment and bass. Keep sections in multiples of four bars for the chord display. Use the existing 16-step transport, with a separate legacy 12-step waltz path. Test live switching, new and legacy favourites, and song-to-jam transitions.
+
 ## 2.10 Jazz songs
 
 The owner heard the 2.9 arrangements as the same song at different speeds. Retire that selector and preserve the original jam engine from 10fa252. A recognisable new piece needs an independent melody, harmony and form. The two trials in src/songs.js bypass the shared pool. The waltz has twelve sixteenths per bar. Both use the same instrument banks, audio clock and visual event queue as the jam. Keep their stable songId values for favourites. Older arrangements fall back to the original jam with saved tempo. Check recognition by ear before expanding the catalogue.

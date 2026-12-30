@@ -92,6 +92,7 @@ for(const song of Object.values(songs)){
 }
 function songEvents(id,index,s){
  const song=songs[id],b=index%song.bars.length
+ if(song.parts)return catalogueEvents(song,b,s)
  const {symbol,line,voice}=song.bars[b]
  const [root,...chord]=songChords[symbol]
  const next=songChords[song.bars[(b+1)%song.bars.length].symbol][0]

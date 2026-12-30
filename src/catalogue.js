@@ -1,0 +1,299 @@
+// Songbook. Bar lines separate phrases, and hexadecimal digits mark
+// sixteenth-note positions (a = 10, c = 12). A dash releases the line.
+// The band parts below are independent of the jam generator.
+songs.tram.style=songs.quay.style=2
+songs.quay.archived=true
+Object.assign(songChords,{
+ Am:[33,57,60,64],Dm:[38,53,57,62],Em:[40,55,59,64],F:[29,57,60,65],G:[31,55,59,62],
+ Dm9:[38,53,60,64,69],Dm7:[38,53,57,60],A7:[33,55,61,64],A9:[33,55,59,61,64],
+ G9:[31,53,57,59,62],Fmaj7:[29,53,57,60,64],Bbmaj7:[34,53,57,62],Ebmaj7:[39,55,58,62],
+ Abmaj7:[32,55,60,63],Fm7:[29,56,60,63],Fm9:[29,56,60,63,67],Dbmaj7:[37,53,56,60,65],
+ Bbm7:[34,53,56,61],Eb9:[39,55,61,65],C7b9:[36,52,58,61],E9:[40,56,62,66],
+ B9:[35,51,57,61],E13:[40,56,61,62,66],A13:[33,55,61,66],G13:[31,53,59,64],
+ D13:[38,54,60,64,71],F13:[29,57,62,63,67],Bb13:[34,56,62,67],A7b9:[33,55,58,61,64],
+ Em7:[40,55,59,62],Fmaj9:[29,57,60,64,67],Cmaj9:[36,52,59,62,67],
+ 'C/E':[40,55,60,64],'F/A':[33,53,60,65],Gm9:[31,53,58,62,69],Ebm7:[39,54,58,61],
+ Bm9:[35,54,57,61,62],Fsm7:[30,52,57,61],Amaj7:[33,56,61,64],Dmaj7:[38,54,57,61],
+ Fs7:[30,52,58,61],Bm:[35,54,59,62],D:[38,54,57,62],C:[36,55,60,64],
+ Eb:[39,55,58,63],Cm:[36,55,60,63],Ab:[32,56,60,63],Bb:[34,53,58,62],
+ E7b9:[40,56,62,65],Am11:[33,55,60,62,64],B7sus:[35,52,57,66]
+})
+function songLine(raw){
+ const line=[]
+ let last=-1
+ for(const token of raw.trim().split(/\s+/)){
+   const at=parseInt(token[0],16),pitch=token.slice(1)
+   if(!(at>last))throw Error('Out of order: '+raw)
+   if(line.length&&last===line.at(-1).at)line.at(-1).length=at-last
+   if(pitch!=='-'){
+     const match=/^([A-G])(b|#)?([2-6])$/.exec(pitch)
+     if(!match)throw Error('Unknown pitch: '+pitch)
+     const n=12*(Number(match[3])+1)+'C D EF G A B'.indexOf(match[1])+(match[2]==='b'?-1:match[2]?1:0)
+     line.push({at,n,length:16-at})
+   }
+   last=at
+ }
+ return line
+}
+// One row per rhythm part: kick, snare, cymbal, chords and bass.
+// Bass letters are root, fifth, octave, minor/major third and pickup.
+function groove(k,s,h,c,b){
+ return {k,s,h,c,b:b.split(' ').map(x=>[parseInt(x[0],16),x[1],Number(x.slice(2))])}
+}
+function chapter(section,harmony,melody,mode='band',voice='native'){
+ const lines=melody.split('|')
+ const symbols=harmony.split(' ')
+ if(lines.length!==symbols.length||lines.length%4)throw Error(section+' bar count')
+ return symbols.map((symbol,i)=>{
+   if(!songChords[symbol])throw Error(symbol)
+   return {section,symbol,line:songLine(lines[i]),mode,voice,i,end:i===lines.length-1}
+ })
+}
+function writeSong(id,style,name,bpm,description,feel,gate,parts,form){
+ const bars=form.flat()
+ const voices=new Set(bars.map(x=>x.voice))
+ songs[id]={style,name,bpm,description,steps:16,feel,gate,parts,bars,voices}
+}
+function styleSongs(st){
+ return Object.keys(songs).filter(id=>songs[id].style===st&&!songs[id].archived)
+}
+function catalogueEvents(song,b,s){
+ const row=song.bars[b],{mode,i,voice}=row
+ const st=song.style,odd=i%2,events=[]
+ const [root,...voicing]=songChords[row.symbol]
+ const next=songChords[song.bars[(b+1)%song.bars.length].symbol][0]
+ const part=song.parts[mode==='lift'?2:odd]
+ const down=mode==='air',dub=mode==='dub',stop=mode==='stop'&&!odd
+ const final=b===song.bars.length-1
+ const add=(part,n,length,gain,delay=0)=>events.push({part,n,length,gain,delay})
+ const tap=(name,gain)=>add(name,0,.8,gain*(.94+.12*Math.random()),name==='kick'?0:.003)
+ const sub=st>=9
+ const pitch=n=>sub?lowerBass(n):n
+ for(const note of row.line)if(s===note.at){
+   events.push({part:'fill',n:note.n,length:note.length*(note.length<=2?.79:.93),
+     gain:(sub?.118:st===3?.154:.177)*(note.length<3?.86:1),voice})
+ }
+ if(final||stop){
+   if(s===0||(!final&&s===10)){
+     const len=final?8:1.55
+     add('bass',pitch(root),len,.49)
+     voicing.forEach(n=>add('keys',sub?n-12:n,len,.14))
+     tap('kick',.52)
+   }
+   return events
+ }
+ const x=s.toString(16)
+ if(!down){
+   if(part.k.includes(x))tap('kick',st===5?.34:st===2||st===7?.31:sub?.72:.62)
+   if(part.s.includes(x))tap('snare',st===5?.18:st===1?.41:st===7?.17:.285)
+   if(!dub&&part.h.includes(x))tap('hat',(s%4?.093:.078)*(sub?.63:1))
+   if(row.end&&s===15&&!part.s.includes(x)&&st!==5)tap('snare',.095)
+ }
+ if(!dub&&(down?s===0:part.c.includes(x))){
+   const length=down?10:song.gate
+   const level=st===3?.126:sub?.093:st===4?.15:.17
+   voicing.forEach((n,j)=>add('keys',sub?n-12:n,length,level,st===4||st===5?j*.008:0))
+ }
+ if(down){
+   if(!s&&odd)add('bass',pitch(root),8,.39)
+ }else for(const [at,key,len] of part.b)if(s===at){
+   const n=key==='p'?next-1:root+({r:0,f:7,o:12,m:3,t:4,d:2,l:10})[key]
+   add('bass',pitch(n),len,sub?.54:st===5?.425:.48)
+ }
+ return events
+}
+
+// Reggae. The kick shares beat three with the snare. The organ leaves
+// room for the bass to sing the refrain alone in the dub passage.
+{
+ const h='Am Am G Em F G Am Am'
+ const call='2E5 6C5 8- aA4 cC5|0B4 4A4 a-|4G4 6B4 aD5 e-|2B4 6G4 c-|0A4 6C5 aA4 c-|2B4 6D5 9- cG4|0A4 8- aE4 cG4|0A4 6-'
+ const answer='0C5 3A4 6- aC5 cE5|2E5 6C5 8- cA4|0D5 6B4 aG4|2B4 8- cG4|0A4 4C5 8E5 cC5|2D5 8- aB4 cG4|0A4 4- 6A4 aC5|0A4 8-'
+ writeSong('yard',0,'Lantern Yard',72,'One-drop bass, guitar upstrokes and a dub break.',.05,.82,[
+   groove('8','8','02468ace','26ae','0r5 6f1.6 9o3 dr2'),
+   groove('8','8','2468ae','26ae','2r3 6r1.4 8f4 eo1.7'),
+   groove('08','8','02468ace','26ae','0r3 4o2 7f4 cr2 ep1.8')
+ ],[
+   chapter('Yard',h,call),chapter('Horn reply',h,answer,'lift','trumpet'),
+   chapter('Dub',h,'0-|0- cE5|2D5 6-|aB4 e-|0-|4D5 8-|0A4 3-|0-','dub'),
+   chapter('Hillside','Dm Am Dm Am F Dm E7 E7','2F5 8E5 cD5|0C5 6A4 c-|4D5 8A4 cF4|2E4 8- cA4|0C5 6A4 aC5|0D5 8F5 cE5|0D5 6B4 aG#4|0B4 4- cE5','lift'),
+   chapter('Home',h,call),chapter('Tag','F G Am Am','0C5 6A4 c-|2B4 6D5 cB4|0C5 4A4 a-|0A4 8-','band','trumpet')
+ ])
+}
+// Hip-hop. Low minor-key electric piano chops, displaced kicks and a
+// four-bar stretch of bare drums and bass before the final hook.
+{
+ const h='Cm Cm Dbmaj7 Cm Cm Ab G7 G7'
+ const hook='0C4 3- 6Eb4 8- bG4 d-|2C4 5- 7C4 9- cBb3|0Db4 3- 6Ab3 aC4 e-|0C4 6- cG3 eBb3|0C4 3- 6Eb4 8- bG4 d-|0Ab4 4- 7Eb4 aC4 d-|2B3 6D4 8- cF4|0D4 3- aB3 e-'
+ writeSong('concrete',1,'Underpass',91,'A low electric piano hook over a heavy boom-bap backbeat.',.13,1.8,[
+   groove('03a','4c','02468ace','07b','0r6 7r2 af4'),
+   groove('069b','4c','02468bce','39e','0r4 6o2 9r4 ep1.8'),
+   groove('027a','4c','024678acef','06a','0r3 4f2 7r5 eo1.7')
+ ],[
+   chapter('Chops',h,hook),
+   chapter('Steps','Cm Eb Fm7 Cm Ab Ab G7 G7','3G4 6- 9Eb4 cC4|0Bb3 6- aG3|1Ab3 4C4 6- cEb4|0G4 3- 8C4 c-|2C5 6- aAb4 eG4|0Eb4 4- 9C4 b-|0D4 3F4 5- 8D4 cB3|0G3 6- eB3','lift'),
+   chapter('Break','Cm Cm Dbmaj7 G7','0-|0- eG3|0Ab3 2-|0-','dub'),
+   chapter('Cut',h,hook,'stop'),
+   chapter('Tunnel','Fm7 Fm7 Cm G7','0C4 6Ab3 aC4|0Eb4 8-|0G4 3Eb4 6C4 c-|2B3 8-','air'),
+   chapter('Reprise',h,hook,'lift'),chapter('Exit','Ab G7 Cm Cm','0Eb4 4- 8Ab3 aC4|3D4 6- aB3|0C4 3- 8G3 cBb3|0C4 5-')
+ ])
+}
+// Jazz. Piano-led AABA with a chromatic turnaround and a quiet coda.
+{
+ const a='Bbmaj7 G7 Cm7 F9 Dm7 G7 Cm7 F13'
+ const line='0D5 6F5 8A5 aG5 cF5|0B4 4- 6D5 8G5 cF5|0Eb5 6D5 8C5 cG4|2A4 4C5 6Eb5 8G5 e-|0F5 4D5 8A4 aC5 cD5|0B4 6D5 8F5 cG5|0G5 4Eb5 8C5 cBb4|0A4 6C5 8D5 c-'
+ writeSong('balcony',2,'The Brass Balcony',117,'Piano theme in B flat with a trumpet answer and a key change.',.55,2.7,[
+   groove('08','4c','0468ce','2a','0r3.85 4f3.85 8o3.85 cp3.85'),
+   groove('0a','4c','0468ce','06c','0r3.8 4d3.8 8f3.8 cp3.8'),
+   groove('0','4c','048ce','08','0r7.6 8f7')
+ ],[
+   chapter('Piano',a,line,'band','piano'),
+   chapter('Answer',a,'4F5 6D5 8Bb4 cA4|0G4 8- cB4|0C5 6Eb5 8G5 cBb5|0A5 4F5 8Eb5 aC5 cA4|2A4 4D5 8F5 c-|0G5 6F5 8D5 cB4|0C5 8G4 cEb4|0F4 4- 8A4 cC5','lift','trumpet'),
+   chapter('Upstairs','Dbmaj7 Bbm7 Ebm7 Ab6 Gm7 C9 Cm7 F9','0F5 8Ab5 cC6|0Bb5 6Ab5 8F5 cDb5|0Eb5 4Gb5 8Bb5 e-|0Ab5 4Eb5 8C5 cAb4|2Bb4 4D5 6F5 8A5 cG5|0E5 6G5 8D5 cBb4|0G4 4Bb4 8C5 cEb5|0G5 4F5 8Eb5 cC5','band','piano'),
+   chapter('Balcony',a,line,'band','trumpet'),
+   chapter('Dusk','Ebmaj7 Ebm7 Dm7 G7 Cm7 F9 Bbmaj7 Bbmaj7','0G5 6F5 8D5 cBb4|0Gb4 8Bb4 cDb5|0D5 6C5 8A4 cF4|0G4 4B4 8D5 cF5|0Eb5 8C5 cG4|0A4 6C5 8Eb5 cG5|0F5 4D5 8Bb4|0Bb4 8-','lift','piano')
+ ])
+}
+// Funk. The guitar and bass leave different sixteenth-note holes in a
+// two-bar E riff. Short horn punches take over across the middle eight.
+{
+ const h='E9 E9 E9 E9 A9 A9 E9 B9'
+ const riff='0E4 2- 3G4 4G#4 6- 9B4 b- eD5|0E5 2- 6B4 8- bG#4 d-|3E4 5- 7E4 8G4 aG#4 cB4 e-|0D5 3B4 5- aE4 c-|0A4 2- 3C5 4C#5 6- 9E5 b- eG5|0E5 3C#5 5- bA4 d-|0B4 2- 6D5 9B4 b- eG#4|0F#4 4- 9A4 bB4 e-'
+ writeSong('hinge',3,'Loose Hinge',103,'A clipped E9 guitar riff, octave bass and a horn break.',.025,.63,[
+   groove('06a','4c','02468ace','259e','0r2.6 3o1 6f1.5 ar2 dl1'),
+   groove('038b','4c','024679ace','16bd','0r2 3f1 7o1 8r2.5 bf1 ep1.4'),
+   groove('079','4c','02468ace','37ac','0r3 5f1 7o2 ar2 ef1')
+ ],[
+   chapter('Riff',h,riff),chapter('Punches','A13 A13 E13 E13 D13 D13 B9 B9','0C#5 2- 7E5 9- cG5 e-|0A5 3- 8E5 a-|0D5 2- 7B4 9- cG#4 e-|0E4 5-|3F#4 5- 7A4 9- bC5 e-|0D5 2- 6F#5 a-|0F#5 3D#5 5- 8B4 a-|0A4 3B4 5- cD#5 e-','lift','trumpet'),
+   chapter('Pocket','E9 E9 E9 E9','0-|7E4 9- bG4 cG#4 e-|0-|4B4 6- aD5 c-','dub'),
+   chapter('Cuts',h,riff,'stop'),chapter('Full band',h,riff,'lift'),
+   chapter('Hit','A9 B9 E9 E9','0C#5 2- 6A4 8-|0D#5 2- 6B4 8-|0E5 2- 6D5 8- bB4 d-|0E4 3-','band','trumpet')
+ ])
+}
+// Soul. Sustained reed phrases over descending inner voices; a
+// half-time piano-led middle ends on a suspended dominant.
+{
+ const h='Fmaj9 C/E Dm9 Am7 Bbmaj7 F/A Gm9 C9'
+ const verse='2A4 6C5 8G5 eE5|0D5 6C5 a-|0A4 4F4 6A4 8C5 cE5|0E5 a- cC5|0D5 6F5 8A5 cF5|0C5 8A4 c-|2Bb4 6D5 8A4 cF4|0G4 8E4 cG4'
+ const rise='0A4 4C5 6F5 8G5 cA5|0G5 4E5 8C5 c-|0F5 6A5 8C6 cA5|0G5 8E5 cC5|0D5 3F5 6A5 aF5|0E5 4C5 8A4 c-|0Bb4 6D5 8F5 aD5 cBb4|0G4 4E4 8C4 c-'
+ writeSong('letters',4,'Unsent Letters',74,'A descending bass, long clarinet lines and a gospel turn.',.09,5.1,[
+   groove('069','4c','02468ace','09','0r6 6f2 9o3 cr2'),
+   groove('07a','4c','02468ce','06c','0r5 7f3 ar3 ep1.8'),
+   groove('038a','4c','024689ace','048b','0r3 4o3 8f4 cp3')
+ ],[
+   chapter('Verse',h,verse,'band','clarinet'),
+   chapter('Refrain',h,rise,'lift','clarinet'),
+   chapter('Letter','Bbm7 Eb9 Abmaj7 Dbmaj7 Gm7 C9 Fmaj7 E7','0Db5 8C5 cBb4|0G4 6Bb4 8Db5 cF5|0Eb5 6C5 8Ab4 cG4|0F4 8Ab4 cC5|0D5 6F5 8Bb4|0G4 4E4 8D4 cC4|0A4 8C5 cE5|0D5 6B4 8G#4 c-','air','electricPiano'),
+   chapter('Reply','Am9 D9 Gm9 C9','0A4 8C5 cE5|0F#5 6E5 8D5 cC5|0Bb4 4A4 8G4 cD5|0E5 8- cG5','band','clarinet'),
+   chapter('Refrain',h,rise,'lift','clarinet'),
+   chapter('Goodnight','Bbmaj7 Bbm7 Fmaj9 Fmaj9','0D5 6C5 8Bb4 cF4|0Db5 8Bb4 cAb4|0A4 4G4 8F4|0F4 9-','band','clarinet')
+ ])
+}
+// Bossa nova. A slower two-bar guitar syncopation. The melody crosses
+// the beat while the bass holds a two-beat pulse under moving chords.
+{
+ const h='Dmaj7 Dm9 Amaj7 Fsm7 Bm9 E9 Amaj7 A7'
+ const shore='2F#4 5A4 8C#5 bE5 e-|0F5 6E5 9D5 cC5|0B4 5G#4 8E4 c-|3F#4 6A4 9C#5 cE5|0D5 6C#5 8B4 bF#4|0G#4 4B4 7D5 aF#5 e-|0E5 6C#5 9B4 cA4|0G4 8- cC#5'
+ writeSong('salt',5,'Salt on the Steps',92,'Unhurried nylon guitar in A with a turn from major to minor.',0,2.55,[
+   groove('08','3a','02468ace','036be','0r5.5 6r1.5 8f5.5 ef1.5'),
+   groove('08','6c','02468ace','258d','0r5.5 6r1.5 8f5.5 ep1.5'),
+   groove('08','3ac','02468ace','0358be','0r6 8f5.5 ef1.5')
+ ],[
+   chapter('Steps',h,shore),
+   chapter('Low tide','Dmaj7 G9 Cmaj9 Fmaj9 Bm7 E9 Amaj7 Amaj7','0A4 6F#4 9E4 cF#4|0F4 5A4 8B4 bD5|0E5 7D5 aB4 dG4|0A4 8- bC5 eE5|0D5 4B4 7A4 aF#4|2G#4 5B4 8D5 bB4|0C#5 6B4 9A4|0E4 8-','lift'),
+   chapter('Shade','Am9 D9 Gmaj7 Cmaj7 Fsm7b5 B7b9 Em9 A7','0C5 6B4 8A4 cE4|2F#4 5A4 8C5 cE5|0D5 6B4 9G4 cF#4|0E4 6G4 8B4 d-|3A4 6C5 9E5 cF#5|0D#5 6C5 9B4 cA4|0G4 4B4 7D5 bF#5|0E5 6C#5 9A4 c-'),
+   chapter('Sunlight',h,shore,'lift'),
+   chapter('Beach','Dmaj7 Dm9 Amaj7 Amaj7','0F#4 6A4 9C#5|0C5 6A4 9F4 cE4|0G#4 6B4 9C#5 cB4|0A4 a-')
+ ])
+}
+// Blues. A guitar question, a piano answer, then a stop-time chorus.
+// A four-bar minor detour separates the last two twelve-bar choruses.
+{
+ const h='A9 D9 A9 A9 D9 D9 A9 A9 E9 D9 A9 E9'
+ const call='4A4 6C5 7C#5 8E5 cG5|0F#5 6D5 8- cA4|0E5 6C5 8A4 c-|6E4 8G4 cA4|0D5 4F5 6F#5 8A5 cC6|0A5 6F#5 8D5 c-|0C5 3C#5 4E5 8G5 eE5|0C#5 4A4 9-|0B4 4D5 6E5 8G#5 cB5|0A5 6F#5 8D5 cC5|0A4 4- 8E4 aG4 cA4|2B4 4D5 8B4 cG#4'
+ writeSong('solder',6,'Hot Solder',87,'Electric guitar trades a twelve-bar shuffle with the piano.',.64,1.8,[
+   groove('08','4c','02468ace','46ac','0r3.8 4t3.8 8f3.8 cl3.8'),
+   groove('068','4c','02468ace','26ce','0o3.8 4l3.8 8f3.8 cp3.8'),
+   groove('08a','4c','02468ace','06ac','0r3.8 4f3.8 8o3.8 cp3.8')
+ ],[
+   chapter('Question',h,call),
+   chapter('Piano',h,'0A3 4C4 6C#4 8E4 aG4 cA4|0F#4 4A4 6C5 8D5 c-|0E5 6C#5 8A4 cE4|0G4 4A4 8C5 cC#5|0D5 4A4 6F#4 8D4 c-|2D4 4F4 6F#4 8A4 cC5|0C#5 4E5 8A5 eG5|0E5 4C#5 8A4 c-|0G#4 6B4 8D5 cE5|0F#5 6D5 8C5 cA4|0G4 4E4 8C#4 cA3|0B3 4E4 8G#4 cD5','lift','piano'),
+   chapter('Power cut','Am7 Dm7 Am7 E7b9','0C5 8A4 cG4|0F4 6A4 8D5|0C5 6A4 8E4|0F4 4E4 8D4 c-','air'),
+   chapter('Sparks',h,call,'stop'),
+   chapter('Sign off','D9 E9 A9 A9','0D5 6F#5 8A5 c-|0G#5 6E5 8D5 cB4|0C5 2C#5 4E5 8G5 cE5|0A4 8-','lift')
+ ])
+}
+// Swing. A fast minor head, traded fours and a quiet clarinet bridge.
+{
+ const h='Gm7 C9 F6 D7 Gm7 C9 F6 F9'
+ const head='0G4 2Bb4 4D5 6F5 8A5 a- cF5|0E5 4C5 8G4 aE4 cG4|0A4 2C5 4D5 6F5 8A5 cG5|0F#5 6D5 8A4 c-|2Bb4 4D5 6F5 8G5 cA5|0Bb5 6G5 8E5 aC5 cBb4|0A4 4F4 8- cC5|0Eb5 4C5 8A4 cF4'
+ writeSong('hat',7,'Hat Check',158,'A racing trumpet head with short clarinet and piano exchanges.',.62,1.3,[
+   groove('08','4c','0468ce','26c','0r3.95 4d3.95 8f3.95 cp3.95'),
+   groove('0','4c','0468ce','48e','0r3.9 4f3.9 8o3.9 cp3.9'),
+   groove('08','4c','048ce','08','0r7.8 8f7.8')
+ ],[
+   chapter('Head',h,head,'band','trumpet'),
+   chapter('Reeds','Bbmaj7 Bdim F6 D7','0D5 6F5 8A5 cBb5|0B5 4Ab5 8F5 cD5|0C5 4A4 8C5 aD5 cF5|0F#5 8D5 c-','lift','clarinet'),
+   chapter('Piano','Gm7 C9 F6 A7','2G4 4Bb4 6D5 8F5 aA5 cG5|0E5 4C5 6Bb4 8G4 cE4|0F4 2A4 4C5 6D5 8F5 c-|0E5 6C#5 8A4 cG4','band','piano'),
+   chapter('Velvet rope','Dm7 G9 Cmaj7 Cmaj7 Am7 D9 Gm7 C7','0F5 8A5 cC6|0B5 6G5 8D5 cB4|0E5 8G5 cE5|0D5 4B4 8G4 c-|0A4 6C5 8E5 cG5|0F#5 8E5 cD5|0Bb4 4D5 8F5 cA5|0G5 4E5 8C5 c-','lift','clarinet'),
+   chapter('Trading fours',h,head,'stop','trumpet'),
+   chapter('Encore',h,head,'band','piano'),
+   chapter('Coats','Bb9 C9 F6 F6','0Bb4 2D5 4F5 6Ab5 8Bb5 c-|0G5 4E5 8C5 cBb4|0A4 2C5 4D5 6F5 8A5 cC6|0F5 6-','band','trumpet')
+ ])
+}
+// Disco. Octave bass and a four-on-the-floor kick. The guitar keeps
+// the upstrokes while the brass interrupts in short, staggered bursts.
+{
+ const h='Cm7 Fm7 Bb9 Ebmaj7 Abmaj7 Dm7 G7 G7'
+ const hook='0G4 3Bb4 5- 6C5 8Eb5 cG5|0Ab5 3G5 6F5 8C5 c-|2D5 4F5 7Ab5 9- aF5 cD5|0Eb5 6Bb4 8G4 cBb4|0C5 4Eb5 6G5 8Ab5 c-|0A5 4F5 6D5 8C5 cA4|0B4 3D5 6F5 8G5 cB5|0G5 4- 8D5 aB4 cG4'
+ const verse='2C4 4Eb4 6G4 aBb4 cG4|3Ab4 6C5 8- aAb4 cF4|2F4 5Ab4 8Bb4 aD5 e-|0G4 6Bb4 8G4 aEb4 e-|0C4 2Eb4 6Ab4 8C5 c-|0D5 3C5 6A4 aF4 c-|0G4 4B4 6D5 aF5 cD5|0B4 6G4 8- cD4'
+ writeSong('chrome',8,'Chrome Carousel',121,'Octave bass, clipped guitar and a rising brass refrain.',0,.78,[
+   groove('048c','4c','02468ace','26ae','0r1.7 2o1.7 4r1.7 6o1.7 8r1.7 ao1.7 cf1.7 eo1.7'),
+   groove('048c','4c','02468ace','2569ae','0r1.7 2o1.7 4r1.7 6o1.7 8f1.7 ao1.7 cr1.7 ep1.7'),
+   groove('048c','4c','02468acef','26abe','0r3 3o1 4r2 6f2 8r2 ao2 cr2 eo2')
+ ],[
+   chapter('Turn',h,verse),chapter('Lights',h,hook,'lift','trumpet'),
+   chapter('Mirror','Fm7 Gm7 Abmaj7 Bb9 Cm7 Cm7 G7 G7','0Ab4 6C5 8F5 cEb5|0D5 4Bb4 8D5 cF5|0G5 8Eb5 cC5|0D5 6F5 8Ab5 c-|0G5 6Eb5 8C5 cBb4|0G4 8C5 cEb5|0D5 4B4 8G4 c-|4G4 6B4 8D5 aF5 cG5'),
+   chapter('Bass floor','Cm7 Cm7 Fm7 G7','0-|0- cG4 e-|0-|8B4 aD5 cF5 e-','dub'),
+   chapter('Spin',h,verse,'lift'),chapter('Lights',h,hook,'band','trumpet'),
+   chapter('Flash','Abmaj7 G7 Cm7 Cm7','0C5 2Eb5 4G5 6Ab5 8- cEb5|0D5 4B4 8G4 cD5|0Eb5 4G5 8Bb5 cG5|0C5 8-','stop','trumpet')
+ ])
+}
+// Jungle. Two interlocking broken beats under a low call, a drum-only
+// cut and a contrasting answer in the upper register.
+{
+ const h='Fm7 Fm7 Eb Eb Dbmaj7 Dbmaj7 Cm7 Cm7'
+ const hook='0F3 6C4 8- bEb4 eF4|0Ab4 4- aG4 cF4|0Eb4 9- cBb3|3G3 6Bb3 aEb4 e-|0F4 4Ab4 7- bC5 eAb4|0F4 8- cDb4|0C4 6G3 8- aBb3 cC4|0Eb4 4- 7C4 9- eG3'
+ const reply='0Ab4 8G4 cF4|0C4 6- aF4 cG4|0Bb4 4G4 8Eb4 e-|0G4 8- cBb4|0C5 7Ab4 aF4|0Db4 8- cF4|0Eb4 5G4 8Bb4 cG4|0C4 a-'
+ writeSong('switchyard',9,'Switchyard',162,'Broken drums, low F minor calls and a suspended middle.',.085,6.6,[
+   groove('03a','47c','02689be','0a','0r6 7r2 af4'),
+   groove('069','4acf','02368de','06','0r5 6f3 9r6'),
+   groove('038b','46acf','02578ade','2b','0r3 4f2 8r6 ef1.8')
+ ],[
+   chapter('Signal',h,reply,'air'),chapter('Freight',h,hook),
+   chapter('Split','Fm7 Fm7 Ab Eb Fm7 Fm7 Dbmaj7 Cm7','0F4 2- 7F4 9- cC4|0- 6Ab3 8- cEb4|0C4 4Eb4 8Ab4 c-|0Bb4 4G4 8-|2F4 4- 7C4 9- cAb3|0F3 6- eC4|0Db4 8F4 cAb4|0G4 6Eb4 8C4 c-','lift'),
+   chapter('Drums','Fm7 Fm7 Eb Cm7','0-|0-|0-|0- cC4 eEb4','dub'),
+   chapter('Suspension','Bbm7 Ab Eb Fm7 Dbmaj7 Ab Eb Cm7','0F4 8Bb4|0Ab4 aEb4|0G4 8F4 cEb4|0C4 8-|0Db4 6F4 aAb4|0C5 8Ab4|0G4 6F4 8Eb4|0C4 c-','air'),
+   chapter('Collision',h,hook,'lift'),chapter('Answer',h,reply),
+   chapter('Track end','Dbmaj7 Cm7 Fm7 Fm7','0F4 7Ab4 bC5|0Bb4 6G4 aEb4|0C4 4Ab3 8F3 c-|0F3 8-','stop')
+ ])
+}
+// Drum and bass. Long sub notes alternate with a two-step kick. The
+// high counterline appears only after the first drop.
+{
+ const h='Bm9 Dmaj7 Amaj7 Em9 Gmaj7 Fsm7 Em9 Fs7'
+ const hook='0B3 6F#4 aD4 cC#4|0A3 8- aD4 cF#4|0E4 7C#4 aA3|0G3 4B3 8F#4 e-|0G4 6F#4 8D4 cB3|0C#4 6A3 8F#3 c-|0G3 4B3 8E4 cF#4|0C#4 8A#3 c-'
+ const high='2D5 6C#5 8B4 cF#4|0A4 8F#4 cD4|0C#4 6E4 aG#4|0B4 8G4 cE4|0F#4 4B4 8D5 e-|0C#5 6A4 8F#4 c-|0E4 4G4 6B4 aF#4|0C#4 6F#4 8A#4 cC#5'
+ writeSong('deep',10,'Below the Buoys',172,'Two-step drums and a long sub line beneath a high answering phrase.',0,9.5,[
+   groove('0a','4c','02468ace','0','0r9.5 ar5.7'),
+   groove('0a','4c','0268ace','06','0r6.7 7f2.7 ar5.7'),
+   groove('06a','4c','02468ace','08','0r5.7 6f3.7 ar5.7')
+ ],[
+   chapter('Surface',h,high,'air'),chapter('Dive',h,hook),
+   chapter('Echo',h,high,'lift'),
+   chapter('Undertow','Em9 Em9 Bm9 Bm9 Gmaj7 Amaj7 Bm9 Fs7','0E4 8F#4 cG4|0B4 8-|0F#4 8D4|0B3 c-|0G3 8B3 cD4|0C#4 8E4 cA4|0F#4 8D4 cB3|0A#3 8-','dub'),
+   chapter('Still','Gmaj7 Dmaj7 Amaj7 Em9 Gmaj7 Dmaj7 Em9 Fs7','0D4 8F#4|0A4 8D5|0C#5 8A4|0B4 8G4|0F#4 8D4|0A3 8F#4|0E4 8B3|0A#3 c-','air'),
+   chapter('Second dive',h,hook,'lift'),chapter('Echo',h,high),
+   chapter('Ascent','Em9 Gmaj7 Dmaj7 Amaj7 Em9 Fs7 Bm9 Bm9','0B4 8G4|0D4 cB3|0F#4 8A4|0E4 8C#4|0B3 8G3|0A#3 8C#4|0D4 4C#4 8B3|0B3 a-')
+ ])
+}

@@ -12,7 +12,7 @@ const moodSelect=$('mood')
 moodSelect.innerHTML='<option value="-1">Custom</option>'+moods.map((m,i)=>'<option value="'+i+'">'+m.name+'</option>').join('')
 function applyMix(m,avoid){
  finishBeat()
- songId=m.style===2?m.songId||'':''
+ songId=songs[m.songId]?.style===m.style?m.songId:''
  playerId=m.playerId??'classic'
  $('scene').selectedIndex=m.scene
  $('rhythm').selectedIndex=m.rhythm
@@ -30,7 +30,7 @@ function applyMix(m,avoid){
 }
 function defaultMix(id,st,scene){
  const m=moods[id]
- return {playerId:nextPlayer(playerId),mood:id,style:st,scene,key:m?pick([-5,-3,0,2]):-5,
+ return {songId:songId?styleSongs(st)[0]:'',playerId:nextPlayer(playerId),mood:id,style:st,scene,key:m?pick([-5,-3,0,2]):-5,
    loop:charts[st]?-3:m?pick(m.loops):7,bpm:Math.round(styles[st].bpm*(m?.speed??1)),
    heat:m?.heat??75,rhythm:2,listen:0,melody:-1,
    arrangement:[0,2,3].includes(id)?'vary':'jam',day:!reduce}
@@ -47,8 +47,12 @@ moodSelect.onchange=()=>{
 }
 $('again').onclick=()=>{
  if(songId){
-   $('song').value=songId==='quay'?'tram':'quay'
-   $('song').onchange()
+   const order=styles.flatMap((_,i)=>styleSongs(i))
+   const nextId=order[(order.indexOf(songId)+1)%order.length]
+   const st=songs[nextId].style
+   const mood=Number(moodSelect.value)
+   const mix=defaultMix(moods[mood]?.styles.includes(st)?mood:-1,st,$('scene').selectedIndex)
+   applyMix({...mix,songId:nextId})
    $('panel').close()
    if(!playing&&!$('play').disabled)$('play').click()
    return
@@ -96,7 +100,7 @@ const storageKey='scm.favourites.v1'
 let saved=[]
 function validMix(m){
  const range=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b
- return m&&(m.songId===undefined||m.songId===''||(m.style===2&&typeof m.songId==='string'&&Object.hasOwn(songs,m.songId)))&&
+ return m&&(m.songId===undefined||m.songId===''||(typeof m.songId==='string'&&Object.hasOwn(songs,m.songId)&&songs[m.songId].style===m.style))&&
    (m.playerId===undefined||(typeof m.playerId==='string'&&Object.hasOwn(players,m.playerId)))&&range(m.style,0,styles.length-1)&&range(m.scene,1,10)&&
    (range(m.loop,0,loops.length-1)||(m.loop===-3&&charts[m.style]))&&
    range(m.key,-5,6)&&range(m.bpm,60,190)&&range(m.heat,0,100)&&
@@ -120,7 +124,7 @@ function renderSaved(){
    const item=document.createElement('div'),load=document.createElement('button'),remove=document.createElement('button')
    item.className='savedItem'
    load.textContent=$('scene').options[m.scene].text+' · '+$('style').options[m.style].text+' · '+melodyNames[m.melody]+' · '+(m.loop===-3?charts[m.style].name:loops[m.loop][0])
-   if(m.songId)load.textContent=$('scene').options[m.scene].text+' · Jazz · '+songs[m.songId].name
+   if(m.songId)load.textContent=$('scene').options[m.scene].text+' · '+$('style').options[m.style].text+' · '+songs[m.songId].name
    else load.textContent+=' · '+players[m.playerId??'classic'].name
    load.onclick=()=>{applyMix(m);$('panel').close()}
    remove.textContent='×'

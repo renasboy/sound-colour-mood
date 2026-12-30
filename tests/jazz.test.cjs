@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const html=require('node:fs').readFileSync('index.html','utf8')
 const script=html.split('<script>')[1].split('// Screen wake lock')[0]
-const controls={tempo:92,warmth:75,pianoSound:'full',bassSound:'sampled',kit:'sampled',trumpetSound:'sampled',clarinetSound:'sampled'}
+const controls={tempo:92,warmth:75,pianoSound:'full',guitarSound:'full',electricBassSound:'sampled',electricPianoSound:'sampled',electricGuitarSound:'sampled',bassSound:'sampled',kit:'sampled',trumpetSound:'sampled',clarinetSound:'sampled'}
 const document={getElementById:id=>({value:controls[id]||'sampled'})}
 const param={setValueAtTime(){},linearRampToValueAtTime(){}}
 const node=()=>({gain:param,frequency:param,playbackRate:{value:1},connect(to){return to},
@@ -15,38 +15,53 @@ bus=node()
 loadKit()
 loadPiano()
 loadUpright()
+loadGuitar()
 loadBand()
+const list=styles.flatMap((_,i)=>styleSongs(i))
+assert.equal(new Set(list).size,12)
+assert(!list.includes('quay'))
+styles.forEach((_,i)=>assert(styleSongs(i).length))
+const themes=new Set()
 for(const [id,song] of Object.entries(songs)){
+ style=song.style
+ const bars=song.bars.length
+ assert(bars>=32&&bars<=96&&bars%4===0)
+ const theme=JSON.stringify(song.bars.slice(0,8).map(x=>x.line))
+ assert(!themes.has(theme))
+ themes.add(theme)
  songId=id
  controls.tempo=song.bpm
  bar=slot=0
  next=.065
  visuals.length=0
  const duration=song.steps*15/song.bpm
- assert.equal(song.bars.length,48)
- for(let b=0;b<48;b++){
+ if(id==='tram'||id==='quay')assert.equal(bars,48)
+ for(let b=0;b<bars;b++){
    const row=song.bars[b]
    for(const e of row.line)assert(e.at>=0&&e.at+e.length<=song.steps)
    for(let s=0;s<song.steps;s++){
      for(const e of songEvents(id,b,s)){
        assert(Number.isFinite(e.gain+e.n+e.length)&&e.length>0)
        const note=prepareNote(e,15/song.bpm)
-       if(e.part==='fill'){
+       assert(note.buffer.duration>0)
+       if(style>=9&&e.part==='bass')assert(e.n>=26&&e.n<=37)
+       if(e.part==='fill'&&row.voice!=='native'){
          const bank=row.voice==='piano'?pianoBank:bandBanks.get(row.voice)
-         assert(bank.some(t=>t.buffer===note.buffer))
+         assert(bank.some(t=>t.buffer===note.buffer),id+" "+e.n)
        }
      }
    }
  }
- schedule(.065+48*duration+.001)
+ schedule(.065+bars*duration+.001)
+ console.log(song.name,bars,Math.round(duration*bars))
  const downbeats=visuals.filter(e=>e.slot===0)
- assert.equal(downbeats.length,49)
+ assert.equal(downbeats.length,bars+1)
  downbeats.forEach((v,i)=>{
    assert(Math.abs(v.time-(.065+i*duration))<1e-8)
-   assert.equal(v.cue.position,i%48)
+   assert.equal(v.cue.position,i%bars)
    assert.equal(v.cue.steps,song.steps)
    assert.equal(v.c,i%4)
-   assert.equal(v.page,Math.floor(i%48/4))
+   assert.equal(v.page,Math.floor(i%bars/4))
  })
  assert.equal(visuals.at(-1).cue.position,0)
 }

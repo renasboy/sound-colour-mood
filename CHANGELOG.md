@@ -1,5 +1,10 @@
 # Release history
 
+## 2.11.0
+
+- Added eleven original scores across eleven styles. Last Tram Out remains available and Rain on the Quay is preserved for existing favourites.
+- Song selection is available in all styles. Next song cycles through twelve titles. Original jam keeps the existing generator and controls.
+
 ## 2.10.0
 
 - Replaced the Jazz arrangement selector with Original jam and two newly written songs. Added three-beat playback and visual timing for Rain on the Quay.

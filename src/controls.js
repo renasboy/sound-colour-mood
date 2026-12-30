@@ -87,19 +87,23 @@ $('arrangement').onchange=()=>{
 }
 function songControls(){
  const song=songs[songId]
- $('songOptions').hidden=style!==2
+ const options=styleSongs(style)
+ if(song?.archived)options.push(songId)
+ $('song').innerHTML='<option value="">Original jam</option>'+options.map(id=>'<option value="'+id+'">'+songs[id].name+'</option>').join('')
+ $('again').textContent=song?'▶　Next song':'↻　Another like this'
  $('song').value=songId
  $('jamOptions').hidden=!!song
- $('songHelp').textContent=song?song.description:'The original Jazz player. Choose a melody and pattern under More.'
+ $('songHelp').textContent=song?song.description:'Choose a written song here, or customise the jam under More.'
  for(const name of Object.keys(bandParts)){
-   const part=song?(name===song.lead?'fill':null):bandParts[name][style]
+   let part=bandParts[name][style]
+   if(song?.lead===name||song?.voices?.has(name))part=part==='keys'?'both':'fill'
    $(name+'Options').hidden=!part
    if(part)$(name+'Role').textContent=part==='both'?'Chords and melody':part==='keys'?'Chords':part==='bass'?'Bass line':'Melody'
  }
 }
 $('song').onchange=()=>{
  const id=$('song').value
- if(style!==2||id===songId)return
+ if(id===songId||(id&&songs[id]?.style!==style))return
  finishBeat()
  if(!songId)jamTempo=Number($('tempo').value)
  songId=id
@@ -111,8 +115,8 @@ let heardLoop=7,heardTune=5
 function showLoop(index,pass=$('arrangement').value==='classic'?-1:0,spot,page=0,activeTune=tune){
  if(songId){
    const song=songs[songId],rows=song.bars.slice(page*4,page*4+4)
-   document.querySelector('small').textContent=['Jazz',song.name,rows[0].section].join(' · ')
-   $('progress').innerHTML=rows.map(row=>'<span>'+row.symbol.replace('Fsm7b5','F♯ø7')+'</span>').join('')
+   document.querySelector('small').textContent=[$('style').options[style].text,song.name,rows[0].section].join(' · ')
+   $('progress').innerHTML=rows.map(row=>'<span>'+row.symbol.replace('Fsm7b5','F♯ø7').replace(/^Fs/,'F♯')+'</span>').join('')
    return
  }
  heardLoop=index;heardTune=activeTune
@@ -152,7 +156,7 @@ function select(i,presetLoop,avoid){
  $('guitarOptions').hidden=i!==5
  $('uprightOptions').hidden=![2,5,7].includes(i)
  $('pianoOptions').hidden=![2,6,7].includes(i)
- if(i!==2)songId=''
+ if(songs[songId]?.style!==i)songId=''
  songControls()
  caption()
  $('loop').innerHTML=(charts[i]?'<option value="-3">'+charts[i].name+'</option>':'')+commonOptions
