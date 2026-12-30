@@ -699,6 +699,64 @@ const leadTone=[
  [.08,.12,.03,8,.32,.01],  // Jungle mallet
  [.12,.06,.02,4,.17,.018]  // Drum and bass pad
 ]
+// A pluck travels round a fractional delay line once per period. Symmetric
+// smoothing absorbs upper harmonics without the half-sample tuning shift
+// of a plain two-point moving average. Keep the attack outside the loop.
+function plucked(data,f,fall,attack,bass){
+ const period=rate/f,lag=Math.floor(period),fraction=period-lag
+ // Reduce smoothing on short strings and interpolate with four taps.
+ // Linear interpolation alone absorbs too much of the upper register.
+ const bend=Math.min(.23,1.8/(f*4*Math.sin(Math.PI/period)**2))
+ const loss=Math.exp(-(fall-.55*bend*f*4*Math.sin(Math.PI/period)**2)/f)
+ const u=fraction
+ const c0=-u*(1-u)*(2-u)/6,c1=(1+u)*(1-u)*(2-u)/2
+ const c2=(1+u)*u*(2-u)/2,c3=-(1+u)*u*(1-u)/6
+ const position=bass?.205:.165
+ const weights=[]
+ for(let k=1;k<=10&&k*f<rate*.44;k++){
+   weights.push(Math.sin(Math.PI*k*position)/(k*k*Math.sin(Math.PI*position)))
+ }
+ // Initialise one cycle from the triangular displacement at release.
+ for(let i=0;i<Math.min(data.length,lag+3);i++){
+   const phase=tau*i/period
+   let y=0
+   for(let j=0;j<weights.length;j++)y+=weights[j]*Math.sin((j+1)*phase)
+   data[i]=y*Math.exp(-fall*i/rate)
+ }
+ for(let i=lag+3;i<data.length;i++){
+   const j=i-lag
+   const a=data[j+1]+bend*(data[j]+data[j+2]-2*data[j+1])
+   const b=data[j]+bend*(data[j-1]+data[j+1]-2*data[j])
+   const c=data[j-1]+bend*(data[j-2]+data[j]-2*data[j-1])
+   const d=data[j-2]+bend*(data[j-3]+data[j-1]-2*data[j-2])
+   data[i]=(c0*a+c1*b+c2*c+c3*d)*loss
+ }
+ for(let i=0;i<data.length;i++)data[i]*=Math.min(1,i/(rate*attack))
+}
+
+// Damped modes use two samples of state per partial. Compute coefficients
+// once per note so a chord does not need multiple sine calls per frame.
+function mode(data,hz,level,fall){
+ if(hz>=rate*.46)return
+ const angle=tau*hz/rate,d=Math.exp(-fall/rate)
+ const a=2*d*Math.cos(angle),b=d*d
+ let older=0,last=level*d*Math.sin(angle)
+ for(let i=1;i<data.length;i++){
+   data[i]+=last
+   const next=a*last-b*older
+   older=last;last=next
+ }
+}
+function pianoNote(data,f,decay){
+ const stiffness=.00028*(f/260)**.45
+ for(const [k,gain,extra] of [[1,.84,0],[1,.16,-1.45],[2,.29,2],[3,.19,7],[4,.105,13],[5,.072,20],[7,.055,32],[9,.026,41]]){
+   mode(data,f*k*Math.sqrt(1+stiffness*(k*k-1)),gain,decay+extra)
+ }
+ // Brief soundboard response to the hammer, shared by every register.
+ mode(data,184,.046,46)
+ mode(data,436,.033,64)
+}
+
 function sample(part,n,style,voice=0,stroke='normal',limit=Infinity){
  const duration={kick:.46,snare:.22,hat:stroke==='loose'?.18:.088,bass:1.75,keys:1.8,fill:voice?1.9:.75}[part]
  const data=new Float32Array(Math.ceil(Math.min(duration,limit)*rate))
@@ -718,6 +776,12 @@ function sample(part,n,style,voice=0,stroke='normal',limit=Infinity){
  const [second,third,fourth,brightness,mod,attack]=leadTone[style]
  const leadGain=1/Math.sqrt(1+second*second+third*third+fourth*fourth)
  const leadDecay=voice?fall:style===3?14:6
+ if((upright&&part==='bass')||(style===5&&(part==='keys'||part==='fill'))||(piano&&part==='keys')){
+   if(piano&&part==='keys')pianoNote(data,f,decay)
+   else plucked(data,f,part==='bass'?4:part==='fill'?leadDecay:5.3,part==='bass'?.013:.006,part==='bass')
+   for(let i=0;i<data.length;i++)data[i]*=Math.min(1,i/(rate*.003),(duration-i/rate)/.03)
+   return data
+ }
  let prev=0
  for(let i=0;i<data.length;i++){
    const t=i/rate,x=tau*f*t,noise=noisy?Math.random()*2-1:0
@@ -739,34 +803,14 @@ function sample(part,n,style,voice=0,stroke='normal',limit=Infinity){
      y=((loose?.81:1)*high+metal)*Math.exp(-hatDecay*t)
      break
     }
-    case 'bass':
-     if(upright){
-       // A short finger release, followed by a rounder vibrating string.
-       const bend=x+.045*(1-Math.exp(-65*t))
-       const pluck=Math.exp(-22*t)
-       y=(Math.sin(bend)+(.23+.23*pluck)*Math.sin(2*bend)
-          +(.08+.21*pluck)*Math.sin(3*bend)+.12*pluck*Math.sin(5*bend))*Math.exp(-4*t)
-     }else{
-       const tone=bassTone[style],pluck=tone[3]*Math.exp(-24*t)
-       y=(Math.sin(x)+tone[1]*Math.sin(2*x)+(tone[2]+pluck)*Math.sin(3*x))*Math.exp(-tone[0]*t)
-     }
+    case 'bass':{
+     const tone=bassTone[style],pluck=tone[3]*Math.exp(-24*t)
+     y=(Math.sin(x)+tone[1]*Math.sin(2*x)+(tone[2]+pluck)*Math.sin(3*x))*Math.exp(-tone[0]*t)
      break
+    }
     case 'keys':
      if(shortKeys)y=(Math.sin(x)+.48*Math.sin(2*x)+.24*Math.sin(3*x))*Math.exp(-12*t)
      if(softKeys)y=Math.sin(x+.78*Math.sin(2*x)*Math.exp(-7*t))*Math.exp(-2.2*t)
-     if(piano){
-       // Hammer brightness dies away before the string. Slightly stretch
-       // upper partials to approximate string stiffness, without a chorus.
-       const strike=Math.exp(-18*t)
-       y=(Math.sin(x)+(.24+.14*strike)*Math.sin(2.001*x)
-          +.21*Math.sin(3.004*x)*Math.exp(-9*t)
-          +.12*strike*Math.sin(4.01*x)+.055*strike*Math.sin(5.02*x))*Math.exp(-decay*t)
-     }
-     if(style===5){
-       // A soft nylon pluck with progressively shorter upper harmonics.
-       y=(Math.sin(x)+.32*Math.sin(2*x)*Math.exp(-4*t)
-          +.17*Math.sin(3*x)*Math.exp(-14*t)+.09*Math.sin(5*x)*Math.exp(-38*t))*Math.exp(-5.3*t)
-     }
      if(style===3)y=(.54*Math.sin(x)+.45*Math.sin(2*x)+.32*Math.sin(4*x)+.12*high)*Math.exp(-32*t)
      if(style>=9)y=Math.sin(x+.2*Math.sin(2*x))*Math.exp(-2*t)
      break

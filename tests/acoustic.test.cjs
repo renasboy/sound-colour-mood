@@ -26,3 +26,25 @@ for(let style=0;style<11;style++){
  voices.add(wave.slice(240,260).join(','))
 }
 assert.equal(voices.size,11)
+
+// Compare the fundamental with reference tones just either side. A
+// fractional delay must track the same tuning across short and long strings.
+for(const [part,style,notes] of [
+ ['bass',2,[28,35,43,50]],['keys',5,[48,55,62,70,80,84]],
+ ['fill',5,[56,71,79]],['keys',2,[48,60,72,84]]
+]){
+ for(const n of notes){
+   const data=sample(part,n,style,1,'normal',.48)
+   function energy(cents){
+     const step=2*Math.PI*440*2**((n-69+cents/100)/12)/24000
+     let x=0,y=0
+     for(let i=0;i<data.length;i++){
+       const v=data[i]*Math.sin(Math.PI*i/data.length)**2
+       x+=v*Math.cos(step*i);y+=v*Math.sin(step*i)
+     }
+     return x*x+y*y
+   }
+   assert(energy(0)>Math.max(energy(-4),energy(4)),part+' '+n)
+   assert(rms(data.slice(2400,4800))>.21)
+ }
+}
