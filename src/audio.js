@@ -1,0 +1,123 @@
+let listening=0
+let jam=false,alt=false
+let vary=true,form=[],drums,reshuffle=false
+function choose(requested){
+ chosen=requested
+ origin=bar
+ if(chosen===-2)form=compose(currentLoop)
+ currentLoop=chosen===-2?form[0]:chosen===-3?-3:Math.max(0,chosen)
+ reshuffle=false
+}
+let currentLoop=-1,chosen=0,origin=0
+let style=2,ctx,master,bus,playing=false,manual=false,bar=0,slot=0,next=0,timer
+const cache=new Map(), visuals=[]
+// Room amount and extra release in seconds. Faster grooves leave less tail.
+const spaces=[
+ [.17,.055], [.13,.09], [.24,.16], [.09,.04], [.25,.17],
+ [.23,.13], [.19,.14], [.16,.09], [.12,.055], [.07,.045], [.08,.05]
+]
+let room,toneFilter,wet,melodic
+const warmth=()=>Number($('warmth').value)/100
+function adjustRoom(){
+ if(!room)return
+ const amount=warmth()
+ wet.gain.setTargetAtTime(spaces[style][0]*amount*1.6,ctx.currentTime,.025)
+ toneFilter.gain.setTargetAtTime(-6*amount,ctx.currentTime,.025)
+}
+$('warmth').oninput=adjustRoom
+function setupRoom(){
+ // A stereo impulse with a short pre-delay and darker, diffuse reflections.
+ // It is used only as a filter, never played as a sound.
+ const rate=ctx.sampleRate
+ const impulse=ctx.createBuffer(2,Math.ceil(rate*1.25),rate)
+ for(let channel=0;channel<2;channel++){
+   const data=impulse.getChannelData(channel)
+   let smoothed=0
+   for(let i=Math.floor(.017*rate);i<data.length;i++){
+     smoothed+=.32*(Math.random()*2-1-smoothed)
+     data[i]=smoothed*Math.exp(-5.4*i/rate)
+   }
+ }
+ room=ctx.createConvolver()
+ room.buffer=impulse
+ wet=ctx.createGain()
+ wet.gain.value=0
+ const cut=ctx.createBiquadFilter()
+ cut.type='highpass'
+ cut.frequency.value=240
+ room.connect(cut).connect(wet).connect(master)
+ toneFilter=ctx.createBiquadFilter()
+ toneFilter.type='highshelf'
+ toneFilter.frequency.value=1800
+ toneFilter.connect(room)
+ toneFilter.connect(master)
+ adjustRoom()
+}
+function sound(event,time,unit){
+ const {part,n,gain,length}=event
+ const variant=part==='snare'||part==='hat'?Math.floor(Math.random()*4):0
+ const voice=part==='fill'?tune:0
+ const id=[style,part,n,variant,voice].join('/')
+ if(!cache.has(id)){
+   const data=sample(part,n,style,voice),buffer=ctx.createBuffer(1,data.length,rate)
+   buffer.copyToChannel(data,0)
+   if(cache.size>=160)cache.delete(cache.keys().next().value)
+   cache.set(id,buffer)
+ }
+ const source=ctx.createBufferSource(),env=ctx.createGain()
+ source.buffer=cache.get(id)
+ const pitched=part==='keys'||part==='fill'
+ const amount=pitched?warmth():0
+ const tail=amount*spaces[style][1]*Math.min(1,unit/.125)
+ const end=time+Math.min(source.buffer.duration,length*unit+tail)
+ const fade=Math.min(.055+tail*1.5,(end-time)*.65,length*unit*.35+tail)
+ env.gain.setValueAtTime(amount?0:gain,time)
+ if(amount)env.gain.linearRampToValueAtTime(gain,time+.003+.014*amount)
+ env.gain.setValueAtTime(gain,end-fade)
+ env.gain.linearRampToValueAtTime(0,end)
+ source.connect(env).connect(pitched?melodic:bus)
+ source.start(time);source.stop(end)
+}
+function schedule(){
+ const unit=15/Number($('tempo').value)
+ if(next<ctx.currentTime-.05)next=ctx.currentTime+.03
+ while(next<ctx.currentTime+.14){
+   const time=next+(onset(style,slot)-slot)*unit
+   // Apply a new pattern on the next downbeat, preserving the drum clock.
+   if(slot===0){
+     const requested=Number($('loop').value)
+     if(requested!==chosen||reshuffle)choose(requested)
+     if(chosen===-2){
+       if(bar-origin>=form.length*4)choose(-2)
+       currentLoop=form[Math.floor((bar-origin)/4)]
+     }else if(chosen===-1)currentLoop=Math.floor((bar-origin)/8)%loops.length
+     if((chosen===-1||chosen===-2)&&(bar===0||bar-tuneStart>=16))updatePool()
+     chooseTune(Number($('melody').value),bar)
+     vary=$('arrangement').value!=='classic'
+     listening=$('listen').selectedIndex
+     jam=$('arrangement').value==='jam'&&listening===0
+     const rhythm=$('rhythm').selectedIndex
+     alt=rhythm===1||(rhythm===2&&Math.floor(bar/4)%2===1)
+     drums=drumBar(style,bar-origin,alt)
+   }
+   const localBar=bar-origin
+   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart)
+   const events=listening===0?band:band.filter(e=>(e.part==='fill')===(listening===1))
+   for(const e of events)sound(e,time+(e.delay||0),unit)
+   if(events.length||slot===0)visuals.push({time,events,tune,c:localBar%4,slot,page:Math.floor(localBar/4),loop:currentLoop,spot:jam&&spotlight(bar),pass:vary?Math.floor(localBar/4)%4:-1})
+   next+=unit
+   if(++slot===16){slot=0;bar++}
+ }
+}
+function restart(){
+ if(!ctx)return
+ if(bus)bus.gain.setTargetAtTime(0,ctx.currentTime,.009)
+ if(melodic)melodic.gain.setTargetAtTime(0,ctx.currentTime,.009)
+ bus=ctx.createGain();bus.connect(master)
+ melodic=ctx.createGain()
+ melodic.connect(toneFilter)
+ adjustRoom()
+ slot=bar=tuneStart=0;next=ctx.currentTime+.065
+ visuals.length=0;effects.length=0
+ if(playing)schedule()
+}

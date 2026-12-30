@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sound Colour Mood</title>
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Pick a mood or let the band surprise you. Explore eleven musical styles and ten animated worlds that move with the music.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%23121829%22%2F%3E%3Cg%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20stroke%3D%22%2378e6d3%22%20d%3D%22M10%2017v6%22%2F%3E%3Cpath%20stroke%3D%22%23ffce74%22%20d%3D%22M20%209v22%22%2F%3E%3Cpath%20stroke%3D%22%23ff99ab%22%20d%3D%22M30%2014v12%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<style>
+@@CSS@@</style>
+<main tabindex="-1">
+<canvas aria-hidden="true"></canvas>
+<header><div class="brand"><svg aria-hidden="true" width="32" height="32" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#121829"/><g stroke-width="5" stroke-linecap="round"><path stroke="#78e6d3" d="M10 17v6"/><path stroke="#ffce74" d="M20 9v22"/><path stroke="#ff99ab" d="M30 14v12"/></g></svg><span>Sound Colour Mood</span></div><button id="surprise">✦ Surprise me</button><button id="settings" aria-haspopup="dialog">☷　Settings</button></header>
+<div id="caption"><div class="sceneNav"><button id="prev" aria-label="Previous scene">‹</button><h1 id="world" aria-live="polite"></h1><button id="nextScene" aria-label="Next scene">›</button></div><small></small></div>
+<footer><div id="invite">Play or pick a mood in Settings</div><div id="progress" aria-label="Chord progression"></div><button id="play">▶　Play</button><button id="immerse" title="Fullscreen" aria-label="Fullscreen">⛶</button></footer>
+<div id="hint" role="status"></div>
+<div id="error" role="alert"></div>
+</main>
+<dialog id="panel" aria-labelledby="heading">
+<div class="row"><h2 id="heading">Settings</h2><button id="done">Done</button></div>
+<label>Mood<select id="mood"></select></label>
+<label>Scene<select id="scene"><option>Auto</option><option>Orbit</option><option>Harbour</option><option>Skyline</option><option>Disco</option><option selected>Musical Garden</option><option>Ocean</option><option>Cosmos</option><option>Liquid Paint</option><option>Tropical Island</option><option>Living Sketchbook</option></select></label>
+<label>Style <select id="style"><option>Reggae</option><option>Hip-hop</option><option>Jazz</option><option>Funk</option><option>Soul</option><option>Bossa nova</option><option>Blues</option><option>Swing</option><option>Disco</option><option>Jungle</option><option>Drum & bass</option></select></label>
+<label>Volume<input type="range" id="volume" value="30"></label>
+<details><summary>♡ Favourites (<span id="total">0</span>)</summary>
+<button id="save">♡ Save current mix</button>
+<p id="saveStatus" role="status">Saved on this device only. Volume stays unchanged.</p>
+<div id="saved"></div></details>
+<label>Day / night cycle<input type="checkbox" id="day" checked></label>
+<div id="wakeOptions" hidden>
+<label>Keep screen awake while playing<input id="awake" type="checkbox" checked></label>
+<p id="wakeStatus" role="status"></p>
+</div>
+<details><summary>Band &amp; sound</summary>
+<label>Melody<select id="melody"></select></label>
+<label>Listen to<select id="listen"><option>Full band</option><option>Melody only</option><option>Backing only</option></select></label>
+<label>Pattern<select id="loop"></select></label>
+<button id="shuffle">New mix</button>
+<label>Rhythm<select id="rhythm" aria-describedby="rhythmHelp"><option>Groove A</option><option>Groove B</option><option>Switch A / B</option></select></label>
+<p id="rhythmHelp">A and B use different drum beats and chord accents. Switch A / B changes between them every four bars.</p>
+<label>Arrangement <select id="arrangement"><option value="jam">Jam</option><option value="vary">Variations</option><option value="classic">Original</option></select></label>
+<label>Tempo <output id="bpm">76 BPM</output><input id="tempo" type="range" min="60" max="190" value="76"></label>
+<label>Key<select id="key"></select></label>
+<label>Warmth<input type="range" id="warmth" value="75"></label>
+</details>
+<details><summary>How to play</summary>
+<p>Choose a mood, then tap Done and Play. Surprise me starts a new mix right away.</p>
+<p>Tap the artwork to make it bloom, ripple or sparkle. Swipe or use the arrows to change scenes without changing the music.</p>
+<p>Use ⛶ to hide the controls. Double-tap or press Escape to bring them back.</p>
+<p>The music and artwork run in your browser. Favourites stay on this device.</p></details>
+</dialog>
+<script>
+@@JS@@</script>
+</html>

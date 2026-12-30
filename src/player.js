@@ -1,0 +1,162 @@
+const touches=[]
+let hideHint
+function immerse(on){
+ if(on){
+   const request=stage.requestFullscreen||stage.webkitRequestFullscreen
+   if(request)try{Promise.resolve(request.call(stage)).catch(()=>{})}catch{}
+ }else if(document.fullscreenElement||document.webkitFullscreenElement){
+   const exit=document.exitFullscreen||document.webkitExitFullscreen
+   if(exit)try{Promise.resolve(exit.call(document)).catch(()=>{})}catch{}
+ }
+ stage.classList.toggle('immersive',on)
+ clearTimeout(hideHint)
+ $('hint').textContent=on?'Double-tap or press Esc to show controls':''
+ if(on){
+   stage.focus({preventScroll:true})
+   hideHint=setTimeout(()=>$('hint').textContent='',3500)
+ }else $('immerse').focus({preventScroll:true})
+}
+function fullscreenChanged(){
+ if(!document.fullscreenElement&&!document.webkitFullscreenElement&&stage.classList.contains('immersive'))immerse(false)
+}
+document.addEventListener('fullscreenchange',fullscreenChanged)
+document.addEventListener('webkitfullscreenchange',fullscreenChanged)
+$('immerse').onclick=()=>{
+ previousTap=null
+ immerse(true)
+ if(!playing&&!$('play').disabled)$('play').click()
+}
+stage.onkeydown=e=>{
+ if(e.key==='Escape'&&stage.classList.contains('immersive'))immerse(false)
+ if(e.key==='ArrowRight')moveScene(1)
+ if(e.key==='ArrowLeft')moveScene(-1)
+}
+let previousTap=null
+function touchAt(x,y){
+ const now=performance.now()
+ if(stage.classList.contains('immersive')&&previousTap&&now-previousTap.time<420&&Math.hypot(previousTap.x-x,previousTap.y-y)<50){
+   previousTap=null;immerse(false);return
+ }
+ previousTap={x,y,time:now}
+ touches.push({x:x/w,y:y/h,time:now,scene:sceneIndex()})
+ if(touches.length>14)touches.shift()
+}
+function finishFrame(ms){
+ const scene=sceneIndex()
+ g.save()
+ // Four minutes of playback per light cycle. Pausing freezes the sky.
+ if($('day').checked&&!reduce){
+   const angle=(ctx?ctx.currentTime:0)*tau/240
+   const daylight=Math.sin(angle),dusk=Math.cos(angle)
+   const outdoor=[2,3,5,9,10].includes(scene)
+   const night=Math.max(0,-daylight),day=Math.max(0,daylight)
+   const sky=g.createLinearGradient(0,0,0,h)
+   const hue=daylight>=0?202:248
+   sky.addColorStop(0,'hsla('+hue+',65%,'+(daylight>=0?70:14)+'%,'+(.35*day+.62*night)+')')
+   sky.addColorStop(.58,'rgba('+(dusk>0?'255,177,106':'251,92,112')+','+Math.abs(dusk)*.36+')')
+   sky.addColorStop(1,'rgba(9,12,56,'+(.34*night)+')')
+   g.globalAlpha=outdoor?1:.42
+   g.fillStyle=sky;g.fillRect(0,0,w,h)
+   if(outdoor&&night>.02){
+     g.globalAlpha=.72*night
+     for(let i=0;i<70;i++)dot(w*(.5+.49*Math.sin(73*i)),h*(.2+.19*Math.cos(21*i)),.7+i%3*.3,'#fff7ca')
+   }
+ }
+ while(touches.length&&ms-touches[0].time>1300)touches.shift()
+ for(const touch of touches){
+   if(touch.scene!==scene)continue
+   const f=Math.max(0,(ms-touch.time)/1300),travel=reduce?.25:1-(1-f)**3
+   const x=touch.x*w,y=touch.y*h,r=Math.min(w,h)*.17*travel
+   g.globalAlpha=1-f
+   g.lineWidth=1.5
+   if([2,6,9].includes(scene)){
+     g.strokeStyle='#c0ffff'
+     for(const scale of [.55,1]){
+       g.beginPath();g.ellipse(x,y,r*scale,r*scale*.43,0,0,tau);g.stroke()
+     }
+   }else if(scene===5||scene===10){
+     for(let i=0;i<8;i++){
+       const a=i*tau/8+travel*.6
+       g.fillStyle=scene===5?'#ffbdcc':'#463d58'
+       g.beginPath();g.ellipse(x+Math.cos(a)*r*.4,y+Math.sin(a)*r*.4,r*.28,r*.13,a,0,tau);g.fill()
+     }
+     dot(x,y,r*.2,'#ffdb68')
+   }else{
+     for(let i=0;i<20;i++){
+       const a=i*2.4,d=r*(.5+i%4*.2)
+       dot(x+Math.cos(a)*d,y+Math.sin(a)*d,3*(1-f),styles[style].colors[i%4])
+     }
+   }
+ }
+ g.restore()
+}
+if(reduce){
+ $('day').checked=false
+ $('day').disabled=true
+}
+function draw(ms){
+ requestAnimationFrame(draw)
+ if(ms-last<(w<700?32:20))return
+ last=ms
+ const now=ctx?ctx.currentTime:0
+ receive(now)
+ const t=reduce?0:now,palette=styles[style].colors
+ const r=Math.min(w*.33,h*.34),pulse=reduce?0:effects.reduce((p,e)=>e.part==='kick'?Math.max(p,Math.exp(-9*(now-e.time))):p,0)
+ g.clearRect(0,0,w,h);g.save();g.translate(w/2,h/2)
+ g.globalCompositeOperation='lighter'
+ const scene=sceneIndex()
+ if(scene>=5){world(scene,t,now,palette);g.restore();finishFrame(ms);return}
+ if(scene!==1)landscape(scene,t,now,palette)
+ if(scene===2||scene===3||scene===4){g.restore();finishFrame(ms);return}
+ // Layered, rotating contours around a quiet centre.
+ for(let j=0;j<(scene===1?48:12);j++){
+   const k=j/(scene===1?48:12)
+   g.strokeStyle=palette[Math.floor(k*4)];g.globalAlpha=.16
+   g.beginPath()
+   for(let i=0;i<=200;i++){
+     const a=tau*i/200
+     const radius=r*(.86+k*.34+.09*pulse+.12*Math.sin((5+style%3)*a+t*.63+k*4)+.065*Math.cos(3*a-t*.8+k*5))
+     g.lineTo(Math.cos(a)*radius,Math.sin(a)*radius)
+   }
+   g.stroke()
+ }
+ for(let i=0;i<100;i++){
+   const a=t*.053+i*2.4,d=r*(1.12+.55*Math.sin(i*37)**2)
+   g.globalAlpha=.25+.22*Math.sin(i+t)
+   dot(Math.cos(a)*d,Math.sin(a)*d,1+i%3*.45,palette[i%4])
+ }
+ if(!reduce)for(const e of effects){
+   const age=now-e.time,a=e.angle
+   if(age<0)continue
+   const color=palette[(e.n+e.c)%4]
+   g.globalAlpha=Math.max(0,1-age/1.35)*.8
+   if(e.part==='bass'){
+     g.strokeStyle=color;g.beginPath()
+     for(let i=0;i<=160;i++){
+       const b=tau*i/160,d=r*(.91+.53*age+.055*Math.sin(6*b-age*8))
+       g.lineTo(Math.cos(b)*d,Math.sin(b)*d)
+     }
+     g.stroke()
+   }else if(e.part==='keys'){
+     const angle=a+e.n*2.4+age*.25,d=r*(1+.19*age)
+     g.save();g.translate(Math.cos(angle)*d,Math.sin(angle)*d);g.rotate(angle+age)
+     g.fillStyle=color;g.beginPath()
+     g.ellipse(0,0,r*.092,r*.045,0,0,tau);g.fill();g.restore()
+   }else if(e.part==='fill'){
+     for(let j=0;j<24;j++){
+       const b=a+age*2-j*.021
+       dot(Math.cos(b)*r*1.25,Math.sin(b)*r*1.25,(24-j)*.23,color)
+     }
+   }else if(age<.55){
+     g.globalAlpha=(1-age/.55)*.76
+     for(let j=0;j<(e.part==='hat'?4:20);j++){
+       const b=a+j*2.4,d=r*(.9+age*(.5+j%5*.33))
+       dot(d*Math.cos(b),d*Math.sin(b),e.part==='hat'?1.5:2.6,palette[j%4])
+     }
+   }
+ }
+ g.restore()
+ finishFrame(ms)
+}
+select(2)
+requestAnimationFrame(draw)
