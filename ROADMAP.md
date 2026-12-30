@@ -45,11 +45,14 @@ The owner confirmed the Garden improvement and identified Cosmos and Disco as th
 
 All worlds now have individual canvas limits and reuse still frames before Play and while paused. Check Orbit, Skyline and the water scenes on the original device, including returning to a scene, before adding new synchronisation effects.
 
+## 2.0.0 — Visual and musical evolution
+
+All ten scenes follow the long musical form. The opening and reprise share a three-ring motif. Check visibility and performance on the host. Keep scene changes under listener control.
+
 ## Next priorities
 
-1. **Give longer sessions a visual arc.** Explore subtle changes tied to musical sections and occasional solos. Avoid forced scene changes and constant spectacle.
-2. **Keep improving the band.** Compare drum articulation, bass character, phrasing and balance at matched volume. Include electronic styles. Listen again to Funk, Bossa Nova and Swing. Keep rhythm recognisable and solos rare.
-3. **Review with listeners.** Ask which mix they returned to, what they touched first and when it became tiring. Use feedback to decide whether to add worlds or refine existing ones.
+1. **Keep improving the band.** Compare drum articulation, bass character, phrasing and balance at matched volume. Include electronic styles. Listen again to Funk, Bossa Nova and Swing. Keep rhythm recognisable and solos rare.
+2. **Review with listeners.** Ask which mix they returned to, what they touched first and when it became tiring. Use feedback to decide whether to add worlds or refine existing ones.
 
 ## Check with each release
 

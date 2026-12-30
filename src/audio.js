@@ -11,6 +11,14 @@ function choose(requested){
 let currentLoop=-1,chosen=0,origin=0
 let style=2,ctx,master,bus,playing=false,manual=false,bar=0,slot=0,next=0,timer
 const cache=new Map(), visuals=[]
+// Capture the arrangement at schedule time. The canvas consumes it only
+// when the downbeat is audible, even if the scheduler is a bar ahead.
+let heardCue=null
+function arrangementCue(unit){
+ if(!vary||selection!==-1||listening!==0)return null
+ return {position:section*16+bar-tuneStart,seconds:unit*16,
+   opening:tune===theme&&(section===0||section===5),melody:tune}
+}
 // Room amount and extra release in seconds. Faster grooves leave less tail.
 const spaces=[
  [.17,.055], [.13,.09], [.24,.16], [.09,.04], [.25,.17],
@@ -169,7 +177,7 @@ function schedule(){
    if(next<ctx.currentTime+.012)next=ctx.currentTime+.012
    const time=next+(onset(style,slot)-slot)*unit
    for(const note of notes)playNote(note,time+note.delay,unit)
-   if(events.length||slot===0)visuals.push({time,events,tune,c:localBar%4,slot,page:Math.floor(localBar/4),loop:currentLoop,spot:jam&&spotlight(bar),pass:vary?Math.floor(localBar/4)%4:-1})
+   if(events.length||slot===0)visuals.push({time,events,tune,cue:slot===0?arrangementCue(unit):null,c:localBar%4,slot,page:Math.floor(localBar/4),loop:currentLoop,spot:jam&&spotlight(bar),pass:vary?Math.floor(localBar/4)%4:-1})
    next+=unit
    if(++slot===16){slot=0;bar++}
  }
@@ -184,6 +192,6 @@ function restart(){
  placeBand()
  adjustRoom()
  slot=bar=0;beginCycle(0);next=ctx.currentTime+.065
- visuals.length=0;effects.length=0
+ visuals.length=0;effects.length=0;heardCue=null
  if(playing)schedule()
 }

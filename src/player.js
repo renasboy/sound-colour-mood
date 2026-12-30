@@ -62,6 +62,22 @@ function finishFrame(ms){
      for(let i=0;i<70;i++)dot(w*(.5+.49*Math.sin(73*i)),h*(.2+.19*Math.cos(21*i)),.7+i%3*.3,'#fff7ca')
    }
  }
+ // The three rings echo the page mark. Their spacing follows the lead
+ // identity so the same figure comes back with the opening melody.
+ if(signature>0){
+   const size=Math.min(w,h),r=size*.049
+   g.save()
+   g.translate(w*.5,h*(h<460?.49:.355))
+   g.rotate(heardCue.melody*.37)
+   g.lineWidth=Math.max(1,size*.0035)
+   for(let i=0;i<3;i++){
+     const a=tau*i/3,d=r*(1.85-1.28*signature)
+     g.globalAlpha=signature*.83
+     g.strokeStyle=['#77ebe8','#f59bc7','#c7a6ff'][i]
+     g.beginPath();g.arc(Math.cos(a)*d,Math.sin(a)*d,r,0,tau);g.stroke()
+   }
+   g.restore()
+ }
  while(touches.length&&ms-touches[0].time>1300)touches.shift()
  for(const touch of touches){
    if(touch.scene!==scene)continue
@@ -151,7 +167,7 @@ function draw(ms){
    g.strokeStyle=palette[Math.floor(k*4)];g.globalAlpha=.26
    g.beginPath()
    for(const {a,x,y} of circle){
-     const radius=r*(.86+k*.34+.09*pulse+.12*Math.sin((5+style%3)*a+t*.63+k*4)+.065*Math.cos(3*a-t*.8+k*5))
+     const radius=r*(.86+k*.34+.085*intensity+.09*pulse+.12*Math.sin((5+style%3)*a+t*.63+k*4)+.065*Math.cos(3*a-t*.8+k*5))
      g.lineTo(x*radius,y*radius)
    }
    g.stroke()

@@ -1,1 +1,5 @@
 require('node:child_process').execFileSync(process.execPath,['build.mjs','--check'])
+const assert=require('node:assert/strict')
+const html=require('node:fs').readFileSync('index.html','utf8')
+for(const [,url] of html.matchAll(/\b(?:src|href)\s*=\s*["']([^"']+)/gi))assert.match(url,/^(data:|#)/)
+assert.doesNotMatch(html,/@import\s|\bfetch\s*\(|\burl\s*\(\s*["']?(?!data:)/i)

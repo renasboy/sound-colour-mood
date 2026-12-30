@@ -23,7 +23,7 @@ for(const [clientWidth,clientHeight] of [[390,844],[844,390],[1440,860]]){
 const player=require('fs').readFileSync('src/player.js','utf8')
 new Function('assert',`
 const canvas={clientWidth:1440,clientHeight:900},devicePixelRatio=2
-const tau=2*Math.PI
+const intensity=0,tau=2*Math.PI
 const g={setTransform(){},save(){},restore(){},translate(){},clearRect(){},beginPath(){},lineTo(){},stroke(){}}
 function story(){return -1}
 function dot(){}

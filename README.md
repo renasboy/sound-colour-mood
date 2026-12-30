@@ -6,6 +6,10 @@ Press **Play** to hear a small virtual band and see each instrument move the art
 
 Six moods draw on eleven styles and ten scenes. Open Settings to explore the chords, melodies and rhythms or save a favourite. A favourite remembers the mix. The musicians can still play it differently next time.
 
+## Watch a musical cycle
+
+Choose **Auto · 16 bars**, **Full band** and **Variations** or **Jam**. The scenes follow the rhythm section over 96 bars. Three rings appear during the first four bars and return at bar 81 if the same melody comes back. With Jazz at 112 BPM and a fixed progression, look for them again around 2:51. Reduced motion disables these effects.
+
 ## Run or publish
 
 Open `index.html` in a modern browser. For hosting, serve just that file over HTTPS. No install, server code, build on the host or external assets are needed. Fullscreen and keeping the display awake depend on the browser and device. Double-tap or press Escape to leave the immersive view.

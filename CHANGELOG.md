@@ -1,5 +1,10 @@
 # Release history
 
+## 2.0.0
+
+- All ten worlds build and settle with the 96-bar Auto arrangement. Three rings appear at the opening and again when the same melody returns. No new controls or changes to the musical score.
+- Added checks for standalone publishing, downbeat timing, scene changes and reduced motion.
+
 ## 1.9.4
 
 - Extended rendering limits and idle-frame reuse to all ten scenes. Simplified Orbit contours, cached Skyline buildings and reduced per-frame allocations in Harbour, Ocean, Tropical Island and Living Sketchbook.

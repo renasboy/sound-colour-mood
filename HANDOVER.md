@@ -23,6 +23,10 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 - Warmth shapes the keys and lead with filtering, room sound and tails. Preserve the centred bass and kick. The owner liked the 1.1 sound. The owner liked the 1.2 acoustic instruments and the repetition in Drum and Bass. Favourites are references. Continue improving every style, including electronic ones. Use the full product name or the rings alone. Avoid initials. Keep scene arrows stationary across title changes. Avoid adding another effects panel.
 - The disco dancers got a laugh. Keep that playfulness. Skyline windows should light independently. Visual events follow the audible clock, even though notes are scheduled ahead.
 
+## Version 2.0 timing
+
+The scheduler attaches arrangementCue to downbeats for Full band, Auto and either Jam or Variations. receive consumes it on the audio clock. followBand interpolates the existing hat dynamics, which track the rhythm section, and marks the actual opening theme on its return. Switching scenes keeps the musical position. Scene stories still run on their own visit clocks. Preserve reduced motion and single-file deployment.
+
 ## Finding things
 
 | File in src | Responsibility |
