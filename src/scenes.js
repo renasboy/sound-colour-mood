@@ -1,10 +1,14 @@
 const canvas=document.querySelector('canvas'),g=canvas.getContext('2d')
 const effects=[],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
-let w,h,last=0
+let w,h,last=0,paintMode
 function resize(){
- const d=Math.min(2,devicePixelRatio||1)
  w=canvas.clientWidth;h=canvas.clientHeight
- canvas.width=w*d;canvas.height=h*d;g.setTransform(d,0,0,d,0,0)
+ // Liquid Paint is soft by design. Limit its backing pixels without
+ // reducing the resolution of text, buttons or other scenes.
+ paintMode=sceneIndex()===8
+ const d=paintMode?Math.min(1,Math.sqrt(360000/Math.max(1,w*h))):Math.min(2,devicePixelRatio||1)
+ canvas.width=Math.max(1,Math.round(w*d));canvas.height=Math.max(1,Math.round(h*d))
+ g.setTransform(canvas.width/(w||1),0,0,canvas.height/(h||1),0,0)
 }
 new ResizeObserver(resize).observe(canvas)
 resize()
@@ -360,15 +364,20 @@ function world(scene,t,now,palette){
      const r=size*(.34+.1*power('keys',i+1)+.045*bass)
      const paint=g.createRadialGradient(x,y,0,x,y,r)
      paint.addColorStop(0,palette[i%4]+'88');paint.addColorStop(1,palette[(i+1)%4]+'00')
-     dot(x,y,r,paint)
+     g.fillStyle=paint;g.fillRect(x-r,y-r,2*r,2*r)
    }
-   for(let j=0;j<52;j++){
-     const points=[]
-     for(let k=0;k<=90;k++){
-       const p=k/90
-       points.push([p*w,h*(.45+j*.003+.18*sin(6*p+t*.46+j*.04)+(.085+.045*lead)*cos(10*p-t*.41+j*.08)+.02*beat)])
+   // Draw directly instead of building thousands of coordinate arrays per frame.
+   g.lineWidth=w/canvas.width
+   const steps=Math.min(80,Math.max(40,Math.ceil(canvas.width/12)))
+   for(let j=0;j<32;j++){
+     const phase=j*51/31
+     g.beginPath()
+     g.strokeStyle=palette[Math.floor(j/8)]+'32'
+     for(let k=0;k<=steps;k++){
+       const p=k/steps
+       g.lineTo(p*w,h*(.45+phase*.003+.18*sin(6*p+t*.46+phase*.04)+(.085+.045*lead)*cos(10*p-t*.41+phase*.08)+.02*beat))
      }
-     path(points,palette[Math.floor(j/13)]+'26',1)
+     g.stroke()
    }
  }else if(scene===9){
    sky('#39204c','#fd8368','#ffc175')
