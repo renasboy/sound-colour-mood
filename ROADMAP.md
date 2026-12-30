@@ -63,6 +63,10 @@ Restored the 2.2 upright bass after listening feedback. Keep the delay line for 
 
 Listening comes first. Compare the same favourites across versions, particularly Jazz, Bossa Nova, Soul and Swing. For the next visual experiment, consider one world with memory, such as a constellation that gradually connects past melody notes. Test whether that adds value before changing all ten worlds.
 
+## 2.4.0 — Hybrid drums
+
+Compare the three drum modes on phones and headphones. Check first-play timing and whether the ride and snare sit comfortably behind the band. Keep the 2.3.1 bass while evaluating the kit.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.

@@ -1,5 +1,10 @@
 # Release history
 
+## 2.4.0
+
+- Added Hybrid, Recorded and Synthesised drum modes under More. Switching changes upcoming hits without restarting the song.
+- Embedded 14 acoustic hits including soft snares, cross-stick and ride. Bass and all other pitched voices are unchanged.
+
 ## 2.3.1
 
 - Restored the smoother 2.2 bass in Jazz, Bossa Nova and Swing. Kept the other 2.3 instrument changes.

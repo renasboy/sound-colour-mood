@@ -23,6 +23,12 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 - Warmth shapes the keys and lead with filtering, room sound and tails. Preserve the centred bass and kick. The owner liked the 1.1 sound. The owner liked the 1.2 acoustic instruments and the repetition in Drum and Bass. Favourites are references. Continue improving every style, including electronic ones. Use the full product name or the rings alone. Avoid initials. Keep scene arrows stationary across title changes. Avoid adding another effects panel.
 - The disco dancers got a laugh. Keep that playfulness. Skyline windows should light independently. Visual events follow the audible clock, even though notes are scheduled ahead.
 
+## 2.4 drum comparison
+
+Keep [2.3.1](https://github.com/renasboy/sound-colour-mood/tree/ef49bf0529236237002bb9643fcaf544026de820) as the stable reference. To roll back the hosted player without changing Git history, run `git show ef49bf0:index.html > rollback.html` and deploy that file as index.html.
+
+The kit is embedded as 24 kHz mono PCM. Prepare all buffers once before scheduling, with synthesis as fallback. No network or decoding in the scheduler. Compare ride balance in Jazz, cross-stick in Bossa nova and synthesised D&B at matched volume. Verify cold starts and live switching on phones before expanding the library.
+
 ## 2.3 instrument experiment
 
 The owner found the 2.3 upright bass rough and digital. Other changes were subtle. Keep the 2.2 bass restored in 2.3.1 as the listening reference. Compare 2.2 commit 0b5d233 with 2.3 using the same saved profile and volume. The changes live in synth.js. Short cached buffers must match the start of full samples for pitched sounds. Test tuning, upper register decay and first-play cost before changing the delay line. Preserve equal temperament and avoid continuous background hiss.

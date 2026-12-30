@@ -12,6 +12,12 @@ Six moods draw on eleven styles and ten scenes. Use **Another like this** for a 
 
 In a full-band performance, listen for a brief keyboard answer to the lead, followed by bass and a drum accent. The players leave space for these exchanges only when the lead has just given them a phrase to answer.
 
+## Compare drum kits
+
+In Settings → More → Drums, switch between Synthesised and Recorded while Jazz plays. The groove keeps going. Hybrid starts each visit with recordings for Jazz, Swing, Blues, Bossa nova, Soul and Funk and synthesis for the other styles. This comparison setting lasts for the page session.
+
+The 14 individual hits come from [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums/tree/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc) by Versilian Studios and Karoryfer Samples, performed by Austin McMahon ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The build includes the trimmed and levelled mono recordings. Only run pack-kit.py to regenerate them from the upstream library.
+
 ## Watch a musical cycle
 
 Leave **Melody** on **Auto · 16 bars**. New mixes use the full band and alternate rhythms every four bars. The scenes follow the rhythm section over 96 bars. Three rings appear during the first four bars and return at bar 81 if the same melody comes back. With Jazz at 112 BPM and a fixed progression, look for them again around 2:51. Reduced motion disables these effects.

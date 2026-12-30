@@ -8,6 +8,7 @@ $('play').onclick=async()=>{
      master=ctx.createGain();master.gain.value=$('volume').value/100*.57
      master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination)
      setupRoom()
+     loadKit()
      restart()
    }
    if(playing){clearInterval(timer);await ctx.suspend();playing=false}

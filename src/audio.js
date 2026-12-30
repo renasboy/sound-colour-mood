@@ -98,6 +98,43 @@ function articulation(event,style,bar,slot){
  const due=style===8||style===7||bar%2===1
  return due&&slot===opening?'loose':'normal'
 }
+// Prepare once before the transport starts. Never decode in the scheduler.
+let acousticKit=null
+function loadKit(){
+ try{
+   const ready={}
+   for(const [name,takes] of Object.entries(kitPCM)){
+     const buffers=takes.map(encoded=>{
+       const bytes=atob(encoded),data=new Float32Array(bytes.length/2)
+       for(let i=0;i<data.length;i++){
+         const word=bytes.charCodeAt(2*i)|(bytes.charCodeAt(2*i+1)<<8)
+         data[i]=(word<<16>>16)/32768
+       }
+       const buffer=ctx.createBuffer(1,data.length,rate)
+       buffer.copyToChannel(data,0)
+       return buffer
+     })
+     ready[name]={buffers,next:0}
+   }
+   acousticKit=ready
+ }catch{
+   acousticKit=null
+   $('kit').disabled=true
+   $('kit').value='synth'
+   $('kitHelp').textContent='Recorded drums unavailable. Playing synthesised drums.'
+ }
+}
+function recordedHit(part,stroke,style,slot,mode){
+ if(!acousticKit||!(mode==='sampled'||mode==='hybrid'&&style>=2&&style<=7))return null
+ let name=part
+ if(part==='snare')name=stroke==='ghost'?'ghost':style===5?'stick':'snare'
+ if(part==='hat'){
+   const jazz=style===2||style===7
+   name=stroke==='loose'?'loose':jazz&&slot%4===0?'ride':'hat'
+ }
+ const pool=acousticKit[name]
+ return pool.buffers[pool.next++%pool.buffers.length]
+}
 function prepareNote(event,unit){
  const {part,n}=event
  const stroke=articulation(event,style,bar,slot)
@@ -111,6 +148,11 @@ function prepareNote(event,unit){
  const level=part==='hat'||stroke==='ghost'?profile.hat:1
  const gain=event.gain*level*(1+touch*(style>=9&&part==='bass'?.025:.085))
  const variant=part==='snare'||part==='hat'?Math.floor(Math.random()*4):0
+ if(!pitchedPart){
+   const buffer=recordedHit(part,stroke,style,slot,$('kit').value)
+   // Keep the natural decay independent of the grid, including ride tails.
+   if(buffer)return {part,n,length:buffer.duration/unit,touch,gain,amount:0,tail:0,buffer,delay:event.delay||0}
+ }
  const voice=part==='fill'?tune:0
  const id=[style,part,n,variant,voice,stroke].join('/')
  const pitched=part==='keys'||part==='fill'
