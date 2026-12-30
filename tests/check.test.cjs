@@ -8,6 +8,19 @@ const node=()=>({gain:param(),frequency:param(),connect(to){this.dest=to;return 
 const mock={sampleRate:48000,currentTime:0,createGain:node,createConvolver:node,createBiquadFilter:node,createBufferSource:node,createBuffer:(c,n,r)=>({duration:n/r,getChannelData:()=>new Float32Array(n),copyToChannel:()=>{}})}
 eval(code.slice(0,code.indexOf("// Screen wake lock"))+`
 ctx=mock;master=node();setupRoom();bus=node();melodic=node()
+placeBand()
+assert.equal(seats.keys,melodic)
+assert.equal(seats.hat,bus)
+mock.createStereoPanner=()=>({...node(),pan:param()})
+placeBand()
+assert(seats.keys.pan.value<0 && seats.fill.pan.value>0)
+for(const [part,position] of Object.entries(seats)){
+ const angle=(1+position.pan.value)*Math.PI/4
+ const sum=(Math.sin(angle)+Math.cos(angle))*position.dest.gain.value
+ assert(Math.abs(sum-2)<1e-6)
+ assert.equal(position.dest.dest,part==='hat'?bus:melodic)
+}
+assert(!seats.kick&&!seats.bass&&!seats.snare)
 const breaks=[]
 for(let b=0;b<192;b++)if(spotlight(b))breaks.push(b)
 assert.equal(breaks.length,10)

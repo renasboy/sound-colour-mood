@@ -53,6 +53,21 @@ function setupRoom(){
  toneFilter.connect(master)
  adjustRoom()
 }
+// Shared across notes for one transport run. Keep kick, snare and bass centred.
+// Equal-power panning of a mono source needs compensation near the centre
+// to match the old mono-to-stereo duplication when summed on a phone.
+let seats={}
+function seat(target,pan){
+ if(!ctx.createStereoPanner)return target
+ const position=ctx.createStereoPanner(),trim=ctx.createGain()
+ position.pan.value=pan
+ trim.gain.value=Math.SQRT2/Math.cos(pan*Math.PI/4)
+ position.connect(trim).connect(target)
+ return position
+}
+function placeBand(){
+ seats={keys:seat(melodic,-.18),fill:seat(melodic,.22),hat:seat(bus,.12)}
+}
 function sound(event,time,unit){
  const {part,n,gain,length}=event
  const variant=part==='snare'||part==='hat'?Math.floor(Math.random()*4):0
@@ -75,7 +90,7 @@ function sound(event,time,unit){
  if(amount)env.gain.linearRampToValueAtTime(gain,time+.003+.014*amount)
  env.gain.setValueAtTime(gain,end-fade)
  env.gain.linearRampToValueAtTime(0,end)
- source.connect(env).connect(pitched?melodic:bus)
+ source.connect(env).connect(seats[part]||bus)
  source.start(time);source.stop(end)
 }
 function schedule(){
@@ -116,6 +131,7 @@ function restart(){
  bus=ctx.createGain();bus.connect(master)
  melodic=ctx.createGain()
  melodic.connect(toneFilter)
+ placeBand()
  adjustRoom()
  slot=bar=tuneStart=0;next=ctx.currentTime+.065
  visuals.length=0;effects.length=0
