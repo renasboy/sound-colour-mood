@@ -25,7 +25,7 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 
 ## 2.3 instrument experiment
 
-The owner was most curious about more convincing instruments. Compare 2.2 commit 0b5d233 with 2.3 using the same saved profile and volume. The changes live in synth.js. Short cached buffers must match the start of full samples for pitched sounds. Test tuning, upper register decay and first-play cost before changing the delay line. Preserve equal temperament and avoid continuous background hiss.
+The owner found the 2.3 upright bass rough and digital. Other changes were subtle. Keep the 2.2 bass restored in 2.3.1 as the listening reference. Compare 2.2 commit 0b5d233 with 2.3 using the same saved profile and volume. The changes live in synth.js. Short cached buffers must match the start of full samples for pitched sounds. Test tuning, upper register decay and first-play cost before changing the delay line. Preserve equal temperament and avoid continuous background hiss.
 
 ## 2.2 decisions
 

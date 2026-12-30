@@ -24,7 +24,7 @@ const leadTone=[
 // A pluck travels round a fractional delay line once per period. Symmetric
 // smoothing absorbs upper harmonics without the half-sample tuning shift
 // of a plain two-point moving average. Keep the attack outside the loop.
-function plucked(data,f,fall,attack,bass){
+function plucked(data,f,fall,attack){
  const period=rate/f,lag=Math.floor(period),fraction=period-lag
  // Reduce smoothing on short strings and interpolate with four taps.
  // Linear interpolation alone absorbs too much of the upper register.
@@ -33,7 +33,7 @@ function plucked(data,f,fall,attack,bass){
  const u=fraction
  const c0=-u*(1-u)*(2-u)/6,c1=(1+u)*(1-u)*(2-u)/2
  const c2=(1+u)*u*(2-u)/2,c3=-(1+u)*u*(1-u)/6
- const position=bass?.205:.165
+ const position=.165
  const weights=[]
  for(let k=1;k<=10&&k*f<rate*.44;k++){
    weights.push(Math.sin(Math.PI*k*position)/(k*k*Math.sin(Math.PI*position)))
@@ -130,10 +130,10 @@ function sample(part,n,style,voice=0,stroke='normal',limit=Infinity){
  const leadGain=1/Math.sqrt(1+second*second+third*third+fourth*fourth)
  const leadDecay=voice?fall:style===3?14:6
  const wind=part==='fill'&&(style===4||style===6||style===7)
- if(wind||(upright&&part==='bass')||(style===5&&(part==='keys'||part==='fill'))||(piano&&part==='keys')){
+ if(wind||(style===5&&(part==='keys'||part==='fill'))||(piano&&part==='keys')){
    if(wind)windNote(data,f,style,leadDecay,n)
    else if(piano&&part==='keys')pianoNote(data,f,decay)
-   else plucked(data,f,part==='bass'?4:part==='fill'?leadDecay:5.3,part==='bass'?.013:.006,part==='bass')
+   else plucked(data,f,part==='fill'?leadDecay:5.3,.006)
    for(let i=0;i<data.length;i++)data[i]*=Math.min(1,i/(rate*.003),(duration-i/rate)/.03)
    return data
  }
@@ -162,11 +162,18 @@ function sample(part,n,style,voice=0,stroke='normal',limit=Infinity){
      y=data[i]+(loose?.78:.95)*high*Math.exp(-hatDecay*t)
      break
     }
-    case 'bass':{
-     const tone=bassTone[style],pluck=tone[3]*Math.exp(-24*t)
-     y=(Math.sin(x)+tone[1]*Math.sin(2*x)+(tone[2]+pluck)*Math.sin(3*x))*Math.exp(-tone[0]*t)
+    case 'bass':
+     if(upright){
+       // A short finger release, followed by a rounder vibrating string.
+       const bend=x+.045*(1-Math.exp(-65*t))
+       const pluck=Math.exp(-22*t)
+       y=(Math.sin(bend)+(.23+.23*pluck)*Math.sin(2*bend)
+          +(.08+.21*pluck)*Math.sin(3*bend)+.12*pluck*Math.sin(5*bend))*Math.exp(-4*t)
+     }else{
+       const tone=bassTone[style],pluck=tone[3]*Math.exp(-24*t)
+       y=(Math.sin(x)+tone[1]*Math.sin(2*x)+(tone[2]+pluck)*Math.sin(3*x))*Math.exp(-tone[0]*t)
+     }
      break
-    }
     case 'keys':
      if(shortKeys)y=(Math.sin(x)+.48*Math.sin(2*x)+.24*Math.sin(3*x))*Math.exp(-12*t)
      if(softKeys)y=Math.sin(x+.78*Math.sin(2*x)*Math.exp(-7*t))*Math.exp(-2.2*t)

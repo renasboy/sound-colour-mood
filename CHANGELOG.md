@@ -1,5 +1,9 @@
 # Release history
 
+## 2.3.1
+
+- Restored the smoother 2.2 bass in Jazz, Bossa Nova and Swing. Kept the other 2.3 instrument changes.
+
 ## 2.3.0
 
 - Modelled vibrating strings for upright bass and Bossa Nova nylon parts. Added independent piano partials and a short soundboard response.
