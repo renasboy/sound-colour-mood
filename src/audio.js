@@ -73,7 +73,8 @@ function seat(target,pan){
  return position
 }
 function placeBand(){
- seats={keys:seat(melodic,-.18),fill:seat(melodic,.22),hat:seat(bus,.12)}
+ const width=players[playerId].width
+ seats={keys:seat(melodic,-.18*width),fill:seat(melodic,.22*width),hat:seat(bus,.12*width)}
 }
 // Accents follow the groove and four-bar phrase. Give every note in a
 // chord the same touch, without extra random draws or timing changes.
@@ -96,9 +97,15 @@ function articulation(event,style,bar,slot){
 function prepareNote(event,unit){
  const {part,n}=event
  const stroke=articulation(event,style,bar,slot)
- const length=stroke==='loose'?.96:event.length
- const touch=touchFor(part,style,bar,slot,event.gain)
- const gain=event.gain*(1+touch*(style>=9&&part==='bass'?.025:.085))
+ const profile=players[playerId]
+ // Keep sustained sub notes in Jungle and D&B. Vary their attack instead.
+ const gate=part==='bass'&&style<9?profile.bass:part==='keys'?profile.gate:1
+ const length=stroke==='loose'?Math.min(1,.96*profile.hat):event.length*gate
+ const pitchedPart=part==='keys'||part==='fill'||part==='bass'
+ const accent=touchFor(part,style,bar,slot,event.gain)
+ const touch=pitchedPart?Math.max(-1,Math.min(1,accent+profile.tone)):accent
+ const level=part==='hat'||stroke==='ghost'?profile.hat:1
+ const gain=event.gain*level*(1+touch*(style>=9&&part==='bass'?.025:.085))
  const variant=part==='snare'||part==='hat'?Math.floor(Math.random()*4):0
  const voice=part==='fill'?tune:0
  const id=[style,part,n,variant,voice,stroke].join('/')
@@ -161,7 +168,7 @@ function schedule(until){
      drums=drumBar(style,bar-origin,alt)
    }
    const localBar=bar-origin
-   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart)
+   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart,players[playerId])
    const evolving=vary&&selection===-1&&listening===0&&!(jam&&spotlight(bar))
    const mix=evolving?shapeBand(band,section*16+bar-tuneStart,slot):band
    const events=listening===0?mix:band.filter(e=>(e.part==='fill')===(listening===1))

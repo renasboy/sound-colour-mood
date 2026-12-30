@@ -12,6 +12,7 @@ const moodSelect=$('mood')
 moodSelect.innerHTML='<option value="-1">Custom</option>'+moods.map((m,i)=>'<option value="'+i+'">'+m.name+'</option>').join('')
 function applyMix(m,avoid){
  finishBeat()
+ playerId=m.playerId??'classic'
  $('scene').selectedIndex=m.scene
  $('rhythm').selectedIndex=m.rhythm
  $('listen').selectedIndex=m.listen
@@ -27,7 +28,7 @@ function applyMix(m,avoid){
 }
 function defaultMix(id,st,scene){
  const m=moods[id]
- return {mood:id,style:st,scene,key:m?pick([-5,-3,0,2]):-5,
+ return {playerId:nextPlayer(playerId),mood:id,style:st,scene,key:m?pick([-5,-3,0,2]):-5,
    loop:charts[st]?-3:m?pick(m.loops):7,bpm:Math.round(styles[st].bpm*(m?.speed??1)),
    heat:m?.heat??75,rhythm:2,listen:0,melody:-1,
    arrangement:[0,2,3].includes(id)?'vary':'jam',day:!reduce}
@@ -86,7 +87,7 @@ const storageKey='scm.favourites.v1'
 let saved=[]
 function validMix(m){
  const range=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b
- return m&&range(m.style,0,styles.length-1)&&range(m.scene,1,10)&&
+ return m&&(m.playerId===undefined||(typeof m.playerId==='string'&&Object.hasOwn(players,m.playerId)))&&range(m.style,0,styles.length-1)&&range(m.scene,1,10)&&
    (range(m.loop,0,loops.length-1)||(m.loop===-3&&charts[m.style]))&&
    range(m.key,-5,6)&&range(m.bpm,60,190)&&range(m.heat,0,100)&&
    range(m.melody,0,melodyNames.length-1)&&range(m.rhythm,0,2)&&range(m.listen,0,2)&&
@@ -109,6 +110,7 @@ function renderSaved(){
    const item=document.createElement('div'),load=document.createElement('button'),remove=document.createElement('button')
    item.className='savedItem'
    load.textContent=$('scene').options[m.scene].text+' · '+$('style').options[m.style].text+' · '+melodyNames[m.melody]+' · '+(m.loop===-3?charts[m.style].name:loops[m.loop][0])
+   load.textContent+=' · '+players[m.playerId??'classic'].name
    load.onclick=()=>{applyMix(m);$('panel').close()}
    remove.textContent='×'
    remove.setAttribute('aria-label','Remove '+load.textContent)
@@ -121,8 +123,8 @@ $('save').onclick=()=>{
  const mix={style,scene:sceneIndex(),key:Number($('key').value),bpm:Number($('tempo').value),
    rhythm:$('rhythm').selectedIndex,heat:Number($('warmth').value),listen:$('listen').selectedIndex,
    arrangement:$('arrangement').value,mood:Number(moodSelect.value),day:$('day').checked,
-   melody:heardTune,loop:heardLoop}
- if(saved.some(m=>JSON.stringify(m)===JSON.stringify(mix))){
+   melody:heardTune,loop:heardLoop,playerId}
+ if(saved.some(m=>Object.keys(mix).every(k=>(k==='playerId'?m[k]??'classic':m[k])===mix[k]))){
    $('saveStatus').textContent='Already saved.'
    return
  }

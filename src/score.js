@@ -406,9 +406,31 @@ function bassLine(style,pass,measure){
  ][style]
  return styles[style].bass
 }
+// Stable keys are part of the on-device favourites format. Relative values
+// leave the style's own instrument, harmony, tempo and swing intact.
+const players={
+ classic:{name:'Classic',tone:0,bass:1,hat:1,gate:1,width:1,comp:'full'},
+ velvet:{name:'Velvet',tone:-.38,bass:1,hat:.76,gate:1.04,width:.82,comp:'light'},
+ crisp:{name:'Crisp',tone:.36,bass:.78,hat:1.06,gate:.77,width:1.12,comp:'offbeat'},
+ spacious:{name:'Spacious',tone:-.14,bass:.91,hat:.88,gate:1.08,width:1.42,comp:'light'},
+ pocket:{name:'Pocket',tone:.12,bass:.72,hat:.92,gate:.82,width:.76,comp:'offbeat'},
+ shimmer:{name:'Shimmer',tone:.29,bass:.96,hat:1.04,gate:.94,width:1.34,comp:'upper'},
+ mellow:{name:'Mellow',tone:-.3,bass:.86,hat:.82,gate:.91,width:1.04,comp:'upper'}
+}
+function nextPlayer(previous){
+ const options=Object.keys(players).filter(id=>id!=='classic'&&id!==previous)
+ return options[Math.floor(Math.random()*options.length)]
+}
+let playerId=nextPlayer()
+function voiceChord(notes,comp,s,bar){
+ // Retain every chord onset. Thin alternate stabs or gently roll upper notes.
+ if(comp==='light'&&s>0&&bar%2)return notes.slice(0,-1)
+ if(comp==='upper'&&s>0&&notes.length>2)return notes.slice(1)
+ return notes
+}
 // A sixteenth-note grid. Swing delays alternate sixteenths in hip-hop,
 // and the second eighth of each beat in jazz.
-function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=false,jam=false,clockBar=bar,melody=0,melodyBar=bar){
+function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=false,jam=false,clockBar=bar,melody=0,melodyBar=bar,profile=players.classic){
  const pass=Math.floor(bar/4)%4
  const chart=loop===-3?charts[style]:null
  const degrees=chart?chart.degrees:loops[loop][1]
@@ -431,7 +453,9 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
  if(style===7&&bar%2)accents=alt?[2,6,12]:[0,6,10]
  if(accents.includes(s)){
    const notes=tones.slice(0,[2,4,5,7].includes(style)&&!majorOnly?4:3).map(n=>n+key)
-   for(const n of notes)add('keys',n,style===3?.52:style===5?2.45:[3,8].includes(style)?.8:style===0?.75:[1,4,9,10].includes(style)?(s===0?5.8:2.4):1.65,.21)
+   const voicingMode=profile.comp
+   const chord=voiceChord(notes,voicingMode,s,bar)
+   for(const n of chord)add('keys',n,style===3?.52:style===5?2.45:[3,8].includes(style)?.8:style===0?.75:[1,4,9,10].includes(style)?(s===0?5.8:2.4):1.65,.21)
  }
  if(melody){
    playLine(melody,melodyBar,vary?Math.floor(melodyBar/4)%4:0,s,tones,key,style,add)
@@ -452,6 +476,13 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
    const times=style===0?[9,12,15]:style===1?[3,9,14]:[2,8,10]
    const i=times.indexOf(s)
    if(i>=0)add('fill',tones[(bar%8<4?[1,2,0]:[2,0,1])[i]]+key+12,1.6,.145)
+ }
+ if(profile.comp==='light'||profile.comp==='upper'){
+   let offset=0
+   for(const e of events)if(e.part==='keys')e.delay=offset++*.006
+ }
+ if(profile.comp==='offbeat')for(const e of events){
+   if(e.part==='keys')e.gain*=s%4===0?.85:1.06
  }
  const played=jam?jamEvents(events,spotlight(clockBar),s,tones,key,root,third):events
  if(style>=9)for(const e of played){

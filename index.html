@@ -556,9 +556,31 @@ function bassLine(style,pass,measure){
  ][style]
  return styles[style].bass
 }
+// Stable keys are part of the on-device favourites format. Relative values
+// leave the style's own instrument, harmony, tempo and swing intact.
+const players={
+ classic:{name:'Classic',tone:0,bass:1,hat:1,gate:1,width:1,comp:'full'},
+ velvet:{name:'Velvet',tone:-.38,bass:1,hat:.76,gate:1.04,width:.82,comp:'light'},
+ crisp:{name:'Crisp',tone:.36,bass:.78,hat:1.06,gate:.77,width:1.12,comp:'offbeat'},
+ spacious:{name:'Spacious',tone:-.14,bass:.91,hat:.88,gate:1.08,width:1.42,comp:'light'},
+ pocket:{name:'Pocket',tone:.12,bass:.72,hat:.92,gate:.82,width:.76,comp:'offbeat'},
+ shimmer:{name:'Shimmer',tone:.29,bass:.96,hat:1.04,gate:.94,width:1.34,comp:'upper'},
+ mellow:{name:'Mellow',tone:-.3,bass:.86,hat:.82,gate:.91,width:1.04,comp:'upper'}
+}
+function nextPlayer(previous){
+ const options=Object.keys(players).filter(id=>id!=='classic'&&id!==previous)
+ return options[Math.floor(Math.random()*options.length)]
+}
+let playerId=nextPlayer()
+function voiceChord(notes,comp,s,bar){
+ // Retain every chord onset. Thin alternate stabs or gently roll upper notes.
+ if(comp==='light'&&s>0&&bar%2)return notes.slice(0,-1)
+ if(comp==='upper'&&s>0&&notes.length>2)return notes.slice(1)
+ return notes
+}
 // A sixteenth-note grid. Swing delays alternate sixteenths in hip-hop,
 // and the second eighth of each beat in jazz.
-function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=false,jam=false,clockBar=bar,melody=0,melodyBar=bar){
+function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=false,jam=false,clockBar=bar,melody=0,melodyBar=bar,profile=players.classic){
  const pass=Math.floor(bar/4)%4
  const chart=loop===-3?charts[style]:null
  const degrees=chart?chart.degrees:loops[loop][1]
@@ -581,7 +603,9 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
  if(style===7&&bar%2)accents=alt?[2,6,12]:[0,6,10]
  if(accents.includes(s)){
    const notes=tones.slice(0,[2,4,5,7].includes(style)&&!majorOnly?4:3).map(n=>n+key)
-   for(const n of notes)add('keys',n,style===3?.52:style===5?2.45:[3,8].includes(style)?.8:style===0?.75:[1,4,9,10].includes(style)?(s===0?5.8:2.4):1.65,.21)
+   const voicingMode=profile.comp
+   const chord=voiceChord(notes,voicingMode,s,bar)
+   for(const n of chord)add('keys',n,style===3?.52:style===5?2.45:[3,8].includes(style)?.8:style===0?.75:[1,4,9,10].includes(style)?(s===0?5.8:2.4):1.65,.21)
  }
  if(melody){
    playLine(melody,melodyBar,vary?Math.floor(melodyBar/4)%4:0,s,tones,key,style,add)
@@ -602,6 +626,13 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
    const times=style===0?[9,12,15]:style===1?[3,9,14]:[2,8,10]
    const i=times.indexOf(s)
    if(i>=0)add('fill',tones[(bar%8<4?[1,2,0]:[2,0,1])[i]]+key+12,1.6,.145)
+ }
+ if(profile.comp==='light'||profile.comp==='upper'){
+   let offset=0
+   for(const e of events)if(e.part==='keys')e.delay=offset++*.006
+ }
+ if(profile.comp==='offbeat')for(const e of events){
+   if(e.part==='keys')e.gain*=s%4===0?.85:1.06
  }
  const played=jam?jamEvents(events,spotlight(clockBar),s,tones,key,root,third):events
  if(style>=9)for(const e of played){
@@ -795,7 +826,8 @@ function seat(target,pan){
  return position
 }
 function placeBand(){
- seats={keys:seat(melodic,-.18),fill:seat(melodic,.22),hat:seat(bus,.12)}
+ const width=players[playerId].width
+ seats={keys:seat(melodic,-.18*width),fill:seat(melodic,.22*width),hat:seat(bus,.12*width)}
 }
 // Accents follow the groove and four-bar phrase. Give every note in a
 // chord the same touch, without extra random draws or timing changes.
@@ -818,9 +850,15 @@ function articulation(event,style,bar,slot){
 function prepareNote(event,unit){
  const {part,n}=event
  const stroke=articulation(event,style,bar,slot)
- const length=stroke==='loose'?.96:event.length
- const touch=touchFor(part,style,bar,slot,event.gain)
- const gain=event.gain*(1+touch*(style>=9&&part==='bass'?.025:.085))
+ const profile=players[playerId]
+ // Keep sustained sub notes in Jungle and D&B. Vary their attack instead.
+ const gate=part==='bass'&&style<9?profile.bass:part==='keys'?profile.gate:1
+ const length=stroke==='loose'?Math.min(1,.96*profile.hat):event.length*gate
+ const pitchedPart=part==='keys'||part==='fill'||part==='bass'
+ const accent=touchFor(part,style,bar,slot,event.gain)
+ const touch=pitchedPart?Math.max(-1,Math.min(1,accent+profile.tone)):accent
+ const level=part==='hat'||stroke==='ghost'?profile.hat:1
+ const gain=event.gain*level*(1+touch*(style>=9&&part==='bass'?.025:.085))
  const variant=part==='snare'||part==='hat'?Math.floor(Math.random()*4):0
  const voice=part==='fill'?tune:0
  const id=[style,part,n,variant,voice,stroke].join('/')
@@ -883,7 +921,7 @@ function schedule(until){
      drums=drumBar(style,bar-origin,alt)
    }
    const localBar=bar-origin
-   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart)
+   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart,players[playerId])
    const evolving=vary&&selection===-1&&listening===0&&!(jam&&spotlight(bar))
    const mix=evolving?shapeBand(band,section*16+bar-tuneStart,slot):band
    const events=listening===0?mix:band.filter(e=>(e.part==='fill')===(listening===1))
@@ -1909,6 +1947,7 @@ const moodSelect=$('mood')
 moodSelect.innerHTML='<option value="-1">Custom</option>'+moods.map((m,i)=>'<option value="'+i+'">'+m.name+'</option>').join('')
 function applyMix(m,avoid){
  finishBeat()
+ playerId=m.playerId??'classic'
  $('scene').selectedIndex=m.scene
  $('rhythm').selectedIndex=m.rhythm
  $('listen').selectedIndex=m.listen
@@ -1924,7 +1963,7 @@ function applyMix(m,avoid){
 }
 function defaultMix(id,st,scene){
  const m=moods[id]
- return {mood:id,style:st,scene,key:m?pick([-5,-3,0,2]):-5,
+ return {playerId:nextPlayer(playerId),mood:id,style:st,scene,key:m?pick([-5,-3,0,2]):-5,
    loop:charts[st]?-3:m?pick(m.loops):7,bpm:Math.round(styles[st].bpm*(m?.speed??1)),
    heat:m?.heat??75,rhythm:2,listen:0,melody:-1,
    arrangement:[0,2,3].includes(id)?'vary':'jam',day:!reduce}
@@ -1983,7 +2022,7 @@ const storageKey='scm.favourites.v1'
 let saved=[]
 function validMix(m){
  const range=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b
- return m&&range(m.style,0,styles.length-1)&&range(m.scene,1,10)&&
+ return m&&(m.playerId===undefined||(typeof m.playerId==='string'&&Object.hasOwn(players,m.playerId)))&&range(m.style,0,styles.length-1)&&range(m.scene,1,10)&&
    (range(m.loop,0,loops.length-1)||(m.loop===-3&&charts[m.style]))&&
    range(m.key,-5,6)&&range(m.bpm,60,190)&&range(m.heat,0,100)&&
    range(m.melody,0,melodyNames.length-1)&&range(m.rhythm,0,2)&&range(m.listen,0,2)&&
@@ -2006,6 +2045,7 @@ function renderSaved(){
    const item=document.createElement('div'),load=document.createElement('button'),remove=document.createElement('button')
    item.className='savedItem'
    load.textContent=$('scene').options[m.scene].text+' · '+$('style').options[m.style].text+' · '+melodyNames[m.melody]+' · '+(m.loop===-3?charts[m.style].name:loops[m.loop][0])
+   load.textContent+=' · '+players[m.playerId??'classic'].name
    load.onclick=()=>{applyMix(m);$('panel').close()}
    remove.textContent='×'
    remove.setAttribute('aria-label','Remove '+load.textContent)
@@ -2018,8 +2058,8 @@ $('save').onclick=()=>{
  const mix={style,scene:sceneIndex(),key:Number($('key').value),bpm:Number($('tempo').value),
    rhythm:$('rhythm').selectedIndex,heat:Number($('warmth').value),listen:$('listen').selectedIndex,
    arrangement:$('arrangement').value,mood:Number(moodSelect.value),day:$('day').checked,
-   melody:heardTune,loop:heardLoop}
- if(saved.some(m=>JSON.stringify(m)===JSON.stringify(mix))){
+   melody:heardTune,loop:heardLoop,playerId}
+ if(saved.some(m=>Object.keys(mix).every(k=>(k==='playerId'?m[k]??'classic':m[k])===mix[k]))){
    $('saveStatus').textContent='Already saved.'
    return
  }

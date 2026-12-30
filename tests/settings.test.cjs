@@ -31,6 +31,18 @@ for(let i=0;i<6;i++){
 applyMix({...defaultMix(-1,2,5),listen:2,rhythm:1,melody:5,day:false})
 assert.equal($('listen').selectedIndex,2)
 assert.equal($('rhythm').selectedIndex,1)
+const before=playerId
+$('again').onclick()
+assert.notEqual(playerId,before)
+const legacy={...defaultMix(-1,2,5),melody:5}
+delete legacy.playerId
+assert(validMix(legacy))
+assert(!validMix({...legacy,playerId:'constructor'}))
+const remembered={...legacy,playerId:playerId}
+applyMix(legacy)
+assert.equal(playerId,'classic')
+applyMix(JSON.parse(JSON.stringify(remembered)))
+assert.equal(playerId,remembered.playerId)
 $('again').onclick()
 assert.equal(result.st,2)
 assert.notEqual(result.loop,7)
