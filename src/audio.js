@@ -100,20 +100,40 @@ function articulation(event,style,bar,slot){
 }
 // Prepare once before the transport starts. Never decode in the scheduler.
 let acousticKit=null
+function pcmBuffer(encoded,hz,scale){
+ const bytes=atob(encoded),data=new Float32Array(bytes.length/2)
+ for(let i=0;i<data.length;i++){
+   const word=bytes.charCodeAt(2*i)|(bytes.charCodeAt(2*i+1)<<8)
+   data[i]=(word<<16>>16)/scale
+ }
+ const buffer=ctx.createBuffer(1,data.length,hz)
+ buffer.copyToChannel(data,0)
+ return buffer
+}
+let uprightBank=null
+function loadUpright(){
+ try{
+   uprightBank=uprightPCM.map(([hz,encoded])=>({hz,buffer:pcmBuffer(encoded,12000,16384)}))
+ }catch{
+   uprightBank=null
+   $('bassSound').disabled=true
+   $('bassSound').value='synth'
+   $('bassHelp').textContent='Recorded bass unavailable. Playing synthesised bass.'
+ }
+}
+function uprightNote(n,style){
+ if(!uprightBank||!(style===2||style===5||style===7)||$('bassSound').value!=='sampled')return null
+ const hz=440*2**((n-69)/12)
+ // Nearest take in semitones, using measured pitch instead of file names.
+ const take=uprightBank.reduce((a,b)=>hz*hz>a.hz*b.hz?b:a)
+ const speed=hz/take.hz
+ return speed>=.75&&speed<=1.34?{buffer:take.buffer,speed}:null
+}
 function loadKit(){
  try{
    const ready={}
    for(const [name,takes] of Object.entries(kitPCM)){
-     const buffers=takes.map(encoded=>{
-       const bytes=atob(encoded),data=new Float32Array(bytes.length/2)
-       for(let i=0;i<data.length;i++){
-         const word=bytes.charCodeAt(2*i)|(bytes.charCodeAt(2*i+1)<<8)
-         data[i]=(word<<16>>16)/32768
-       }
-       const buffer=ctx.createBuffer(1,data.length,rate)
-       buffer.copyToChannel(data,0)
-       return buffer
-     })
+     const buffers=takes.map(encoded=>pcmBuffer(encoded,rate,32768))
      ready[name]={buffers,next:0}
    }
    acousticKit=ready
@@ -148,6 +168,10 @@ function prepareNote(event,unit){
  const level=part==='hat'||stroke==='ghost'?profile.hat:1
  const gain=event.gain*level*(1+touch*(style>=9&&part==='bass'?.025:.085))
  const variant=part==='snare'||part==='hat'?Math.floor(Math.random()*4):0
+ if(part==='bass'){
+   const take=uprightNote(n,style)
+   if(take)return {part,n,length,touch,gain,amount:0,tail:0,...take,delay:event.delay||0}
+ }
  if(!pitchedPart){
    const buffer=recordedHit(part,stroke,style,slot,$('kit').value)
    // Keep the natural decay independent of the grid, including ride tails.
@@ -177,7 +201,8 @@ function playNote(note,time,unit){
  const {part,n,length,touch,gain,amount,tail,buffer}=note
  const source=ctx.createBufferSource(),env=ctx.createGain()
  source.buffer=buffer
- const end=time+Math.min(source.buffer.duration,length*unit+tail)
+ if(note.speed)source.playbackRate.value=note.speed
+ const end=time+Math.min(source.buffer.duration/(note.speed||1),length*unit+tail)
  const fade=Math.min(.055+tail*1.5,(end-time)*.65,length*unit*.35+tail)
  env.gain.setValueAtTime(amount?0:gain,time)
  if(amount)env.gain.linearRampToValueAtTime(gain,time+.003+.014*amount)

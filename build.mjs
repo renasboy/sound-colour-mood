@@ -2,7 +2,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 const root=new URL('.',import.meta.url)
 const read=file=>readFileSync(new URL(file,root),'utf8')
 // One shared script scope keeps the release usable directly from disk.
-const order=['score','kit','synth','audio','wake','controls','scenes','moods','player']
+const order=['score','kit','upright','synth','audio','wake','controls','scenes','moods','player']
 const js=order.map(name=>read('src/'+name+'.js')).join('')
 new Function(js)
 const html=read('src/page.html').replace('@@CSS@@',()=>read('src/style.css')).replace('@@JS@@',()=>js)

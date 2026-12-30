@@ -9,6 +9,7 @@ $('play').onclick=async()=>{
      master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination)
      setupRoom()
      loadKit()
+     loadUpright()
      restart()
    }
    if(playing){clearInterval(timer);await ctx.suspend();playing=false}

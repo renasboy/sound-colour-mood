@@ -1,5 +1,10 @@
 # Release history
 
+## 2.5.0
+
+- Added recorded upright bass for Jazz, Swing and Bossa nova. Switch back to the original under More without changing the drums.
+- Kept the single-file build and separate synthesis fallbacks for drums and bass.
+
 ## 2.4.1
 
 - Start every style with recorded drums following listener feedback. Keep Hybrid and Synthesised available.

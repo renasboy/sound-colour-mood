@@ -23,6 +23,10 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 - Warmth shapes the keys and lead with filtering, room sound and tails. Preserve the centred bass and kick. The owner liked the 1.1 sound. The owner liked the 1.2 acoustic instruments and the repetition in Drum and Bass. Favourites are references. Continue improving every style, including electronic ones. Use the full product name or the rings alone. Avoid initials. Keep scene arrows stationary across title changes. Avoid adding another effects panel.
 - The disco dancers got a laugh. Keep that playfulness. Skyline windows should light independently. Visual events follow the audible clock, even though notes are scheduled ahead.
 
+## 2.5 upright bass listening trial
+
+Compare Jazz in G at matched volume with recorded drums held constant. Listen for uneven levels between strings, room noise, tuning and whether the pluck distracts from the melody. The owner has heard the drums but has not yet evaluated this bass. Commit be23061 is the recorded drum default with the old bass. Keep both banks independent so a failure in one never disables the other. The 12 kHz mono bass buffers are prepared once before scheduling and transposed with playbackRate. Keep electric and sub bass synthesised.
+
 ## 2.4 drum comparison
 
 The owner clearly preferred recorded drums. Since 2.4.1 start all eleven styles with recordings and retain synthesis for comparison and fallback.

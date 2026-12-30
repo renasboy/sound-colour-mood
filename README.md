@@ -18,6 +18,12 @@ In Settings → More → Drums, switch between Synthesised and Recorded while Ja
 
 The 14 individual hits come from [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums/tree/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc) by Versilian Studios and Karoryfer Samples, performed by Austin McMahon ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The build includes the trimmed and levelled mono recordings. Only run pack-kit.py to regenerate them from the upstream library.
 
+## Compare upright bass
+
+In Jazz, Swing or Bossa nova, use Settings → More → Upright bass to switch between Recorded and Synthesised without restarting the song. Other styles retain their original bass.
+
+Eight quiet pizzicato takes from [Sneakybass](https://github.com/sfzinstruments/karoryfer.sneakybass/tree/cc1a67e5c913678b85eaad1a3b5cb180d3be3e2d) by Drogomir Smolken, Karoryfer Samples ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)), are embedded in the page. The optional pack-bass.py rebuild trims, filters and levels them. Playback follows the measured tuning of each take.
+
 ## Watch a musical cycle
 
 Leave **Melody** on **Auto · 16 bars**. New mixes use the full band and alternate rhythms every four bars. The scenes follow the rhythm section over 96 bars. Three rings appear during the first four bars and return at bar 81 if the same melody comes back. With Jazz at 112 BPM and a fixed progression, look for them again around 2:51. Reduced motion disables these effects.

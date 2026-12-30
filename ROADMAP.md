@@ -67,6 +67,10 @@ Listening comes first. Compare the same favourites across versions, particularly
 
 Compare the three drum modes on phones and headphones. Check first-play timing and whether the ride and snare sit comfortably behind the band. Keep the 2.3.1 bass while evaluating the kit.
 
+## 2.5.0 — Recorded upright bass
+
+Recorded drums won the listening comparison. Evaluate the upright independently against the smoother synthesised bass before considering recorded piano. Check mobile startup and fast switches between Jazz and Drum & bass.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.
