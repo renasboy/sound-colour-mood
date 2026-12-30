@@ -1,0 +1,49 @@
+# Continuing Sound Colour Mood
+
+## Start here in a new chat
+
+Read this document and the latest commits on main. Check the working tree for local changes. Run the tests before editing. The deployed copy may lag behind GitHub. Ask which version someone heard when reporting a musical problem. The current version appears under Settings → How to play.
+
+The owner tests by pulling main and reloading the site on their own host. Deliver related changes together as separate, reversible commits directly to main. No branches, PRs, audio previews or automatic deployment. Keep the published site a single file. Give a short listening recipe and distinguish automated checks from real listening.
+
+## What we are making
+
+A playful, private, mobile-first place to listen and watch for a while. The first tap should work without musical knowledge. Keep the artwork dominant, put depth in Settings, and let people change scenes independently of the music. The three coloured curves and “Music you can watch. Colours you can hear.” are the current identity.
+
+The owner has a domain and hosting. Leave out Pages setup, sharing prompts, timers, install prompts and personal profiles. Keep earlier experiments off the player navigation. Avoid collecting data. Favourites are local settings, not recordings or reproducible random seeds.
+
+## Listening decisions
+
+- The original experiment split the chromatic scale into two whole-tone parents and three diminished-seventh children. Moving one or two voices by a semitone and returning home was interesting to explore but tiring as a continuous loop. Longer sustained tones sounded mechanical. Water sounded like hiss or game effects. Keep these in the archive. Zodiac and colour-frequency ideas were symbolic inspiration, never health claims.
+- The breakthrough was a band with repeating harmony and genuinely different melodic lines. Keep a recognisable groove. Vary timing and drum accents subtly. A solo every few bars made the tune lose its identity. Jam now reserves five spotlight bars per 96 bars. Variations can run without those breaks.
+- Use Jazz in G as a bass and balance reference. Daylight gives a brighter I–II–IV–V movement (G, A, C, D). Compare against Original before changing voicings. The owner likes Reggae, Jazz, Blues and Disco. Keep Jungle and Drum and Bass deep. Funk aims for a late-1960s to 1970s US groove. Funk, Bossa Nova and Swing need more listening feedback.
+- Rhythm A/B changes accompaniment. Progression sets harmony. Melody selects a separate line. Skipping notes from a single tune did not sound different enough. Auto ranks candidates and revisits the choice every 16 bars. Side Street was preferred in Reggae over Jazz. Avoid hand-curating a matrix for every combination.
+- Warmth shapes the keys and lead with filtering, room sound and tails. Preserve the centred bass and kick. The new subtle stereo placement is pending headphone and phone listening. Avoid adding another effects panel.
+- The disco dancers got a laugh. Keep that playfulness. Skyline windows should light independently. Visual events follow the audible clock, even though notes are scheduled ahead.
+
+## Finding things
+
+| File in src | Responsibility |
+| --- | --- |
+| page.html, style.css | Template, inline favicon, accessible controls and responsive layout |
+| score.js | Coefficients, harmony, charts, melodies, arrangement and drum events |
+| synth.js | Procedurally generated instrument samples |
+| audio.js | Transport, sample cache, room, stereo placement and event queue |
+| wake.js | Optional screen wake request and visibility lifecycle |
+| controls.js | Playback, selectors, scene navigation and mix changes |
+| scenes.js, player.js | Canvas artwork, gestures, frame timing and synchronisation |
+| moods.js | Presets, surprise mixes and local favourites |
+
+The build concatenates scripts in a shared scope in the order in build.mjs. Preserve ordering and boundaries. Style indices are shared by HTML, score tables, audio spaces, scene choices and saved settings. Append carefully or migrate saved data. G uses a -5 semitone offset. Check special chart and automatic selection values before changing menus.
+
+## Release checklist
+
+1. Follow the README build and test commands. Tests cover build equality, musical combinations, finite samples, routing, spotlight spacing and wake lifecycle. They use mocks and cannot evaluate sound quality or mobile layout.
+2. On a narrow phone and desktop, start playback, pause, resume, switch moods, swipe scenes and exit fullscreen. Check landscape, keyboard focus, reduced motion and blocked storage. Save a mix, reload, restore it and remove it.
+3. On HTTPS, check the awake option while playing, paused and returning from another tab. A denied request should leave playback working. Verify audio after an interruption.
+4. Compare a fixed Jazz/G mix with the previous release at matched volume on headphones and a phone. Check that the melody stays present in mono. Try a fast bass-heavy style and listen through a melody change and a Jam break.
+5. Update the displayed version and changelog for releases. Include the rebuilt index in the same commit as its sources.
+
+## Open questions
+
+Android playback was reported working on 1.0. Test the latest build again. iPhone Safari remains unverified. Friends and family are trying the first release. Ask what they chose first, when they felt like stopping, and which mix they wanted to hear again. Use that feedback to prioritise the next change. Keep 1.0.1 as the listening reference via its commit in the changelog.

@@ -1,0 +1,15 @@
+# Release history
+
+## 1.1.0
+
+- Added the three-curve mark, opening signature and small-screen control refinements.
+- Placed keys slightly left and lead and hats slightly right. Kept drums other than hats and bass centred. Preserved the existing compositions.
+- Added editable sources, a single-file build, regression checks and project handover.
+
+## [1.0.1](https://github.com/renasboy/sound-colour-mood/commit/aee77c916fc41e4d9866d3ad7661ddf1538dd500)
+
+- Added optional screen wake during visible playback and recovery after visibility changes.
+
+## [1.0.0](https://github.com/renasboy/sound-colour-mood/commit/6965d99258a7b2792ade485a2293861669e5fa9f)
+
+- First showcase release with generative arrangements, moods, interactive worlds, favourites and immersive playback.
