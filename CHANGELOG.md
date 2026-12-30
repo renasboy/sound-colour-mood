@@ -1,5 +1,10 @@
 # Release history
 
+## 2.10.0
+
+- Replaced the Jazz arrangement selector with Original jam and two newly written songs. Added three-beat playback and visual timing for Rain on the Quay.
+- Last Tram Out uses a separate trumpet and piano score. Both songs loop and can be saved as favourites. Retired arrangement favourites keep their saved jam settings.
+
 ## 2.9.0
 
 - Added Late Night, Coffee House, Downtown, Blue Room and Sunday Morning to Jazz. Original remains the default.

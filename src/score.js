@@ -118,78 +118,8 @@ function jamEvents(events,spot,s,tones,key,root,third){
  return [{part:bass?'bass':'fill',n,length:1.95,gain:bass?.56:.16}]
 }
 
-// The original Jazz route deliberately bypasses these parts. Each row is
-// one bar of piano attacks, with durations in sixteenths. Space is written
-// into the score rather than produced by dropping random notes.
-const jazzSets={
- original:{name:'Original',bpm:112,feel:2/3,description:'Walking bass and the original piano groove.'},
- late:{name:'Late Night',bpm:72,feel:.32,description:'Long piano chords, quiet ride and space between bass notes.',
-   keys:[[[0,9]],[[6,6]],[[0,6],[10,4]],[[2,8]]],
-   kit:[[[0],[12],[0,8]],[[8],[4],[0,6,8]]],level:[.43,.34,.65],piano:.73,bass:.84},
- coffee:{name:'Coffee House',bpm:100,feel:.55,description:'Two beats of bass per bar with short piano replies.',
-   keys:[[[2,2],[8,3]],[[4,2],[10,2],[14,1]],[[2,3],[10,2]],[[0,3],[6,2]]],
-   kit:[[[0,8],[4,12],[0,4,8,12]],[[0,8],[4,12],[0,4,6,8,12]]],level:[.74,.57,.88],piano:.91,bass:.93},
- downtown:{name:'Downtown',bpm:146,feel:.6,description:'Fast walking bass, a busy ride and syncopated piano.',
-   keys:[[[0,2],[6,1],[10,2]],[[2,2],[8,2],[14,1]],[[0,2],[4,1],[10,2],[14,1]],[[2,1],[6,2],[12,2]]],
-   kit:[[[0,8],[4,12],[0,4,6,8,12,14]],[[0,10],[4,10,12],[0,2,4,6,8,12,14]]],level:[.9,.76,1.05],piano:.86,bass:1},
- blue:{name:'Blue Room',bpm:88,feel:.78,description:'A slow shuffle with bluesy bass pickups and piano answers.',
-   keys:[[[0,5],[10,3]],[[6,2],[12,3]],[[0,4],[6,2],[12,2]],[[4,3],[10,4]]],
-   kit:[[[0,6,8],[4,12],[0,2,4,6,8,10,12,14]],[[0,8,14],[4,12],[0,2,4,6,8,10,12,14]]],level:[.87,.78,.73],piano:.94,bass:1},
- sunday:{name:'Sunday Morning',bpm:94,feel:.12,description:'A relaxed, nearly straight beat and gently rolled chords.',
-   keys:[[[0,7],[10,4]],[[0,5],[8,6]],[[2,5],[10,5]],[[0,10]]],
-   kit:[[[0,10],[4,12],[0,4,8,10,12]],[[0,6,10],[4,12],[0,4,8,12,14]]],level:[.8,.56,.78],piano:.8,bass:.94}
-}
-let jazzId='original'
-function jazzTempo(id,base){
- return Math.round(base*jazzSets[id].bpm/112)
-}
-function jazzRhythm(id,bar,alt,root,third,nextRoot){
- // Approach the nearest octave of the next root from a semitone below.
- const approach=(nextRoot-root+11)%12
- const turn=bar%4===3
- switch(id){
-   case 'late':return turn?[[0,0,7],[10,7,3],[14,approach,1.8]]:
-     bar%2?[[0,0,10]]:[[0,0,6],[10,7,4]]
-   case 'coffee':return [[0,0,6.6],[8,alt&&bar%2?third:7,turn?3:6]]
-   case 'downtown':return [[0,0,3.8],[4,alt?7:third,3.8],[8,bar%2?12:alt?third:7,3.8],
-     ...(turn?[[12,7,2],[14,approach,1.8]]:[[12,approach,3.85]])]
-   case 'blue':return [[0,0,4.6],...(third===4&&bar%2?[[5,3,1.4]]:[]),
-     [6,third,1.2],[8,7,3.8],[12,turn?approach:alt?12:7,2.7]]
-   case 'sunday':return bar%2?[[0,0,7],[8,7,3],[14,turn?approach:12,1.8]]:[[0,0,5],[6,7,2],[10,12,4]]
- }
-}
-function jazzDrums(set,bar,alt){
- const hits=Array.from({length:16},()=>[])
- const row=set.kit[(bar%2+Number(alt))%2]
- for(const [i,part] of ['kick','snare','hat'].entries()){
-   for(const at of row[i]){
-     const gain=[.37,.31,at%4?.105:.115][i]*set.level[i]
-     hits[at].push({part,n:0,length:[.9,.85,.48][i],gain:gain*(.92+.16*Math.random()),delay:i?.003+Math.random()*.005:0})
-   }
- }
- if(bar%8===7&&!hits[14].some(e=>e.part==='snare')){
-   hits[14].push({part:'snare',n:0,length:.5,gain:.08*set.level[1],ghostStroke:true})
- }
- return hits
-}
-function jazzPiano(id,bar,s,alt,tones,key,profile,events){
- const set=jazzSets[id]
- const row=set.keys[(bar+(alt?1:0))%4]
- const hit=row.find(([at])=>at===s)
- if(!hit)return
- // Re-space the same chord tones. Leave the low register to the bass.
- let notes=tones.map(n=>n+key).sort((a,b)=>a-b)
- if(id==='late'||id==='sunday')notes[0]-=12
- if(id==='downtown'&&s!==0)notes=notes.slice(-2)
- if(id==='coffee'&&s>8)notes=notes.slice(0,2)
- if(id==='blue'&&s>6)notes=notes.slice(-2)
- const chord=voiceChord(notes,profile.comp,s,bar)
- chord.forEach((n,i)=>events.push({part:'keys',n,length:hit[1],gain:.21*set.piano,delay:id==='sunday'?i*.016:0}))
-}
-
 // Decide the drummer's phrasing once per bar. Keep the main backbeat steady.
-function drumBar(style,bar,alt=false,jazz='original'){
- if(style===2&&jazz!=='original')return jazzDrums(jazzSets[jazz],bar,alt)
+function drumBar(style,bar,alt=false){
  const p=styles[style],end=bar%4===3
  const [kicks,snares]=alt?alternate[style]:[p.kick,p.snare]
  const light=bar%4===0||Math.random()<.25
@@ -529,8 +459,7 @@ function answerPhrase(events,s,tones,key,root,third,reply){
 }
 // A sixteenth-note grid. Swing delays alternate sixteenths in hip-hop,
 // and the second eighth of each beat in jazz.
-function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=false,jam=false,clockBar=bar,melody=0,melodyBar=bar,profile=players.classic,reply=null,jazz='original'){
- const custom=style===2&&jazz!=='original'
+function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=false,jam=false,clockBar=bar,melody=0,melodyBar=bar,profile=players.classic,reply=null){
  const pass=Math.floor(bar/4)%4
  const chart=loop===-3?charts[style]:null
  const degrees=chart?chart.degrees:loops[loop][1]
@@ -543,18 +472,15 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
  const nextRoot=36+key+roots[degrees[(pos+1)%degrees.length]-1]
  const add=(part,n,length,gain)=>events.push({part,n,length,gain})
  events.push(...drums[s])
- const bass=custom?jazzRhythm(jazz,bar,alt,root,third,nextRoot):
-   rhythmSection(style,bar,alt,root,third,nextRoot)||(vary?bassLine(style,pass,bar%4):p.bass)
- for(const [at,n,len] of bass)if(s===at){
+ for(const [at,n,len] of (rhythmSection(style,bar,alt,root,third,nextRoot)||(vary?bassLine(style,pass,bar%4):p.bass)))if(s===at){
    const interval=n===4&&style!==7?third:n
-   add('bass',root+(custom?n:interval),len,custom?.51*jazzSets[jazz].bass:.51)
+   add('bass',root+interval,len,.51)
  }
  let accents=alt?alternate[style][2]:p.keys
  if(style===3&&!alt&&bar%2)accents=[2,7,14]
  if(style===5)accents=(bar%2===1)!==alt?[2,5,8,11,14]:p.keys
  if(style===7&&bar%2)accents=alt?[2,6,12]:[0,6,10]
- if(custom)jazzPiano(jazz,bar,s,alt,tones.slice(0,majorOnly?3:4),key,profile,events)
- else if(accents.includes(s)){
+ if(accents.includes(s)){
    const notes=tones.slice(0,[2,4,5,7].includes(style)&&!majorOnly?4:3).map(n=>n+key)
    const voicingMode=profile.comp
    const chord=voiceChord(notes,voicingMode,s,bar)
@@ -582,7 +508,7 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
  }
  if(profile.comp==='light'||profile.comp==='upper'){
    let offset=0
-   for(const e of events)if(e.part==='keys')e.delay=(e.delay||0)+offset++*.006
+   for(const e of events)if(e.part==='keys')e.delay=offset++*.006
  }
  if(profile.comp==='offbeat')for(const e of events){
    if(e.part==='keys')e.gain*=s%4===0?.85:1.06
@@ -599,6 +525,4 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
  }
  return played
 }
-function onset(style,s,jazz='original'){
- if(style===2&&s%4===2)return s+jazzSets[jazz].feel
- return s+([6,7].includes(style)&&s%4===2?2/3:styles[style].swing*(s%2))}
+function onset(style,s){return s+([2,6,7].includes(style)&&s%4===2?2/3:styles[style].swing*(s%2))}

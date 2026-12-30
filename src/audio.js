@@ -254,12 +254,14 @@ function prepareNote(event,unit){
    // Keep the natural decay independent of the grid, including ride tails.
    if(buffer)return {part,n,length:buffer.duration/unit,touch,gain,amount:0,tail:0,buffer,delay:event.delay||0}
  }
- const voice=part==='fill'?tune:0
- const id=[style,part,n,variant,voice,stroke].join('/')
+ const wind=event.voice==='trumpet'||event.voice==='clarinet'
+ const voice=part==='fill'?(event.voice?1:tune):0
+ const timbre=wind?(event.voice==='trumpet'?7:4):style
+ const id=[timbre,part,n,variant,voice,stroke].join('/')
  const pitched=part==='keys'||part==='fill'
  const amount=pitched?warmth():0
  const tail=amount*spaces[style][1]*Math.min(1,unit/.125)
- const take=pitched&&(bandNote(part,n,style)||(style===5?recordedGuitar(part,n,style):recordedPiano(part,n,style)))
+ const take=wind?bandNote('fill',n,event.voice==='trumpet'?7:4):pitched&&(bandNote(part,n,style)||(style===5?recordedGuitar(part,n,style):recordedPiano(part,n,style)))
  if(take)return {part,n,length,touch,gain:gain*(take.trim||1),amount,tail,...take,delay:event.delay||0}
  const seconds=length*unit+tail
  // Cache only audible portions of long samples. Round up for reuse across
@@ -267,7 +269,7 @@ function prepareNote(event,unit){
  const limit=pitched||part==='bass'?Math.ceil(seconds*8)/8:Infinity
  let entry=cache.get(id)
  if(!entry||entry.limit<limit){
-   const data=sample(part,n,style,voice,stroke,limit)
+   const data=sample(part,n,timbre,voice,stroke,limit)
    const buffer=ctx.createBuffer(1,data.length,rate)
    buffer.copyToChannel(data,0)
    if(!entry&&cache.size>=160)cache.delete(cache.keys().next().value)
@@ -300,11 +302,24 @@ function playNote(note,time,unit){
  env.connect(seats[part]||bus)
  source.start(time);source.stop(end)
 }
+function scheduleSong(song,unit){
+ const b=bar%song.bars.length
+ const events=songEvents(songId,b,slot)
+ const notes=events.map(e=>prepareNote(e,unit))
+ if(next<ctx.currentTime+.012)next=ctx.currentTime+.012
+ const time=next+(song.steps===16&&slot%4===2?.37*unit:0)
+ for(const note of notes)playNote(note,time+note.delay,unit)
+ const cue={steps:song.steps,position:b,seconds:unit*song.steps,opening:b===0||b===32,melody:song.steps===12?3:8}
+ if(!slot||events.length)visuals.push({time,events,slot,c:b%4,page:Math.floor(b/4),cue})
+ next+=unit
+ if(++slot===song.steps){slot=0;bar++}
+}
 function schedule(until){
  const unit=15/Number($('tempo').value)
  if(next<ctx.currentTime-.05)next=ctx.currentTime+.03
  while(next<(until??ctx.currentTime+.14)){
 
+   if(songId){scheduleSong(songs[songId],unit);continue}
    // Apply a new pattern on the next downbeat, preserving the drum clock.
    if(slot===0){
      const requested=Number($('loop').value)
@@ -315,11 +330,11 @@ function schedule(until){
      jam=$('arrangement').value==='jam'&&listening===0
      const rhythm=$('rhythm').selectedIndex
      alt=rhythm===1||(rhythm===2&&Math.floor(bar/4)%2===1)
-     drums=drumBar(style,bar-origin,alt,jazzId)
+     drums=drumBar(style,bar-origin,alt)
      bandReply=vary&&listening===0&&!(jam&&spotlight(bar))?replyFor(bar,leadHistory):null
    }
    const localBar=bar-origin
-   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart,players[playerId],bandReply,jazzId)
+   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart,players[playerId],bandReply)
    const evolving=vary&&selection===-1&&listening===0&&!(jam&&spotlight(bar))
    const mix=evolving?shapeBand(band,section*16+bar-tuneStart,slot):band
    const events=listening===0?mix:band.filter(e=>(e.part==='fill')===(listening===1))
@@ -331,7 +346,7 @@ function schedule(until){
    // never split a chord or leave the artwork on the old clock.
    const notes=events.map(e=>prepareNote(e,unit))
    if(next<ctx.currentTime+.012)next=ctx.currentTime+.012
-   const time=next+(onset(style,slot,jazzId)-slot)*unit
+   const time=next+(onset(style,slot)-slot)*unit
    for(const note of notes)playNote(note,time+note.delay,unit)
    if(events.length||slot===0)visuals.push({time,events,tune,cue:slot===0?arrangementCue(unit):null,c:localBar%4,slot,page:Math.floor(localBar/4),loop:currentLoop,spot:jam&&spotlight(bar),pass:vary?Math.floor(localBar/4)%4:-1})
    next+=unit

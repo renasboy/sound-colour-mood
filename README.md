@@ -6,20 +6,11 @@ Press **Play** to hear a small virtual band and see each instrument move the art
 
 Six moods draw on eleven styles and ten scenes. Use **Another like this** for a fresh melody in the same mood, style and scene. It starts playback and returns the melody to Auto. Use **More** for Melody, Pattern, screen wake when supported, help and resetting preferences. A favourite remembers the mix. The musicians can still play it differently next time.
 
-## Hear six Jazz arrangements
+## Jazz songs
 
-Select Jazz and use Arrangement just below Style. For a direct comparison, choose Custom, then lock Pattern to Daylight and Melody to Original under More. Switching arrangements restarts the phrase with a different rhythm section. The instruments, melody choice and harmony stay in place.
+In Settings, choose Jazz and then a song. Original jam keeps the original generator, including Jazz in G. The two other choices play independent 48-bar scores. Rain on the Quay is an E minor clarinet waltz with a piano interlude. Last Tram Out is in F with trumpet calls, stop-time breaks, a piano chorus and a contrasting bridge.
 
-| Arrangement | Custom BPM | Listen for |
-|---|---:|---|
-| Original | 112 | The familiar Jazz in G groove |
-| Late Night | 72 | Space around long piano chords |
-| Coffee House | 100 | Two bass notes per bar and short piano answers |
-| Downtown | 146 | A quick walk into the next chord and an active ride |
-| Blue Room | 88 | A shuffle with chromatic bass pickups |
-| Sunday Morning | 94 | Nearly straight eighths and rolled piano chords |
-
-Auto picks an arrangement when selected and changes it with Another like this. A manual selection stays fixed across new Jazz mixes. Favourites recall the actual arrangement. Earlier Jazz favourites play Original.
+Each score repeats after its ending. Another like this switches between the two pieces. Melody and Pattern return when you select Original jam. Favourites from the retired 2.9 arrangements use Original jam with their saved tempo, melody and progression.
 
 ## Hear a different performance
 

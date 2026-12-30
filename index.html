@@ -112,9 +112,9 @@ footer{backdrop-filter:blur(16px)}
 <div class="row"><h2 id="heading">Settings</h2><button id="done">Done</button></div>
 <label>Mood<select id="mood"></select></label>
 <label>Style <select id="style"><option>Reggae</option><option>Hip-hop</option><option>Jazz</option><option>Funk</option><option>Soul</option><option>Bossa nova</option><option>Blues</option><option>Swing</option><option>Disco</option><option>Jungle</option><option>Drum & bass</option></select></label>
-<div id="jazzOptions">
-<label>Arrangement<select id="jazz" aria-describedby="jazzHelp"></select></label>
-<p id="jazzHelp" aria-live="polite"></p>
+<div id="songOptions">
+<label>Jazz song<select id="song" aria-describedby="songHelp"><option value="">Original jam</option><option value="quay">Rain on the Quay</option><option value="tram">Last Tram Out</option></select></label>
+<p id="songHelp"></p>
 </div>
 <label>Scene<select id="scene"><option>Auto</option><option>Orbit</option><option>Harbour</option><option>Skyline</option><option>Disco</option><option selected>Musical Garden</option><option>Ocean</option><option>Cosmos</option><option>Liquid Paint</option><option>Tropical Island</option><option>Living Sketchbook</option></select></label>
 <label>Volume<input type="range" id="volume" value="30"></label>
@@ -158,9 +158,11 @@ footer{backdrop-filter:blur(16px)}
 <label>Electric bass<select id="electricBassSound" aria-describedby="electricBassRole"><option value="sampled">Recorded</option><option value="synth">Synthesised</option></select></label>
 <p id="electricBassRole"></p>
 </div>
+<div id="jamOptions">
 <label>Melody<select id="melody" aria-describedby="melodyHelp"></select></label>
 <p id="melodyHelp">Auto changes melody every 16 bars. After five sections, the opening melody returns if it still fits the chords. Pick a melody to keep it playing.</p>
 <label>Pattern<select id="loop"></select></label>
+</div>
 <div id="wakeOptions" hidden>
 <label>Keep screen awake while playing<input id="awake" type="checkbox" checked></label>
 <p id="wakeStatus" role="status"></p>
@@ -170,10 +172,10 @@ footer{backdrop-filter:blur(16px)}
 <p id="prefStatus" role="status"></p>
 
 <details><summary>How to play</summary>
-<p>Sound Colour Mood · 2.9.0<br>Music you can watch. Colours you can hear.</p>
-<p>In Jazz, switch arrangements to hear the same tune with a different rhythm section. Auto picks an arrangement and changes it with Another like this. Favourites keep the arrangement you heard.</p>
+<p>Sound Colour Mood · 2.10.0<br>Music you can watch. Colours you can hear.</p>
+<p>Under Jazz song, Original jam uses the Melody and Pattern settings. The other songs play complete scores on repeat. Another like this switches between the two scores.</p>
 <p>Choose a mood, then tap Done and Play. Surprise me starts a new mix right away.</p>
-<p>Another like this keeps the mood, style and scene, with a different melody and playing profile. Favourites remember the profile. Listen for occasional replies between the lead, keys, bass and drums. Auto melody lets the artwork follow the band’s intensity. Watch for three rings when the opening melody returns.</p>
+<p>In the jam player, Another like this keeps the mood, style and scene, with a different melody and playing profile. Favourites remember the profile. Listen for occasional replies between the lead, keys, bass and drums. Auto melody lets the artwork follow the band’s intensity. Watch for three rings when the opening melody returns.</p>
 <p>Tap the artwork to make it bloom, ripple or sparkle. Swipe or use the arrows to change scenes without changing the music.</p>
 <p>Use ⛶ to hide the controls. Double-tap or press Escape to bring them back.</p>
 <p>The music and artwork run in your browser. Favourites and preferences stay on this device.</p></details>
@@ -307,78 +309,8 @@ function jamEvents(events,spot,s,tones,key,root,third){
  return [{part:bass?'bass':'fill',n,length:1.95,gain:bass?.56:.16}]
 }
 
-// The original Jazz route deliberately bypasses these parts. Each row is
-// one bar of piano attacks, with durations in sixteenths. Space is written
-// into the score rather than produced by dropping random notes.
-const jazzSets={
- original:{name:'Original',bpm:112,feel:2/3,description:'Walking bass and the original piano groove.'},
- late:{name:'Late Night',bpm:72,feel:.32,description:'Long piano chords, quiet ride and space between bass notes.',
-   keys:[[[0,9]],[[6,6]],[[0,6],[10,4]],[[2,8]]],
-   kit:[[[0],[12],[0,8]],[[8],[4],[0,6,8]]],level:[.43,.34,.65],piano:.73,bass:.84},
- coffee:{name:'Coffee House',bpm:100,feel:.55,description:'Two beats of bass per bar with short piano replies.',
-   keys:[[[2,2],[8,3]],[[4,2],[10,2],[14,1]],[[2,3],[10,2]],[[0,3],[6,2]]],
-   kit:[[[0,8],[4,12],[0,4,8,12]],[[0,8],[4,12],[0,4,6,8,12]]],level:[.74,.57,.88],piano:.91,bass:.93},
- downtown:{name:'Downtown',bpm:146,feel:.6,description:'Fast walking bass, a busy ride and syncopated piano.',
-   keys:[[[0,2],[6,1],[10,2]],[[2,2],[8,2],[14,1]],[[0,2],[4,1],[10,2],[14,1]],[[2,1],[6,2],[12,2]]],
-   kit:[[[0,8],[4,12],[0,4,6,8,12,14]],[[0,10],[4,10,12],[0,2,4,6,8,12,14]]],level:[.9,.76,1.05],piano:.86,bass:1},
- blue:{name:'Blue Room',bpm:88,feel:.78,description:'A slow shuffle with bluesy bass pickups and piano answers.',
-   keys:[[[0,5],[10,3]],[[6,2],[12,3]],[[0,4],[6,2],[12,2]],[[4,3],[10,4]]],
-   kit:[[[0,6,8],[4,12],[0,2,4,6,8,10,12,14]],[[0,8,14],[4,12],[0,2,4,6,8,10,12,14]]],level:[.87,.78,.73],piano:.94,bass:1},
- sunday:{name:'Sunday Morning',bpm:94,feel:.12,description:'A relaxed, nearly straight beat and gently rolled chords.',
-   keys:[[[0,7],[10,4]],[[0,5],[8,6]],[[2,5],[10,5]],[[0,10]]],
-   kit:[[[0,10],[4,12],[0,4,8,10,12]],[[0,6,10],[4,12],[0,4,8,12,14]]],level:[.8,.56,.78],piano:.8,bass:.94}
-}
-let jazzId='original'
-function jazzTempo(id,base){
- return Math.round(base*jazzSets[id].bpm/112)
-}
-function jazzRhythm(id,bar,alt,root,third,nextRoot){
- // Approach the nearest octave of the next root from a semitone below.
- const approach=(nextRoot-root+11)%12
- const turn=bar%4===3
- switch(id){
-   case 'late':return turn?[[0,0,7],[10,7,3],[14,approach,1.8]]:
-     bar%2?[[0,0,10]]:[[0,0,6],[10,7,4]]
-   case 'coffee':return [[0,0,6.6],[8,alt&&bar%2?third:7,turn?3:6]]
-   case 'downtown':return [[0,0,3.8],[4,alt?7:third,3.8],[8,bar%2?12:alt?third:7,3.8],
-     ...(turn?[[12,7,2],[14,approach,1.8]]:[[12,approach,3.85]])]
-   case 'blue':return [[0,0,4.6],...(third===4&&bar%2?[[5,3,1.4]]:[]),
-     [6,third,1.2],[8,7,3.8],[12,turn?approach:alt?12:7,2.7]]
-   case 'sunday':return bar%2?[[0,0,7],[8,7,3],[14,turn?approach:12,1.8]]:[[0,0,5],[6,7,2],[10,12,4]]
- }
-}
-function jazzDrums(set,bar,alt){
- const hits=Array.from({length:16},()=>[])
- const row=set.kit[(bar%2+Number(alt))%2]
- for(const [i,part] of ['kick','snare','hat'].entries()){
-   for(const at of row[i]){
-     const gain=[.37,.31,at%4?.105:.115][i]*set.level[i]
-     hits[at].push({part,n:0,length:[.9,.85,.48][i],gain:gain*(.92+.16*Math.random()),delay:i?.003+Math.random()*.005:0})
-   }
- }
- if(bar%8===7&&!hits[14].some(e=>e.part==='snare')){
-   hits[14].push({part:'snare',n:0,length:.5,gain:.08*set.level[1],ghostStroke:true})
- }
- return hits
-}
-function jazzPiano(id,bar,s,alt,tones,key,profile,events){
- const set=jazzSets[id]
- const row=set.keys[(bar+(alt?1:0))%4]
- const hit=row.find(([at])=>at===s)
- if(!hit)return
- // Re-space the same chord tones. Leave the low register to the bass.
- let notes=tones.map(n=>n+key).sort((a,b)=>a-b)
- if(id==='late'||id==='sunday')notes[0]-=12
- if(id==='downtown'&&s!==0)notes=notes.slice(-2)
- if(id==='coffee'&&s>8)notes=notes.slice(0,2)
- if(id==='blue'&&s>6)notes=notes.slice(-2)
- const chord=voiceChord(notes,profile.comp,s,bar)
- chord.forEach((n,i)=>events.push({part:'keys',n,length:hit[1],gain:.21*set.piano,delay:id==='sunday'?i*.016:0}))
-}
-
 // Decide the drummer's phrasing once per bar. Keep the main backbeat steady.
-function drumBar(style,bar,alt=false,jazz='original'){
- if(style===2&&jazz!=='original')return jazzDrums(jazzSets[jazz],bar,alt)
+function drumBar(style,bar,alt=false){
  const p=styles[style],end=bar%4===3
  const [kicks,snares]=alt?alternate[style]:[p.kick,p.snare]
  const light=bar%4===0||Math.random()<.25
@@ -718,8 +650,7 @@ function answerPhrase(events,s,tones,key,root,third,reply){
 }
 // A sixteenth-note grid. Swing delays alternate sixteenths in hip-hop,
 // and the second eighth of each beat in jazz.
-function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=false,jam=false,clockBar=bar,melody=0,melodyBar=bar,profile=players.classic,reply=null,jazz='original'){
- const custom=style===2&&jazz!=='original'
+function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=false,jam=false,clockBar=bar,melody=0,melodyBar=bar,profile=players.classic,reply=null){
  const pass=Math.floor(bar/4)%4
  const chart=loop===-3?charts[style]:null
  const degrees=chart?chart.degrees:loops[loop][1]
@@ -732,18 +663,15 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
  const nextRoot=36+key+roots[degrees[(pos+1)%degrees.length]-1]
  const add=(part,n,length,gain)=>events.push({part,n,length,gain})
  events.push(...drums[s])
- const bass=custom?jazzRhythm(jazz,bar,alt,root,third,nextRoot):
-   rhythmSection(style,bar,alt,root,third,nextRoot)||(vary?bassLine(style,pass,bar%4):p.bass)
- for(const [at,n,len] of bass)if(s===at){
+ for(const [at,n,len] of (rhythmSection(style,bar,alt,root,third,nextRoot)||(vary?bassLine(style,pass,bar%4):p.bass)))if(s===at){
    const interval=n===4&&style!==7?third:n
-   add('bass',root+(custom?n:interval),len,custom?.51*jazzSets[jazz].bass:.51)
+   add('bass',root+interval,len,.51)
  }
  let accents=alt?alternate[style][2]:p.keys
  if(style===3&&!alt&&bar%2)accents=[2,7,14]
  if(style===5)accents=(bar%2===1)!==alt?[2,5,8,11,14]:p.keys
  if(style===7&&bar%2)accents=alt?[2,6,12]:[0,6,10]
- if(custom)jazzPiano(jazz,bar,s,alt,tones.slice(0,majorOnly?3:4),key,profile,events)
- else if(accents.includes(s)){
+ if(accents.includes(s)){
    const notes=tones.slice(0,[2,4,5,7].includes(style)&&!majorOnly?4:3).map(n=>n+key)
    const voicingMode=profile.comp
    const chord=voiceChord(notes,voicingMode,s,bar)
@@ -771,7 +699,7 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
  }
  if(profile.comp==='light'||profile.comp==='upper'){
    let offset=0
-   for(const e of events)if(e.part==='keys')e.delay=(e.delay||0)+offset++*.006
+   for(const e of events)if(e.part==='keys')e.delay=offset++*.006
  }
  if(profile.comp==='offbeat')for(const e of events){
    if(e.part==='keys')e.gain*=s%4===0?.85:1.06
@@ -788,9 +716,159 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
  }
  return played
 }
-function onset(style,s,jazz='original'){
- if(style===2&&s%4===2)return s+jazzSets[jazz].feel
- return s+([6,7].includes(style)&&s%4===2?2/3:styles[style].swing*(s%2))}
+function onset(style,s){return s+([2,6,7].includes(style)&&s%4===2?2/3:styles[style].swing*(s%2))}
+// Two independent scores. Each chord contains a bass pitch followed by
+// the pianist's voicing. Melody pairs are MIDI pitch and duration in
+// sixteenths. Zero is a rest. Each string of chords is one section.
+const songChords={
+ Em9:[40,55,59,62,66],Bm7:[35,54,57,62],Cmaj7:[36,52,55,59,64],
+ Am9:[33,55,59,60,64],B7:[35,51,57,59,66],G6:[31,55,59,62,64],
+ 'D/F♯':[42,57,62,66],Fsm7b5:[42,57,60,64],E7:[40,56,59,62],
+ D9:[38,54,60,64],Gmaj7:[31,54,59,62],C6:[36,55,60,64,69],
+ Am6:[33,54,60,64],B7b9:[35,51,57,60],Em6:[40,55,59,61,64],
+ F9:[29,57,63,67],Bb9:[34,56,60,62],F6:[29,57,60,62,65],
+ D7:[38,54,60,62],Gm7:[31,53,58,62],C9:[36,52,58,62],
+ Cm7:[36,55,58,63],Bdim:[35,53,56,62],Am7:[33,55,60,64],
+ Ab6:[32,56,60,63,65],Db9:[37,53,59,63],Eb6:[39,55,58,60,63],
+ G7:[31,53,59,62],C7:[36,52,55,58]
+}
+const quayA=[
+ [71,6,67,2,66,2,64,2],[62,8,0,2,66,2],
+ [67,3,71,1,76,6,74,2],[71,8,0,4],
+ [72,4,71,2,69,4,64,2],[66,4,69,4,72,4],
+ [71,6,66,2,63,4],[64,9,0,3]
+]
+const tramA=[
+ [0,2,69,2,72,1,0,2,75,1,0,2,72,4,0,2],
+ [70,3,68,1,65,6,0,6],[0,6,65,1,67,1,69,3,72,1,74,4],
+ [75,2,0,1,72,1,0,4,69,2,67,2,65,4],
+ [62,3,65,1,68,6,0,2,70,2,72,2],[74,4,0,4,71,2,68,2,65,2,0,2],
+ [0,2,69,2,72,1,0,2,74,1,0,2,72,4,0,2],[69,4,66,2,62,2,0,4,60,2,62,2],
+ [65,6,62,2,58,2,0,2,62,2,65,2],[67,3,70,1,74,2,0,2,72,4,70,4],
+ [69,2,0,2,65,6,0,6],[0,8,60,2,64,2,67,2,70,2]
+]
+const songs={
+ quay:{name:'Rain on the Quay',bpm:92,steps:12,lead:'clarinet',description:'E minor · 3/4 · Clarinet waltz with a piano interlude',sections:[
+  ['First light','Em9 Bm7 Cmaj7 G6 Am9 Fsm7b5 B7 Em9',quayA],
+  ['Crossing','Gmaj7 D/F♯ Em9 E7 Am9 D9 Gmaj7 B7',[
+    [0,2,74,2,79,6,78,2],[76,4,74,2,69,5,0,1],
+    [71,3,74,1,76,4,71,4],[68,6,71,2,74,4],
+    [72,8,71,2,69,2],[66,2,64,2,62,4,69,4],
+    [67,10,0,2],[0,4,63,2,66,2,69,2,72,2]]],
+  ['Piano','Em9 Bm7 Cmaj7 G6 Am9 Fsm7b5 B7 Em6',[
+    [64,2,67,2,71,2,74,2,78,4],[76,2,74,2,71,4,66,2,62,2],
+    [60,4,64,2,67,2,71,2,76,2],[74,6,71,2,67,4],
+    [69,2,72,2,76,2,79,2,76,4],[72,4,69,3,66,1,64,4],
+    [63,2,66,2,69,4,71,2,75,2],[76,8,0,4]],'piano'],
+  ['Open water','C6 D9 Bm7 E7 Am6 D9 Fsm7b5 B7b9',[
+    [79,8,76,4],[78,6,76,2,74,4],[71,4,66,2,69,2,74,4],
+    [76,6,74,2,71,2,68,2],[69,8,0,4],[0,4,69,2,72,2,76,4],
+    [78,4,76,4,72,4],[75,8,0,4]]],
+  ['Return','Em9 Bm7 Cmaj7 G6 Am9 D9 Gmaj7 E7',[
+    ...quayA.slice(0,5),[66,3,69,1,72,4,76,4],[74,8,71,4],[68,6,71,2,74,4]]],
+  ['After rain','Am9 D9 Gmaj7 Cmaj7 Fsm7b5 B7b9 Em6 Em6',[
+    [72,6,71,2,69,4],[66,4,64,4,62,4],[59,8,62,4],[64,8,0,4],
+    [66,4,69,4,72,4],[71,6,66,2,63,4],[64,12],[0,12]]]
+ ]},
+ tram:{name:'Last Tram Out',bpm:126,steps:16,lead:'trumpet',description:'F · 4/4 · Trumpet calls, stop-time breaks and a piano solo',sections:[
+  ['All aboard','F9 Bb9 F6 F9 Bb9 Bdim F6 D7 Gm7 C9 F6 C7',tramA],
+  ['Piano','F9 Bb9 F6 Cm7 Bb9 Bdim Am7 D7 Gm7 C9 F6 C7',[
+    [65,2,69,2,72,3,75,1,0,2,72,2,67,4],[68,2,65,2,62,6,0,2,60,2,62,2],
+    [65,3,67,1,69,2,72,2,74,2,72,2,69,4],[67,6,0,2,63,2,67,2,70,2,72,2],
+    [74,2,72,2,70,3,68,1,65,4,0,4],[0,2,62,2,65,2,68,2,71,4,74,4],
+    [76,4,72,3,69,1,67,4,64,4],[66,2,69,2,72,4,0,2,69,2,66,2,62,2],
+    [58,2,62,2,65,2,69,2,70,6,0,2],[0,4,70,2,67,2,64,4,62,2,60,2],
+    [57,2,60,2,65,8,0,4],[0,4,67,4,70,3,72,1,76,4]],'piano'],
+  ['Detour','Ab6 Db9 Ab6 Eb6 Gm7 G7 C9 C7',[
+    [75,8,72,4,68,4],[65,6,68,2,71,4,75,4],
+    [77,6,75,2,72,6,0,2],[70,8,67,4,63,4],
+    [62,4,65,2,67,2,70,4,74,4],[71,8,67,4,65,4],
+    [64,3,67,1,70,2,0,2,74,6,0,2],[0,8,72,2,70,2,67,2,64,2]]],
+  ['Home stretch','F9 Bb9 F6 F9 Bb9 Bdim F6 D7 Gm7 C9 F6 D7',[
+    ...tramA.slice(0,8),[70,4,74,2,77,2,0,2,74,2,70,4],
+    [72,6,70,2,67,4,64,4],[65,8,0,4,69,2,72,2],[78,3,76,1,74,4,72,4,69,4]]],
+  ['Last stop','Gm7 C9 F6 F6',[
+    [70,4,67,4,65,4,62,4],[64,2,67,2,70,2,0,2,72,4,70,4],
+    [69,2,0,2,65,8,0,4],[0,16]]]
+ ]}
+}
+let songId='',jamTempo=112
+for(const song of Object.values(songs)){
+ song.bars=[]
+ for(const [section,symbols,lines,voice=song.lead] of song.sections){
+   symbols.split(' ').forEach((symbol,i)=>{
+     let at=0
+     const line=[]
+     for(let j=0;j<lines[i].length;j+=2){
+       const n=lines[i][j],length=lines[i][j+1]
+       if(n)line.push({at,n,length})
+       at+=length
+     }
+     if(at!==song.steps||!songChords[symbol])throw Error('Invalid score in '+section)
+     song.bars.push({section,symbol,line,voice})
+   })
+ }
+}
+function songEvents(id,index,s){
+ const song=songs[id],b=index%song.bars.length
+ const {symbol,line,voice}=song.bars[b]
+ const [root,...chord]=songChords[symbol]
+ const next=songChords[song.bars[(b+1)%song.bars.length].symbol][0]
+ const fifth=root+(symbol==='Bdim'||symbol==='Fsm7b5'?6:7)
+ const events=[]
+ const hit=(part,n,length,gain,delay=0)=>events.push({part,n,length,gain,delay})
+ const bass=(n,len)=>hit('bass',n,len,.47)
+ const piano=(len,gain,roll=0)=>chord.forEach((n,i)=>hit('keys',n,len,gain,i*roll))
+ const drum=(part,gain)=>hit(part,0,.8,gain*(.95+Math.random()*.1),part==='kick'?0:.004)
+ for(const note of line)if(note.at===s){
+   const wind=voice!=='piano'
+   const length=note.length*(wind&&note.length<4?.81:.93)
+   const gain=(wind?.185:.18)*(note.length<3?.85:1)
+   events.push({part:'fill',n:note.n,length,gain,voice})
+ }
+ if(b===47)return events
+ if(id==='quay'){
+   const quiet=b<4||b>=40
+   const breakBar=b%8===7
+   if(!s)bass(root,breakBar?9:6.7)
+   if(s===8&&!breakBar&&!quiet)bass(b%4===2?next-1:fifth,3.55)
+   if(!s&&(b%4===0||quiet||breakBar))piano(8,.132,.022)
+   if(s===4&&b%4!==0&&!quiet&&!breakBar)piano(3.2,voice==='piano'?.095:.14,.009)
+   if(s===8&&b%2&&!breakBar&&!quiet)piano(2.4,.09)
+   if(!quiet&&!breakBar){
+     if(!s)drum('kick',.18)
+     if(s===4||s===8)drum('hat',s===4?.063:.043)
+     if(s===10&&b%4===2)drum('snare',.063)
+   }
+ }else{
+   // Leave the trumpet exposed after the band's opening stab and at the tag.
+   const stop=b===0||b===2||b===11||b===31||b===32||b===34||b>=46
+   const bridge=b>=24&&b<32
+   if(!s){
+     bass(root,stop?1.9:bridge?7:4.7)
+     drum('kick',.38)
+     if(stop||bridge||b%2===0)piano(stop?1.5:bridge?6:2,.175)
+   }
+   if(stop){
+     if(s===4&&b===46){bass(root,9);piano(9,.19,.008);drum('hat',.14)}
+     return events
+   }
+   if(bridge){
+     if(s===8){bass(fifth,6);piano(5,.148)}
+     if(s%4===0)drum('hat',.09)
+     if(s===12)drum('snare',.14)
+   }else{
+     if(s===6)bass(fifth,1.8)
+     if(s===8)bass(b%2?root:root+12,3.3)
+     if(s===12)bass(next-1,3.4)
+     if(s===6||s===(b%2?10:14))piano(1.7,voice==='piano'?.126:.162)
+     if(s===4||s===12)drum('snare',.22)
+     if(s===10&&b%2)drum('kick',.3)
+     if(s%4===0||s===6||s===14)drum('hat',s%4?.062:.092)
+   }
+ }
+ return events
+}
 // Virtuosity Drums (CC0). Generated by pack-kit.py.
 const kitPCM={
  "kick": [
@@ -1648,12 +1726,14 @@ function prepareNote(event,unit){
    // Keep the natural decay independent of the grid, including ride tails.
    if(buffer)return {part,n,length:buffer.duration/unit,touch,gain,amount:0,tail:0,buffer,delay:event.delay||0}
  }
- const voice=part==='fill'?tune:0
- const id=[style,part,n,variant,voice,stroke].join('/')
+ const wind=event.voice==='trumpet'||event.voice==='clarinet'
+ const voice=part==='fill'?(event.voice?1:tune):0
+ const timbre=wind?(event.voice==='trumpet'?7:4):style
+ const id=[timbre,part,n,variant,voice,stroke].join('/')
  const pitched=part==='keys'||part==='fill'
  const amount=pitched?warmth():0
  const tail=amount*spaces[style][1]*Math.min(1,unit/.125)
- const take=pitched&&(bandNote(part,n,style)||(style===5?recordedGuitar(part,n,style):recordedPiano(part,n,style)))
+ const take=wind?bandNote('fill',n,event.voice==='trumpet'?7:4):pitched&&(bandNote(part,n,style)||(style===5?recordedGuitar(part,n,style):recordedPiano(part,n,style)))
  if(take)return {part,n,length,touch,gain:gain*(take.trim||1),amount,tail,...take,delay:event.delay||0}
  const seconds=length*unit+tail
  // Cache only audible portions of long samples. Round up for reuse across
@@ -1661,7 +1741,7 @@ function prepareNote(event,unit){
  const limit=pitched||part==='bass'?Math.ceil(seconds*8)/8:Infinity
  let entry=cache.get(id)
  if(!entry||entry.limit<limit){
-   const data=sample(part,n,style,voice,stroke,limit)
+   const data=sample(part,n,timbre,voice,stroke,limit)
    const buffer=ctx.createBuffer(1,data.length,rate)
    buffer.copyToChannel(data,0)
    if(!entry&&cache.size>=160)cache.delete(cache.keys().next().value)
@@ -1694,11 +1774,24 @@ function playNote(note,time,unit){
  env.connect(seats[part]||bus)
  source.start(time);source.stop(end)
 }
+function scheduleSong(song,unit){
+ const b=bar%song.bars.length
+ const events=songEvents(songId,b,slot)
+ const notes=events.map(e=>prepareNote(e,unit))
+ if(next<ctx.currentTime+.012)next=ctx.currentTime+.012
+ const time=next+(song.steps===16&&slot%4===2?.37*unit:0)
+ for(const note of notes)playNote(note,time+note.delay,unit)
+ const cue={steps:song.steps,position:b,seconds:unit*song.steps,opening:b===0||b===32,melody:song.steps===12?3:8}
+ if(!slot||events.length)visuals.push({time,events,slot,c:b%4,page:Math.floor(b/4),cue})
+ next+=unit
+ if(++slot===song.steps){slot=0;bar++}
+}
 function schedule(until){
  const unit=15/Number($('tempo').value)
  if(next<ctx.currentTime-.05)next=ctx.currentTime+.03
  while(next<(until??ctx.currentTime+.14)){
 
+   if(songId){scheduleSong(songs[songId],unit);continue}
    // Apply a new pattern on the next downbeat, preserving the drum clock.
    if(slot===0){
      const requested=Number($('loop').value)
@@ -1709,11 +1802,11 @@ function schedule(until){
      jam=$('arrangement').value==='jam'&&listening===0
      const rhythm=$('rhythm').selectedIndex
      alt=rhythm===1||(rhythm===2&&Math.floor(bar/4)%2===1)
-     drums=drumBar(style,bar-origin,alt,jazzId)
+     drums=drumBar(style,bar-origin,alt)
      bandReply=vary&&listening===0&&!(jam&&spotlight(bar))?replyFor(bar,leadHistory):null
    }
    const localBar=bar-origin
-   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart,players[playerId],bandReply,jazzId)
+   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart,players[playerId],bandReply)
    const evolving=vary&&selection===-1&&listening===0&&!(jam&&spotlight(bar))
    const mix=evolving?shapeBand(band,section*16+bar-tuneStart,slot):band
    const events=listening===0?mix:band.filter(e=>(e.part==='fill')===(listening===1))
@@ -1725,7 +1818,7 @@ function schedule(until){
    // never split a chord or leave the artwork on the old clock.
    const notes=events.map(e=>prepareNote(e,unit))
    if(next<ctx.currentTime+.012)next=ctx.currentTime+.012
-   const time=next+(onset(style,slot,jazzId)-slot)*unit
+   const time=next+(onset(style,slot)-slot)*unit
    for(const note of notes)playNote(note,time+note.delay,unit)
    if(events.length||slot===0)visuals.push({time,events,tune,cue:slot===0?arrangementCue(unit):null,c:localBar%4,slot,page:Math.floor(localBar/4),loop:currentLoop,spot:jam&&spotlight(bar),pass:vary?Math.floor(localBar/4)%4:-1})
    next+=unit
@@ -1921,35 +2014,40 @@ $('panel').onclick=e=>{
 $('arrangement').onchange=()=>{
  document.querySelector('small').textContent=playing?'Change on next bar':$('arrangement').value==='classic'?'Original':$('arrangement').value==='jam'?'Jam':'Variations'
 }
-$('jazz').innerHTML=Object.entries(jazzSets).map(([id,set])=>'<option value="'+id+'">'+set.name+'</option>').join('')+'<option value="auto">Auto</option>'
-$('jazz').value='original'
-function jazzCaption(){
- const set=jazzSets[jazzId]
- const auto=$('jazz').value==='auto'
- $('jazzHelp').textContent=(auto?set.name+' · ':'')+$('tempo').value+' BPM · '+set.description+
-   (auto?' Another like this picks a different arrangement.':'')
+function songControls(){
+ const song=songs[songId]
+ $('songOptions').hidden=style!==2
+ $('song').value=songId
+ $('jamOptions').hidden=!!song
+ $('songHelp').textContent=song?song.description:'The original Jazz player. Choose a melody and pattern under More.'
+ for(const name of Object.keys(bandParts)){
+   const part=song?(name===song.lead?'fill':null):bandParts[name][style]
+   $(name+'Options').hidden=!part
+   if(part)$(name+'Role').textContent=part==='both'?'Chords and melody':part==='keys'?'Chords':part==='bass'?'Bass line':'Melody'
+ }
 }
-$('jazz').onchange=()=>{
- if(style!==2)return
+$('song').onchange=()=>{
+ const id=$('song').value
+ if(style!==2||id===songId)return
  finishBeat()
- jazzId=resolveJazz($('jazz').value)
- const base=Math.round(112*(moods[Number(moodSelect.value)]?.speed??1))
- $('tempo').value=jazzTempo(jazzId,base)
- // Retain the current lead, player and progression for a direct comparison.
- // Refresh the future Auto choices without replacing the sounding melody.
- const current=tune
- updatePool()
- tune=current
- jazzCaption()
+ if(!songId)jamTempo=Number($('tempo').value)
+ songId=id
+ $('tempo').value=songs[id]?.bpm??jamTempo
+ songControls()
  chords()
 }
 let heardLoop=7,heardTune=5
 function showLoop(index,pass=$('arrangement').value==='classic'?-1:0,spot,page=0,activeTune=tune){
+ if(songId){
+   const song=songs[songId],rows=song.bars.slice(page*4,page*4+4)
+   document.querySelector('small').textContent=['Jazz',song.name,rows[0].section].join(' · ')
+   $('progress').innerHTML=rows.map(row=>'<span>'+row.symbol.replace('Fsm7b5','F♯ø7')+'</span>').join('')
+   return
+ }
  heardLoop=index;heardTune=activeTune
  const detail=spot||(listening===2?'Backing only':melodyNames[activeTune])
  const progression=index===-3?charts[style].name:loops[index][0]
- const title=style===2&&jazzId!=='original'?'Jazz · '+jazzSets[jazzId].name:$('style').options[style].text
- document.querySelector('small').textContent=[title,progression,detail].join(' · ')
+ document.querySelector('small').textContent=[$('style').options[style].text,progression,detail].join(' · ')
  if(index===-3){
    const chart=charts[style],start=page*4%chart.degrees.length
    const labels=chart.degrees.slice(start,start+4).map((d,i)=>chordLabel(d,Number($('key').value),style,true)+chart.suffix[start+i])
@@ -1980,15 +2078,11 @@ $('style').onchange=()=>{
 function select(i,presetLoop,avoid){
  const old=$('loop').value
  style=i
- $('jazzOptions').hidden=i!==2
  $('guitarOptions').hidden=i!==5
  $('uprightOptions').hidden=![2,5,7].includes(i)
  $('pianoOptions').hidden=![2,6,7].includes(i)
- for(const name of Object.keys(bandParts)){
-   const part=bandParts[name][i]
-   $(name+'Options').hidden=!part
-   if(part)$(name+'Role').textContent=part==='both'?'Chords and melody':part==='keys'?'Chords':part==='bass'?'Bass line':'Melody'
- }
+ if(i!==2)songId=''
+ songControls()
  caption()
  $('loop').innerHTML=(charts[i]?'<option value="-3">'+charts[i].name+'</option>':'')+commonOptions
  $('loop').value=charts[i]?'-3':old==='-3'||!ctx?String(loops.length-1):old
@@ -1997,7 +2091,6 @@ function select(i,presetLoop,avoid){
  document.body.style.setProperty('--accent',styles[i].colors[0])
  document.body.style.setProperty('--glow',styles[i].glow)
  if(!manual){$('tempo').value=styles[i].bpm}
- if(i===2)jazzCaption()
  updatePool()
  chooseTune(Number($('melody').value),0,true)
  if(tune===avoid&&selection===-1){
@@ -2076,7 +2169,7 @@ function receive(now){
    }
    if(!slot)showLoop(loop,pass,spot,page,activeTune)
    if(!slot)Array.from($('progress').children).forEach((el,i)=>el.classList.toggle('on',i===c))
-   for(const e of events)effects.push({...e,time:time+(e.delay||0),c,angle:slot*tau/16+c*.53})
+   for(const e of events)effects.push({...e,time:time+(e.delay||0),c,angle:slot*tau/(cue?.steps||16)+c*.53})
  }
  while(effects.length&&effects[0].time<now-2)effects.shift()
  followBand(now)
@@ -2779,13 +2872,9 @@ const moods=[
 const pick=list=>list[Math.floor(Math.random()*list.length)]
 const moodSelect=$('mood')
 moodSelect.innerHTML='<option value="-1">Custom</option>'+moods.map((m,i)=>'<option value="'+i+'">'+m.name+'</option>').join('')
-function resolveJazz(choice){
- return choice==='auto'?pick(Object.keys(jazzSets).filter(id=>id!==jazzId)):choice
-}
 function applyMix(m,avoid){
  finishBeat()
- jazzId=m.style===2?m.jazzId??'original':'original'
- if(m.style===2)$('jazz').value=m.jazzAuto?'auto':jazzId
+ songId=m.style===2?m.songId||'':''
  playerId=m.playerId??'classic'
  $('scene').selectedIndex=m.scene
  $('rhythm').selectedIndex=m.rhythm
@@ -2794,7 +2883,8 @@ function applyMix(m,avoid){
  $('arrangement').value=m.arrangement
  $('warmth').value=m.heat
  $('key').value=String(m.key)
- $('tempo').value=m.bpm
+ jamTempo=m.bpm
+ $('tempo').value=songs[songId]?.bpm??m.bpm
  $('tempo').oninput()
  $('day').checked=m.day&&!reduce
  moodSelect.value=String(m.mood)
@@ -2802,11 +2892,8 @@ function applyMix(m,avoid){
 }
 function defaultMix(id,st,scene){
  const m=moods[id]
- const choice=st===2?$('jazz').value||'original':'original'
- const idJazz=resolveJazz(choice)
- const base=Math.round(styles[st].bpm*(m?.speed??1))
- return {jazzId:idJazz,jazzAuto:choice==='auto',playerId:nextPlayer(playerId),mood:id,style:st,scene,key:m?pick([-5,-3,0,2]):-5,
-   loop:charts[st]?-3:m?pick(m.loops):7,bpm:st===2?jazzTempo(idJazz,base):base,
+ return {playerId:nextPlayer(playerId),mood:id,style:st,scene,key:m?pick([-5,-3,0,2]):-5,
+   loop:charts[st]?-3:m?pick(m.loops):7,bpm:Math.round(styles[st].bpm*(m?.speed??1)),
    heat:m?.heat??75,rhythm:2,listen:0,melody:-1,
    arrangement:[0,2,3].includes(id)?'vary':'jam',day:!reduce}
 }
@@ -2821,6 +2908,13 @@ moodSelect.onchange=()=>{
  else applyMix(defaultMix(-1,style,$('scene').selectedIndex))
 }
 $('again').onclick=()=>{
+ if(songId){
+   $('song').value=songId==='quay'?'tram':'quay'
+   $('song').onchange()
+   $('panel').close()
+   if(!playing&&!$('play').disabled)$('play').click()
+   return
+ }
  const id=Number(moodSelect.value)
  const m=defaultMix(id,style,$('scene').selectedIndex)
  const choices=moods[id]?.loops||loops.map((_,i)=>i)
@@ -2864,7 +2958,7 @@ const storageKey='scm.favourites.v1'
 let saved=[]
 function validMix(m){
  const range=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b
- return m&&(m.jazzId===undefined||(typeof m.jazzId==='string'&&Object.hasOwn(jazzSets,m.jazzId)))&&
+ return m&&(m.songId===undefined||m.songId===''||(m.style===2&&typeof m.songId==='string'&&Object.hasOwn(songs,m.songId)))&&
    (m.playerId===undefined||(typeof m.playerId==='string'&&Object.hasOwn(players,m.playerId)))&&range(m.style,0,styles.length-1)&&range(m.scene,1,10)&&
    (range(m.loop,0,loops.length-1)||(m.loop===-3&&charts[m.style]))&&
    range(m.key,-5,6)&&range(m.bpm,60,190)&&range(m.heat,0,100)&&
@@ -2888,8 +2982,8 @@ function renderSaved(){
    const item=document.createElement('div'),load=document.createElement('button'),remove=document.createElement('button')
    item.className='savedItem'
    load.textContent=$('scene').options[m.scene].text+' · '+$('style').options[m.style].text+' · '+melodyNames[m.melody]+' · '+(m.loop===-3?charts[m.style].name:loops[m.loop][0])
-   if(m.style===2)load.textContent+=' · '+jazzSets[m.jazzId??'original'].name
-   load.textContent+=' · '+players[m.playerId??'classic'].name
+   if(m.songId)load.textContent=$('scene').options[m.scene].text+' · Jazz · '+songs[m.songId].name
+   else load.textContent+=' · '+players[m.playerId??'classic'].name
    load.onclick=()=>{applyMix(m);$('panel').close()}
    remove.textContent='×'
    remove.setAttribute('aria-label','Remove '+load.textContent)
@@ -2899,11 +2993,11 @@ function renderSaved(){
  })
 }
 $('save').onclick=()=>{
- const mix={style,jazzId:style===2?jazzId:'original',scene:sceneIndex(),key:Number($('key').value),bpm:Number($('tempo').value),
+ const mix={style,songId,scene:sceneIndex(),key:Number($('key').value),bpm:songId?jamTempo:Number($('tempo').value),
    rhythm:$('rhythm').selectedIndex,heat:Number($('warmth').value),listen:$('listen').selectedIndex,
    arrangement:$('arrangement').value,mood:Number(moodSelect.value),day:$('day').checked,
-   melody:heardTune,loop:heardLoop,playerId}
- if(saved.some(m=>Object.keys(mix).every(k=>(k==='playerId'?m[k]??'classic':k==='jazzId'?m[k]??'original':m[k])===mix[k]))){
+   melody:songId?tune:heardTune,loop:songId?currentLoop:heardLoop,playerId}
+ if(saved.some(m=>Object.keys(mix).every(k=>(k==='playerId'?m[k]??'classic':k==='songId'?m[k]??'':m[k])===mix[k]))){
    $('saveStatus').textContent='Already saved.'
    return
  }

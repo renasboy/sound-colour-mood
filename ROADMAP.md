@@ -83,9 +83,9 @@ The piano comparison was a clear win. Evaluate the nylon guitar before replacing
 
 The recorded nylon guitar won. Listen to the new instruments independently against 2.7 before making the choices permanent. Check cold page loads on mobile networks and first play on phones. Revisit delivery size before adding further recordings.
 
-## 2.9.0 — Six Jazz arrangements
+## 2.10.0 — Two independent Jazz scores
 
-Listen to the five alternatives with a fixed melody and Daylight in G. Keep Original at 112 BPM as the reference. Check whether the rhythm section makes each performance recognisable before extending this to other genres. Preserve Swing. Review the electric bass attack separately.
+The 2.9 arrangements sounded too similar. Compare the first eight bars of each new song with the original Jazz jam, then listen through the piano sections and endings. Decide whether either piece deserves a permanent place. Keep Swing as it is.
 
 ## Next priorities
 

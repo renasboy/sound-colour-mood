@@ -1,46 +1,53 @@
 const assert=require('node:assert/strict')
-const score=require('node:fs').readFileSync('src/score.js','utf8')
-new Function('assert',score+`
-const ids=Object.keys(jazzSets)
-assert.equal(ids.length,6)
-const fingerprints={keys:new Set(),bass:new Set(),drums:new Set()}
-let reference
-for(const id of ids){
- const clock=Array.from({length:16},(_,i)=>onset(2,i,id))
- assert(clock.every((v,i)=>v>=i&&v<i+1))
- const lead=[],at={keys:[],bass:[],drums:[]}
- for(let b=0;b<16;b++){
-   const alt=b%8>=4
-   const drums=drumBar(2,b,alt,id)
-   for(let s=0;s<16;s++){
-     const notes=pattern(2,b,s,-5,7,drums,true,alt,false,b,1,b,players.classic,null,id)
-     for(const e of notes){
-       assert(Number.isFinite(e.n+e.length+e.gain)&&e.length>0&&e.gain>0)
-       if(e.part==='fill')lead.push([b,s,e.n,e.length])
-       if(e.part==='bass')assert(e.n>=26&&e.n<=64)
-       if(e.part==='keys')assert(e.n>=36&&e.n<=90)
-       if(['hat','kick','snare'].includes(e.part)&&!e.ghostStroke)at.drums.push([b,s,e.part])
+const html=require('node:fs').readFileSync('index.html','utf8')
+const script=html.split('<script>')[1].split('// Screen wake lock')[0]
+const controls={tempo:92,warmth:75,pianoSound:'full',bassSound:'sampled',kit:'sampled',trumpetSound:'sampled',clarinetSound:'sampled'}
+const document={getElementById:id=>({value:controls[id]||'sampled'})}
+const param={setValueAtTime(){},linearRampToValueAtTime(){}}
+const node=()=>({gain:param,frequency:param,playbackRate:{value:1},connect(to){return to},
+ start(t){assert(Number.isFinite(t)&&this.buffer);this.at=t},
+ stop(t){assert(t>this.at)}})
+const mock={currentTime:0,createGain:node,createBiquadFilter:node,createBufferSource:node,
+ createBuffer:(c,n,r)=>({duration:n/r,copyToChannel(){}})}
+new Function('assert','document','controls','mock','node',script+`
+ctx=mock
+bus=node()
+loadKit()
+loadPiano()
+loadUpright()
+loadBand()
+for(const [id,song] of Object.entries(songs)){
+ songId=id
+ controls.tempo=song.bpm
+ bar=slot=0
+ next=.065
+ visuals.length=0
+ const duration=song.steps*15/song.bpm
+ assert.equal(song.bars.length,48)
+ for(let b=0;b<48;b++){
+   const row=song.bars[b]
+   for(const e of row.line)assert(e.at>=0&&e.at+e.length<=song.steps)
+   for(let s=0;s<song.steps;s++){
+     for(const e of songEvents(id,b,s)){
+       assert(Number.isFinite(e.gain+e.n+e.length)&&e.length>0)
+       const note=prepareNote(e,15/song.bpm)
+       if(e.part==='fill'){
+         const bank=row.voice==='piano'?pianoBank:bandBanks.get(row.voice)
+         assert(bank.some(t=>t.buffer===note.buffer))
+       }
      }
-     for(const part of ['keys','bass'])if(notes.some(e=>e.part===part))at[part].push([b,s])
    }
  }
- if(id==='original'){
-   reference=lead
-   assert.equal(at.keys.length,48)
-   assert.equal(at.bass.length,56)
- }
- assert.deepEqual(lead,reference)
- for(const part of Object.keys(at))fingerprints[part].add(JSON.stringify(at[part]))
- console.log(id,at.bass.length,at.keys.length)
+ schedule(.065+48*duration+.001)
+ const downbeats=visuals.filter(e=>e.slot===0)
+ assert.equal(downbeats.length,49)
+ downbeats.forEach((v,i)=>{
+   assert(Math.abs(v.time-(.065+i*duration))<1e-8)
+   assert.equal(v.cue.position,i%48)
+   assert.equal(v.cue.steps,song.steps)
+   assert.equal(v.c,i%4)
+   assert.equal(v.page,Math.floor(i%48/4))
+ })
+ assert.equal(visuals.at(-1).cue.position,0)
 }
-for(const set of Object.values(fingerprints))assert.equal(set.size,6)
-for(const id of ids)for(const key of [-5,6])for(let loop=0;loop<loops.length;loop++){
- for(let b=0;b<8;b++){
-   const d=drumBar(2,b,b>=4,id)
-   for(let s=0;s<16;s++){
-     const events=pattern(2,b,s,key,loop,d,true,b>=4,false,b,3,b,players.velvet,null,id)
-     for(const e of events)assert(Number.isFinite(e.n+e.length+e.gain))
-   }
- }
-}
-`)(assert)
+`)(assert,document,controls,mock,node)

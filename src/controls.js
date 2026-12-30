@@ -85,35 +85,40 @@ $('panel').onclick=e=>{
 $('arrangement').onchange=()=>{
  document.querySelector('small').textContent=playing?'Change on next bar':$('arrangement').value==='classic'?'Original':$('arrangement').value==='jam'?'Jam':'Variations'
 }
-$('jazz').innerHTML=Object.entries(jazzSets).map(([id,set])=>'<option value="'+id+'">'+set.name+'</option>').join('')+'<option value="auto">Auto</option>'
-$('jazz').value='original'
-function jazzCaption(){
- const set=jazzSets[jazzId]
- const auto=$('jazz').value==='auto'
- $('jazzHelp').textContent=(auto?set.name+' · ':'')+$('tempo').value+' BPM · '+set.description+
-   (auto?' Another like this picks a different arrangement.':'')
+function songControls(){
+ const song=songs[songId]
+ $('songOptions').hidden=style!==2
+ $('song').value=songId
+ $('jamOptions').hidden=!!song
+ $('songHelp').textContent=song?song.description:'The original Jazz player. Choose a melody and pattern under More.'
+ for(const name of Object.keys(bandParts)){
+   const part=song?(name===song.lead?'fill':null):bandParts[name][style]
+   $(name+'Options').hidden=!part
+   if(part)$(name+'Role').textContent=part==='both'?'Chords and melody':part==='keys'?'Chords':part==='bass'?'Bass line':'Melody'
+ }
 }
-$('jazz').onchange=()=>{
- if(style!==2)return
+$('song').onchange=()=>{
+ const id=$('song').value
+ if(style!==2||id===songId)return
  finishBeat()
- jazzId=resolveJazz($('jazz').value)
- const base=Math.round(112*(moods[Number(moodSelect.value)]?.speed??1))
- $('tempo').value=jazzTempo(jazzId,base)
- // Retain the current lead, player and progression for a direct comparison.
- // Refresh the future Auto choices without replacing the sounding melody.
- const current=tune
- updatePool()
- tune=current
- jazzCaption()
+ if(!songId)jamTempo=Number($('tempo').value)
+ songId=id
+ $('tempo').value=songs[id]?.bpm??jamTempo
+ songControls()
  chords()
 }
 let heardLoop=7,heardTune=5
 function showLoop(index,pass=$('arrangement').value==='classic'?-1:0,spot,page=0,activeTune=tune){
+ if(songId){
+   const song=songs[songId],rows=song.bars.slice(page*4,page*4+4)
+   document.querySelector('small').textContent=['Jazz',song.name,rows[0].section].join(' · ')
+   $('progress').innerHTML=rows.map(row=>'<span>'+row.symbol.replace('Fsm7b5','F♯ø7')+'</span>').join('')
+   return
+ }
  heardLoop=index;heardTune=activeTune
  const detail=spot||(listening===2?'Backing only':melodyNames[activeTune])
  const progression=index===-3?charts[style].name:loops[index][0]
- const title=style===2&&jazzId!=='original'?'Jazz · '+jazzSets[jazzId].name:$('style').options[style].text
- document.querySelector('small').textContent=[title,progression,detail].join(' · ')
+ document.querySelector('small').textContent=[$('style').options[style].text,progression,detail].join(' · ')
  if(index===-3){
    const chart=charts[style],start=page*4%chart.degrees.length
    const labels=chart.degrees.slice(start,start+4).map((d,i)=>chordLabel(d,Number($('key').value),style,true)+chart.suffix[start+i])
@@ -144,15 +149,11 @@ $('style').onchange=()=>{
 function select(i,presetLoop,avoid){
  const old=$('loop').value
  style=i
- $('jazzOptions').hidden=i!==2
  $('guitarOptions').hidden=i!==5
  $('uprightOptions').hidden=![2,5,7].includes(i)
  $('pianoOptions').hidden=![2,6,7].includes(i)
- for(const name of Object.keys(bandParts)){
-   const part=bandParts[name][i]
-   $(name+'Options').hidden=!part
-   if(part)$(name+'Role').textContent=part==='both'?'Chords and melody':part==='keys'?'Chords':part==='bass'?'Bass line':'Melody'
- }
+ if(i!==2)songId=''
+ songControls()
  caption()
  $('loop').innerHTML=(charts[i]?'<option value="-3">'+charts[i].name+'</option>':'')+commonOptions
  $('loop').value=charts[i]?'-3':old==='-3'||!ctx?String(loops.length-1):old
@@ -161,7 +162,6 @@ function select(i,presetLoop,avoid){
  document.body.style.setProperty('--accent',styles[i].colors[0])
  document.body.style.setProperty('--glow',styles[i].glow)
  if(!manual){$('tempo').value=styles[i].bpm}
- if(i===2)jazzCaption()
  updatePool()
  chooseTune(Number($('melody').value),0,true)
  if(tune===avoid&&selection===-1){

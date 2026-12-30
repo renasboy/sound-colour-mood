@@ -23,9 +23,9 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 - Warmth shapes the keys and lead with filtering, room sound and tails. Preserve the centred bass and kick. The owner liked the 1.1 sound. The owner liked the 1.2 acoustic instruments and the repetition in Drum and Bass. Favourites are references. Continue improving every style, including electronic ones. Use the full product name or the rings alone. Avoid initials. Keep scene arrows stationary across title changes. Avoid adding another effects panel.
 - The disco dancers got a laugh. Keep that playfulness. Skyline windows should light independently. Visual events follow the audible clock, even though notes are scheduled ahead.
 
-## 2.9 Jazz arrangements
+## 2.10 Jazz songs
 
-Preserve the 2.8.1 Jazz in G reference (10fa252). Original uses the existing parts. The five alternatives in score.js change the drum grid, bass movement, piano placement, voicing, tempo and swing. Keep the requested harmony and lead independent. Use jazzId for the resolved choice, separate from the hidden Jam and Variations control. Old favourites default to original. Test with Custom, Jazz, Daylight and a fixed melody. Compare Late Night with Downtown before expanding to other genres. The owner likes Swing as it is.
+The owner heard the 2.9 arrangements as the same song at different speeds. Retire that selector and preserve the original jam engine from 10fa252. A recognisable new piece needs an independent melody, harmony and form. The two trials in src/songs.js bypass the shared pool. The waltz has twelve sixteenths per bar. Both use the same instrument banks, audio clock and visual event queue as the jam. Keep their stable songId values for favourites. Older arrangements fall back to the original jam with saved tempo. Check recognition by ear before expanding the catalogue.
 
 ## 2.8 listening round
 

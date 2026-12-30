@@ -66,7 +66,7 @@ function receive(now){
    }
    if(!slot)showLoop(loop,pass,spot,page,activeTune)
    if(!slot)Array.from($('progress').children).forEach((el,i)=>el.classList.toggle('on',i===c))
-   for(const e of events)effects.push({...e,time:time+(e.delay||0),c,angle:slot*tau/16+c*.53})
+   for(const e of events)effects.push({...e,time:time+(e.delay||0),c,angle:slot*tau/(cue?.steps||16)+c*.53})
  }
  while(effects.length&&effects[0].time<now-2)effects.shift()
  followBand(now)
