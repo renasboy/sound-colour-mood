@@ -23,6 +23,12 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 - Warmth shapes the keys and lead with filtering, room sound and tails. Preserve the centred bass and kick. The owner liked the 1.1 sound. The owner liked the 1.2 acoustic instruments and the repetition in Drum and Bass. Favourites are references. Continue improving every style, including electronic ones. Use the full product name or the rings alone. Avoid initials. Keep scene arrows stationary across title changes. Avoid adding another effects panel.
 - The disco dancers got a laugh. Keep that playfulness. Skyline windows should light independently. Visual events follow the audible clock, even though notes are scheduled ahead.
 
+## 2.2 decisions
+
+- Choose a profile for each new performance. Another like this excludes the current profile. Keep the profile steady through pattern, scene and melody changes. The six profile IDs in score.js are persistent. Missing IDs use classic for pre-2.2 favourites. Do not repurpose these IDs.
+- The profile is applied through voicing, timing, note envelopes, articulation and placement. Keep kick and bass centred. Finish the outgoing beat before changing profiles.
+- During full-band Jam or Variations the scheduler tracks the last two lead notes. At bars 8, 40 and 68 of a 96-bar transport cycle, a recent call can trigger one bar of keyboard, bass and drum responses. Original and isolated parts bypass this. The events follow the same visual queue. Preserve the existing transition speed and avoid adding controls.
+
 ## 2.1 decisions
 
 - Keep Mood, Style, Scene, Volume and Favourites up front. Another like this keeps the mood, style, scene, key and volume, starts playback and picks a different Auto lead. It changes the progression where possible and retains the special charts for Funk, Swing and Bossa Nova.

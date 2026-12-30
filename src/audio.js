@@ -1,7 +1,11 @@
 let listening=0
 let jam=false,alt=false
 let vary=true,drums,reshuffle=false
+const leadHistory=[]
+let bandReply=null
 function choose(requested){
+ leadHistory.length=0
+ bandReply=null
  chosen=requested
  origin=bar
  currentLoop=chosen
@@ -166,12 +170,17 @@ function schedule(until){
      const rhythm=$('rhythm').selectedIndex
      alt=rhythm===1||(rhythm===2&&Math.floor(bar/4)%2===1)
      drums=drumBar(style,bar-origin,alt)
+     bandReply=vary&&listening===0&&!(jam&&spotlight(bar))?replyFor(bar,leadHistory):null
    }
    const localBar=bar-origin
-   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart,players[playerId])
+   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart,players[playerId],bandReply)
    const evolving=vary&&selection===-1&&listening===0&&!(jam&&spotlight(bar))
    const mix=evolving?shapeBand(band,section*16+bar-tuneStart,slot):band
    const events=listening===0?mix:band.filter(e=>(e.part==='fill')===(listening===1))
+   for(const e of events)if(e.part==='fill'){
+     leadHistory.push({bar,n:e.n})
+     if(leadHistory.length>2)leadHistory.shift()
+   }
    // Prepare the entire hit before assigning times. A cold cache must
    // never split a chord or leave the artwork on the old clock.
    const notes=events.map(e=>prepareNote(e,unit))

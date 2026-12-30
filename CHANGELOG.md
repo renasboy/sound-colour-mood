@@ -1,5 +1,10 @@
 # Release history
 
+## 2.2.0
+
+- Added six performance profiles. Another like this changes the playing profile and favourites restore it. Older favourites keep the Classic profile.
+- Added occasional one-bar musical responses between lead, keyboard, bass and percussion. No additional settings or changes to transition duration.
+
 ## 2.1.0
 
 - Simplified Settings and added Another like this. Kept favourites compatible and added local volume and wake preferences with a reset.

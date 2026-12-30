@@ -132,9 +132,9 @@ footer{backdrop-filter:blur(16px)}
 <p id="prefStatus" role="status"></p>
 
 <details><summary>How to play</summary>
-<p>Sound Colour Mood · 2.1.0<br>Music you can watch. Colours you can hear.</p>
+<p>Sound Colour Mood · 2.2.0<br>Music you can watch. Colours you can hear.</p>
 <p>Choose a mood, then tap Done and Play. Surprise me starts a new mix right away.</p>
-<p>Choose Another like this for new music in the same style and scene. Auto melody lets the artwork follow the band’s intensity. Watch for three rings when the opening melody returns.</p>
+<p>Another like this keeps the mood, style and scene, with a different melody and playing profile. Favourites remember the profile. Listen for occasional replies between the lead, keys, bass and drums. Auto melody lets the artwork follow the band’s intensity. Watch for three rings when the opening melody returns.</p>
 <p>Tap the artwork to make it bloom, ripple or sparkle. Swipe or use the arrows to change scenes without changing the music.</p>
 <p>Use ⛶ to hide the controls. Double-tap or press Escape to bring them back.</p>
 <p>The music and artwork run in your browser. Favourites and preferences stay on this device.</p></details>
@@ -578,9 +578,38 @@ function voiceChord(notes,comp,s,bar){
  if(comp==='upper'&&s>0&&notes.length>2)return notes.slice(1)
  return notes
 }
+// A one-bar answer to a recent lead. Keep the beat, exchange the lead
+// for two keyboard notes, then let bass and percussion end the phrase.
+function replyFor(clock,history){
+ if(![7,39,67].includes(clock%96)||history.length<2)return null
+ const [first,last]=history
+ if(clock-first.bar>2||clock-last.bar>1)return null
+ const rising=last.n>=first.n
+ return {rising,at:clock%96===39?3:2,span:last.n===first.n?1:2}
+}
+function answerPhrase(events,s,tones,key,root,third,reply){
+ const out=events.filter(e=>e.part!=='fill'&&e.part!=='keys'&&(e.part!=='bass'||s<10))
+ const step=reply.rising?1:-1
+ if(s===reply.at||s===6){
+   const start=step>0?0:reply.span
+   const index=s===6?start+step*reply.span:start
+   out.push({part:'keys',n:tones[index]+key,length:s===6?2.45:1.55,gain:s===6?.21:.175})
+ }
+ for(const e of out)if(e.part==='bass')e.length=Math.min(e.length,10-s)
+ if(s===10||s===12){
+   const offset=s===12?0:reply.rising?7:third
+   out.push({part:'bass',n:root+offset,length:s===10?1.65:2.6,gain:.46})
+ }
+ if(s===14){
+   const hit=out.find(e=>e.part==='snare'||e.part==='hat')
+   if(hit)return out.map(e=>e===hit?{...e,gain:e.gain*1.16}:e)
+   out.push({part:'snare',n:0,length:.48,gain:.105,ghostStroke:true})
+ }
+ return out
+}
 // A sixteenth-note grid. Swing delays alternate sixteenths in hip-hop,
 // and the second eighth of each beat in jazz.
-function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=false,jam=false,clockBar=bar,melody=0,melodyBar=bar,profile=players.classic){
+function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=false,jam=false,clockBar=bar,melody=0,melodyBar=bar,profile=players.classic,reply=null){
  const pass=Math.floor(bar/4)%4
  const chart=loop===-3?charts[style]:null
  const degrees=chart?chart.degrees:loops[loop][1]
@@ -634,11 +663,13 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
  if(profile.comp==='offbeat')for(const e of events){
    if(e.part==='keys')e.gain*=s%4===0?.85:1.06
  }
- const played=jam?jamEvents(events,spotlight(clockBar),s,tones,key,root,third):events
+ const solo=jam&&spotlight(clockBar)
+ const played=solo?jamEvents(events,solo,s,tones,key,root,third):
+   reply?answerPhrase(events,s,tones,key,root,third,reply):events
  if(style>=9)for(const e of played){
    if(e.part==='bass'){e.n=lowerBass(e.n);e.gain*=1.1}
    if(e.part==='keys'||e.part==='fill'){
-     if(e.n>=56)e.n-=12
+     if(e.n>=56||(reply&&e.part==='keys'))e.n-=12
      e.gain*=.68
    }
  }
@@ -754,7 +785,11 @@ function sample(part,n,style,voice=0,stroke='normal',limit=Infinity){
 let listening=0
 let jam=false,alt=false
 let vary=true,drums,reshuffle=false
+const leadHistory=[]
+let bandReply=null
 function choose(requested){
+ leadHistory.length=0
+ bandReply=null
  chosen=requested
  origin=bar
  currentLoop=chosen
@@ -919,12 +954,17 @@ function schedule(until){
      const rhythm=$('rhythm').selectedIndex
      alt=rhythm===1||(rhythm===2&&Math.floor(bar/4)%2===1)
      drums=drumBar(style,bar-origin,alt)
+     bandReply=vary&&listening===0&&!(jam&&spotlight(bar))?replyFor(bar,leadHistory):null
    }
    const localBar=bar-origin
-   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart,players[playerId])
+   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart,players[playerId],bandReply)
    const evolving=vary&&selection===-1&&listening===0&&!(jam&&spotlight(bar))
    const mix=evolving?shapeBand(band,section*16+bar-tuneStart,slot):band
    const events=listening===0?mix:band.filter(e=>(e.part==='fill')===(listening===1))
+   for(const e of events)if(e.part==='fill'){
+     leadHistory.push({bar,n:e.n})
+     if(leadHistory.length>2)leadHistory.shift()
+   }
    // Prepare the entire hit before assigning times. A cold cache must
    // never split a chord or leave the artwork on the old clock.
    const notes=events.map(e=>prepareNote(e,unit))

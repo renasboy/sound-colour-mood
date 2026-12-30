@@ -53,6 +53,10 @@ All ten scenes follow the long musical form. The opening and reprise share a thr
 
 The owner selected five primary controls. Another like this, local preferences, cleaner fullscreen, beat-aligned handoffs and a distinct lead voice for each style are implemented. The single-file publishing workflow remains unchanged.
 
+## 2.2.0 — Performance identity and conversation
+
+Six playing profiles, favourite recall and occasional musical exchanges are ready for listening. Try two mixes in the same style, save both and compare after reload. Check whether the replies feel natural after repeated listening.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.

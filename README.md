@@ -6,6 +6,12 @@ Press **Play** to hear a small virtual band and see each instrument move the art
 
 Six moods draw on eleven styles and ten scenes. Use **Another like this** for a fresh melody in the same mood, style and scene. It starts playback and returns the melody to Auto. Use **More** for Melody, Pattern, screen wake when supported, help and resetting preferences. A favourite remembers the mix. The musicians can still play it differently next time.
 
+## Hear a different performance
+
+**Another like this** also changes the band's playing profile. It shapes attack, note length, accompaniment, hi-hats and stereo width. The profile stays with the mix through scene and melody changes. Favourites list the profile and restore it along with the saved melody and progression. They do not replay exact drum hits or the Auto rotation.
+
+In a full-band performance, listen for a brief keyboard answer to the lead, followed by bass and a drum accent. The players leave space for these exchanges only when the lead has just given them a phrase to answer.
+
 ## Watch a musical cycle
 
 Leave **Melody** on **Auto · 16 bars**. New mixes use the full band and alternate rhythms every four bars. The scenes follow the rhythm section over 96 bars. Three rings appear during the first four bars and return at bar 81 if the same melody comes back. With Jazz at 112 BPM and a fixed progression, look for them again around 2:51. Reduced motion disables these effects.
