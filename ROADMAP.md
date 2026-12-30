@@ -17,6 +17,10 @@ Implemented for feedback. Garden petals follow melody notes, grass moves with ba
 
 Liquid Paint uses fewer pixels and draws curves directly. Compare on a phone during busy music and after rotating. Check that other scenes regain their usual sharpness. Disco, Skyline, Harbour, Tropical Island, Living Sketchbook and Orbit now have new visual details. Feedback on the first three upgraded environments was positive.
 
+## 1.6.0 — First story events and mobile rendering
+
+The owner confirmed smoother Liquid Paint playback. Other scenes now cap artwork density on high-DPI phones. Test the new limits on devices. Tropical Island has moving coconut palms and a solitary dolphin. Harbour, Skyline and Cosmos have occasional visits or sky events. Disco highlights real Jam solos. Events pause with the audio, restart on scene entry and respect reduced motion.
+
 ## Next priorities
 
 1. **Give longer sessions a visual arc.** Explore subtle changes tied to musical sections and occasional solos. Avoid forced scene changes and constant spectacle.

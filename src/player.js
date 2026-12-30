@@ -103,6 +103,7 @@ function draw(ms){
  const t=reduce?0:now,palette=styles[style].colors
  const r=Math.min(w*.33,h*.34),pulse=reduce?0:effects.reduce((p,e)=>e.part==='kick'?Math.max(p,Math.exp(-9*(now-e.time))):p,0)
  const scene=sceneIndex()
+ visit(scene,now)
  if((scene===8)!==paintMode)resize()
  g.clearRect(0,0,w,h);g.save();g.translate(w/2,h/2)
  g.globalCompositeOperation='lighter'

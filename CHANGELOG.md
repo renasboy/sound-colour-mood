@@ -1,5 +1,11 @@
 # Release history
 
+## 1.6.0
+
+- Limited high-density canvas work across scenes. Kept text at native resolution.
+- Reworked Tropical Island with bending palms, fruit and a single breaching dolphin.
+- Added occasional events in Harbour, Skyline and Cosmos, plus Jam solo lighting in Disco.
+
 ## 1.5.0
 
 - Reduced Liquid Paint pixel count and allocations. Scene changes restore normal resolution.
