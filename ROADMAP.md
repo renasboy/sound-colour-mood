@@ -49,10 +49,14 @@ All worlds now have individual canvas limits and reuse still frames before Play 
 
 All ten scenes follow the long musical form. The opening and reprise share a three-ring motif. Check visibility and performance on the host. Keep scene changes under listener control.
 
+## 2.1.0 — Simpler settings and playing together
+
+The owner selected five primary controls. Another like this, local preferences, cleaner fullscreen, beat-aligned handoffs and a distinct lead voice for each style are implemented. The single-file publishing workflow remains unchanged.
+
 ## Next priorities
 
-1. **Keep improving the band.** Compare drum articulation, bass character, phrasing and balance at matched volume. Include electronic styles. Listen again to Funk, Bossa Nova and Swing. Keep rhythm recognisable and solos rare.
-2. **Review with listeners.** Ask which mix they returned to, what they touched first and when it became tiring. Use feedback to decide whether to add worlds or refine existing ones.
+1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.
+2. Check that first-time listeners can find their next mix and return to favourites. Ask what they would like to hear again.
 
 ## Check with each release
 

@@ -1,5 +1,11 @@
 # Release history
 
+## 2.1.0
+
+- Simplified Settings and added Another like this. Kept favourites compatible and added local volume and wake preferences with a reset.
+- Added a beat-aligned changeover with a short harmonic crossfade. Fullscreen fades controls away and shows the exit hint once per page visit.
+- Gave all eleven styles individual lead colours while keeping the score and self-contained website.
+
 ## 2.0.0
 
 - All ten worlds build and settle with the 96-bar Auto arrangement. Three rings appear at the opening and again when the same melody returns. No new controls or changes to the musical score.

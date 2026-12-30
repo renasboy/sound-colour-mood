@@ -132,7 +132,7 @@ footer{backdrop-filter:blur(16px)}
 <p id="prefStatus" role="status"></p>
 
 <details><summary>How to play</summary>
-<p>Sound Colour Mood · 2.0.0<br>Music you can watch. Colours you can hear.</p>
+<p>Sound Colour Mood · 2.1.0<br>Music you can watch. Colours you can hear.</p>
 <p>Choose a mood, then tap Done and Play. Surprise me starts a new mix right away.</p>
 <p>Choose Another like this for new music in the same style and scene. Auto melody lets the artwork follow the band’s intensity. Watch for three rings when the opening melody returns.</p>
 <p>Tap the artwork to make it bloom, ripple or sparkle. Swipe or use the arrows to change scenes without changing the music.</p>
@@ -622,6 +622,21 @@ const bassTone=[
  [1.45,.29,.12,.11], null, [1.72,.31,.14,.12], null,
  [1.9,.34,.14,.21], [.48,.24,.08,.16], [.4,.22,.06,.12]
 ]
+// Lead colours in style order. Harmonics 2–4, brightness decay,
+// modulation depth and attack time. The score still supplies the phrase.
+const leadTone=[
+ [.26,.15,.06,2,0,.009],   // Reggae organ
+ [.10,.04,0,10,.23,.012],  // Hip-hop electric keys
+ [.19,.07,.02,8,.13,.008], // Jazz tine
+ [.34,.19,.09,18,.08,.004],// Funk clavinet
+ [.26,.09,.04,4,.06,.021], // Soul reed
+ [.30,.12,.04,14,0,.006],  // Bossa nylon
+ [.16,.24,.07,5,.12,.012], // Blues harmonica
+ [.31,.17,.08,6,.05,.016], // Swing brass
+ [.16,.09,.12,9,.24,.006], // Disco pluck
+ [.08,.12,.03,8,.32,.01],  // Jungle mallet
+ [.12,.06,.02,4,.17,.018]  // Drum and bass pad
+]
 function sample(part,n,style,voice=0,stroke='normal',limit=Infinity){
  const duration={kick:.46,snare:.22,hat:stroke==='loose'?.18:.088,bass:1.75,keys:1.8,fill:voice?1.9:.75}[part]
  const data=new Float32Array(Math.ceil(Math.min(duration,limit)*rate))
@@ -638,6 +653,9 @@ function sample(part,n,style,voice=0,stroke='normal',limit=Infinity){
  const shortKeys=style===0||style===8
  const softKeys=style===1||style===4
  const fall=voice?[0,2.1,8,2.8,4.4,3.2,6.1,2.4,8.5,3.5,2.7][voice]:0
+ const [second,third,fourth,brightness,mod,attack]=leadTone[style]
+ const leadGain=1/Math.sqrt(1+second*second+third*third+fourth*fourth)
+ const leadDecay=voice?fall:style===3?14:6
  let prev=0
  for(let i=0;i<data.length;i++){
    const t=i/rate,x=tau*f*t,noise=noisy?Math.random()*2-1:0
@@ -690,10 +708,12 @@ function sample(part,n,style,voice=0,stroke='normal',limit=Infinity){
      if(style===3)y=(.54*Math.sin(x)+.45*Math.sin(2*x)+.32*Math.sin(4*x)+.12*high)*Math.exp(-32*t)
      if(style>=9)y=Math.sin(x+.2*Math.sin(2*x))*Math.exp(-2*t)
      break
-    case 'fill':
-     if(voice)y=(Math.sin(x)+.16*Math.sin(2*x)*Math.exp(-5*t))*Math.exp(-fall*t)
-     else if(style===3)y=Math.tanh(1.6*Math.sin(x)+.48*Math.sin(2*x))*Math.exp(-14*t)
-     else y=Math.sin(x+.35*Math.sin(3*x)*Math.exp(-13*t))*Math.exp(-6*t)
+    case 'fill':{
+     const bright=Math.exp(-brightness*t)
+     const core=Math.sin(x+mod*bright*Math.sin(2*x))
+     const colour=second*Math.sin(2*x)+third*Math.sin(3*x)+fourth*Math.sin(4*x)
+     y=leadGain*(core+bright*colour)*Math.exp(-leadDecay*t)*Math.min(1,t/attack)
+    }
      break
    }
    data[i]=y*Math.min(1,t/(part==='bass'?.013:.003),(duration-t)/.03)

@@ -4,17 +4,17 @@
 
 Press **Play** to hear a small virtual band and see each instrument move the artwork. Pick a mood in Settings or try **Surprise me**. Tap the scene to interact with it, then swipe or use the arrows to change worlds while the band keeps playing.
 
-Six moods draw on eleven styles and ten scenes. Open Settings to explore the chords, melodies and rhythms or save a favourite. A favourite remembers the mix. The musicians can still play it differently next time.
+Six moods draw on eleven styles and ten scenes. Use **Another like this** for a fresh melody in the same mood, style and scene. It starts playback and returns the melody to Auto. Use **More** for Melody, Pattern, screen wake when supported, help and resetting preferences. A favourite remembers the mix. The musicians can still play it differently next time.
 
 ## Watch a musical cycle
 
-Choose **Auto · 16 bars**, **Full band** and **Variations** or **Jam**. The scenes follow the rhythm section over 96 bars. Three rings appear during the first four bars and return at bar 81 if the same melody comes back. With Jazz at 112 BPM and a fixed progression, look for them again around 2:51. Reduced motion disables these effects.
+Leave **Melody** on **Auto · 16 bars**. New mixes use the full band and alternate rhythms every four bars. The scenes follow the rhythm section over 96 bars. Three rings appear during the first four bars and return at bar 81 if the same melody comes back. With Jazz at 112 BPM and a fixed progression, look for them again around 2:51. Reduced motion disables these effects.
 
 ## Run or publish
 
 Open `index.html` in a modern browser. For hosting, serve just that file over HTTPS. No install, server code, build on the host or external assets are needed. Fullscreen and keeping the display awake depend on the browser and device. Double-tap or press Escape to leave the immersive view.
 
-The player generates sound and graphics locally. It stores favourites in this browser under `scm.favourites.v1`. There are no accounts, analytics or uploads in the player. Clearing site data removes favourites.
+The player generates sound and graphics locally. It stores favourites in this browser under `scm.favourites.v1`. Volume and the screen wake choice use `scm.preferences.v1`. Reset preferences leaves favourites intact. There are no accounts, analytics or uploads in the player. Clearing site data removes favourites.
 
 ## Develop
 

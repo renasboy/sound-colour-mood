@@ -23,6 +23,14 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 - Warmth shapes the keys and lead with filtering, room sound and tails. Preserve the centred bass and kick. The owner liked the 1.1 sound. The owner liked the 1.2 acoustic instruments and the repetition in Drum and Bass. Favourites are references. Continue improving every style, including electronic ones. Use the full product name or the rings alone. Avoid initials. Keep scene arrows stationary across title changes. Avoid adding another effects panel.
 - The disco dancers got a laugh. Keep that playfulness. Skyline windows should light independently. Visual events follow the audible clock, even though notes are scheduled ahead.
 
+## 2.1 decisions
+
+- Keep Mood, Style, Scene, Volume and Favourites up front. Another like this keeps the mood, style, scene, key and volume, starts playback and picks a different Auto lead. It changes the progression where possible and retains the special charts for Funk, Swing and Bossa Nova.
+- More contains Melody, Pattern, screen wake when available, full help and a preference reset. Tour, Surprise pattern and New mix were removed. The main Surprise me action still changes moods.
+- First visit uses Custom, Jazz, Musical Garden, 30% volume, G, Daylight, 112 BPM, 75% warmth, Jam and Auto. Full band and alternating grooves are fixed for new presets. Respect reduced motion. Moods select warmth, key, arrangement, pattern and the style tempo multiplier.
+- Only volume and wake are remembered across visits. Reset preferences leaves favourites intact. Restore older favourites with their original hidden settings, including isolated parts. Another like this returns to the full band.
+- During playback finishBeat schedules outgoing material before applyMix changes the transport. Drums turn over at the beat, while harmony overlaps briefly. No continuous tempo matching. Compare the same named melody across styles to hear the synthetic lead colours.
+
 ## Version 2.0 timing
 
 The scheduler attaches arrangementCue to downbeats for Full band, Auto and either Jam or Variations. receive consumes it on the audio clock. followBand interpolates the existing hat dynamics, which track the rhythm section, and marks the actual opening theme on its return. Switching scenes keeps the musical position. Scene stories still run on their own visit clocks. Preserve reduced motion and single-file deployment.

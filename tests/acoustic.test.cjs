@@ -14,3 +14,15 @@ for(const style of [2,5,6,7]){
   }
  }
 }
+
+// A fixed melody should carry a different colour in every style without
+// a large step in level when switching bands.
+const voices=new Set()
+for(let style=0;style<11;style++){
+ const wave=sample('fill',60,style,5)
+ assert(wave.every(v=>Number.isFinite(v)&&Math.abs(v)<1.9))
+ const level=rms(wave.subarray(480,2400))
+ assert(level>.44&&level<.68)
+ voices.add(wave.slice(240,260).join(','))
+}
+assert.equal(voices.size,11)
