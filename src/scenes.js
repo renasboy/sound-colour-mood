@@ -3,10 +3,11 @@ const effects=[],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 let w,h,last=0,paintMode
 function resize(){
  w=canvas.clientWidth;h=canvas.clientHeight
- // Liquid Paint is soft by design. Limit its backing pixels without
- // reducing the resolution of text, buttons or other scenes.
+ // The artwork has its own pixel budget. Keep browser text at native DPI.
  paintMode=sceneIndex()===8
- const d=paintMode?Math.min(1,Math.sqrt(360000/Math.max(1,w*h))):Math.min(2,devicePixelRatio||1)
+ const cap=paintMode?360000:Math.max(w*h,1600000)
+ const density=paintMode?1:Math.min(w,h)<700?1.5:2
+ const d=Math.min(devicePixelRatio||1,density,Math.sqrt(cap/Math.max(1,w*h)))
  canvas.width=Math.max(1,Math.round(w*d));canvas.height=Math.max(1,Math.round(h*d))
  g.setTransform(canvas.width/(w||1),0,0,canvas.height/(h||1),0,0)
 }

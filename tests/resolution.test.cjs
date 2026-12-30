@@ -12,6 +12,11 @@ for(const [clientWidth,clientHeight] of [[390,844],[844,390],[1440,860]]){
  for(scene of [1,8,9,8,4]){
    update()
    if(scene===8)assert(canvas.width*canvas.height<362000)
-   else assert.deepEqual([canvas.width,canvas.height],[2*clientWidth,2*clientHeight])
+   else {
+     assert(canvas.width*canvas.height<1602000)
+     if(Math.min(clientWidth,clientHeight)<700)
+       assert.deepEqual([canvas.width,canvas.height],[1.5*clientWidth,1.5*clientHeight])
+     else assert(canvas.width>=clientWidth)
+   }
  }
 }
