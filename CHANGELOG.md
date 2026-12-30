@@ -1,5 +1,9 @@
 # Release history
 
+## 1.9.4
+
+- Extended rendering limits and idle-frame reuse to all ten scenes. Simplified Orbit contours, cached Skyline buildings and reduced per-frame allocations in Harbour, Ocean, Tropical Island and Living Sketchbook.
+
 ## 1.9.3
 
 - Reduced Cosmos and Disco rendering costs. Reuse the Cosmos sky, batch the asteroid belt and skip unchanged frames before first Play.

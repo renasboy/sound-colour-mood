@@ -1,15 +1,19 @@
 const canvas=document.querySelector('canvas'),g=canvas.getContext('2d')
 const effects=[],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
-let w,h,last=0,renderMode,idleFrame=0,cosmosSky=null
-const budgets={4:600000,5:540000,7:540000,8:360000}
+let w,h,last=0,renderMode,idleFrame=0,cosmosSky=null,city=null
+// Keep extra line detail for Harbour and Sketchbook. Values are maximum
+// backing pixels, independent of the text and control resolution.
+const budgets={1:650000,2:1100000,3:680000,4:600000,5:540000,
+               6:580000,7:540000,8:360000,9:580000,10:800000}
 function resize(){
  w=canvas.clientWidth;h=canvas.clientHeight
  // The artwork has its own pixel budget. Keep browser text at native DPI.
  idleFrame=0
  cosmosSky=null
+ city=null
  renderMode=sceneIndex()
  const paintMode=renderMode===8
- const cap=budgets[renderMode]||Math.max(w*h,1600000)
+ const cap=budgets[renderMode]||1600000
  const density=paintMode?1:Math.min(w,h)<700?1.5:2
  const d=Math.min(devicePixelRatio||1,density,Math.sqrt(cap/Math.max(1,w*h)))
  canvas.width=Math.max(1,Math.round(w*d));canvas.height=Math.max(1,Math.round(h*d))
@@ -56,6 +60,43 @@ function dot(x,y,r,color){
 function daylight(t){
  return $('day').checked&&!reduce?Math.sin(t*tau/240):0
 }
+// Cache the stationary architecture and group windows by pitch class.
+// Only groups with sounding notes need an extra pass.
+function buildCity(width,height){
+ const layerCanvas=document.createElement('canvas')
+ layerCanvas.width=canvas.width;layerCanvas.height=canvas.height
+ const ink=layerCanvas.getContext('2d')
+ ink.scale(canvas.width/w,canvas.height/h)
+ ink.translate(width,height)
+ const groups=Array.from({length:12},()=>[]),beacons=[]
+ for(let layer=0;layer<2;layer++){
+   const count=Math.max(10,Math.round(w/(layer?58:32))),bw=w/count
+   for(let j=0;j<count;j++){
+     const x=-width+j*bw,edge=Math.abs((x+bw*.5)/width)
+     const top=height*(.73-(.45+.7*Math.sin(31.7*j+layer)**2)*edge-(layer?0:.18))
+     ink.globalAlpha=1
+     ink.fillStyle=layer?'#0c1226':'#342b4c'
+     ink.fillRect(x,top,bw-1,height-top)
+     if(!layer)continue
+     if(j%3===0){
+       ink.fillRect(x+bw*.22,top-12,bw*.56,13)
+       ink.fillRect(x+bw*.5,top-36,2,30)
+       beacons.push([x+bw*.5+1,top-36])
+     }
+     const cols=Math.max(3,Math.floor(bw/10))
+     for(let row=0;top+row*11+12<height*.82;row++)for(let col=0;col<cols;col++){
+       const id=(j*10007+row*127+col*13)
+       const seed=Math.abs(Math.sin(id*43.2))
+       const win={id,seed,x:x+(col+.23)*bw/cols,y:top+7+row*11,
+         width:bw/cols*.53,color:id%7<3?'#ffd180':'#99deff'}
+       groups[id%12].push(win)
+       ink.fillStyle=win.color;ink.globalAlpha=seed<.24?.55:.04
+       ink.fillRect(win.x,win.y,win.width,5)
+     }
+   }
+ }
+ return {layerCanvas,groups,beacons}
+}
 function landscape(scene,t,now,palette){
  const energy=part=>reduce?0:effects.reduce((v,e)=>e.part===part&&now>=e.time?Math.max(v,Math.exp((e.time-now)*(part==='bass'?3:6))):v,0)
  const bass=energy('bass'),kick=energy('kick'),snare=energy('snare'),hat=energy('hat')
@@ -73,12 +114,12 @@ function landscape(scene,t,now,palette){
    g.globalAlpha=.72
    dot(x,y,height*(.18+.04*chord),daylight(t)<0?"#dceaff":palette[1])
    for(let j=0;j<4;j++){
-     const points=[]
-     for(let i=0;i<=120;i++){
-       const u=i/120
-       points.push([(2*u-1)*width,height*(.4+j*.045-.39*Math.abs(2*u-1)-.10*Math.sin(16*u+j)-.06*Math.sin(27*u-j))])
+     g.beginPath()
+     for(let i=0;i<=96;i++){
+       const u=i/96
+       g.lineTo((2*u-1)*width,height*(.4+j*.045-.39*Math.abs(2*u-1)-.10*Math.sin(16*u+j)-.06*Math.sin(27*u-j)))
      }
-     line(points,palette[j],.36)
+     g.strokeStyle=palette[j];g.globalAlpha=.36;g.stroke()
    }
    const crossing=story(19,31,116)
    if(crossing>=0){
@@ -103,12 +144,12 @@ function landscape(scene,t,now,palette){
    g.lineTo(pier+reach,lamp+tower*.15);g.fill()
    g.globalAlpha=.95;dot(pier,lamp,3+lead*2,'#fff6b8')
    for(let j=0;j<18;j++){
-     const points=[]
-     for(let i=0;i<=120;i++){
-       const u=i/120
-       points.push([(2*u-1)*width,height*(.47+j*.031)+Math.sin(20*u+t+j*.6)*(2+6*bass)])
+     g.beginPath()
+     for(let i=0;i<=96;i++){
+       const u=i/96
+       g.lineTo((2*u-1)*width,height*(.47+j*.031)+Math.sin(20*u+t+j*.6)*(2+6*bass))
      }
-     line(points,palette[j%4],.17+.18*kick)
+     g.strokeStyle=palette[j%4];g.globalAlpha=.17+.18*kick;g.stroke()
      g.globalAlpha=.55
      g.fillStyle='#ffe4b4';g.globalAlpha=.55-j*.027
      g.fillRect(pier+Math.sin(j*3+t)*6-5,height*(.47+j*.031),10+7*bass,1.8)
@@ -137,9 +178,12 @@ function landscape(scene,t,now,palette){
      if(e.part==='keys'&&now>=e.time)lights[e.n%12].push(e.time)
    }
    const moon=Math.min(w*.046,h*.074)
-   g.shadowColor='#ffe3ba';g.shadowBlur=22+16*lead
-   dot(width*.62,height*(-.65+.24*daylight(t)),moon,daylight(t)>.1?'#ffd482':'#ffebc5')
-   g.shadowBlur=0
+   const mx=width*.62,my=height*(-.65+.24*daylight(t))
+   const reach=moon+32+22*lead
+   const aura=g.createRadialGradient(mx,my,moon,mx,my,reach)
+   aura.addColorStop(0,'#ffe3ba73');aura.addColorStop(1,'#ffe3ba00')
+   dot(mx,my,reach,aura)
+   dot(mx,my,moon,daylight(t)>.1?'#ffd482':'#ffebc5')
    for(let j=0;j<125;j++){
      const x=width*Math.sin(j*73.9),y=height*(-.96+.96*((j*37)%127)/127)
      const flicker=j%3===0?snare:hat
@@ -163,34 +207,23 @@ function landscape(scene,t,now,palette){
    g.globalAlpha=.94
    dot(plane,altitude,1.6,'#fff4d7')
    dot(plane+6,altitude,1+hat,'#ff746f')
-   for(let layer=0;layer<2;layer++){
-     const count=Math.max(10,Math.round(w/(layer?58:32))),bw=w/count
-     for(let j=0;j<count;j++){
-       const x=-width+j*bw,edge=Math.abs((x+bw*.5)/width)
-       const top=height*(.73-(.45+.7*Math.sin(31.7*j+layer)**2)*edge-(layer?0:.18))
-       g.globalAlpha=1
-       g.fillStyle=layer?'#0c1226':'#342b4c'
-       g.fillRect(x,top,bw-1,height-top)
-       if(!layer)continue
-       if(j%3===0){
-         g.fillRect(x+bw*.22,top-12,bw*.56,13)
-         g.fillRect(x+bw*.5,top-36,2,30)
-         dot(x+bw*.5+1,top-36,1.8+kick,'#ff8469')
+   if(!city)city=buildCity(width,height)
+   g.globalAlpha=1
+   g.drawImage(city.layerCanvas,-width,-height,w,h)
+   for(const [x,y] of city.beacons)dot(x,y,1.8+kick,'#ff8469')
+   for(let pitch=0;pitch<12;pitch++){
+     if(!lights[pitch].length)continue
+     for(const win of city.groups[pitch]){
+       let lit=0
+       for(const event of lights[pitch]){
+         const age=now-event-win.seed*.72
+         if(age>0&&Math.sin(win.id+Math.floor(event*4))>.15)
+           lit=Math.max(lit,Math.min(1,age*8)*Math.exp(-age*(.8+win.seed)))
        }
-       const cols=Math.max(3,Math.floor(bw/10))
-       for(let row=0;top+row*11+12<height*.82;row++)for(let col=0;col<cols;col++){
-         const id=(j*10007+row*127+col*13)
-         const seed=Math.abs(Math.sin(id*43.2))
-         let lit=0
-         for(const event of lights[id%12]){
-           const age=now-event-seed*.72
-           if(age>0&&Math.sin(id+Math.floor(event*4))>.15)lit=Math.max(lit,Math.min(1,age*8)*Math.exp(-age*(.8+seed)))
-         }
-         const warm=id%7<3
-         g.fillStyle=warm?'#ffd180':'#99deff'
-         g.globalAlpha=Math.min(1,(seed<.24?.55:.04)+lit*.94)
-         g.fillRect(x+(col+.23)*bw/cols,top+7+row*11,bw/cols*.53,5)
-       }
+       if(lit<.01)continue
+       g.fillStyle=win.color
+       g.globalAlpha=Math.min(1,lit*.94/(win.seed<.24?.45:.96))
+       g.fillRect(win.x,win.y,win.width,5)
      }
    }
    // Two lanes cross a bridge below the apartment windows.
@@ -324,9 +357,9 @@ function world(scene,t,now,palette){
    if(fill)g.fill();else g.stroke()
  }
  function wave(y,amp,phase,color){
-   const points=[]
-   for(let j=0;j<=90;j++)points.push([w*j/90,y+amp*(sin(j*.097+phase)+.35*sin(.24*j+t))])
-   path([...points,[w,h],[0,h]],color,1,true)
+   g.beginPath()
+   for(let j=0;j<=90;j++)g.lineTo(w*j/90,y+amp*(sin(j*.097+phase)+.35*sin(.24*j+t)))
+   g.lineTo(w,h);g.lineTo(0,h);g.fillStyle=color;g.fill()
  }
  function specks(color){
    for(let i=0;i<100;i++){
@@ -660,11 +693,13 @@ function world(scene,t,now,palette){
  }else{
    sky('#726b78','#f6dfb0','#ffedcf')
    const ink='#342f46'
-   for(let j=1;j<25;j++)path([[0,j*h/24],[w,j*h/24]],'#57436820')
+   g.beginPath();g.strokeStyle='#57436820';g.lineWidth=1
+   for(let j=1;j<25;j++){g.moveTo(0,j*h/24);g.lineTo(w,j*h/24)}
+   g.stroke()
    for(let i=0;i<3;i++){
-     const points=[]
-     for(let j=0;j<=120;j++)points.push([w*j/120,h*(.56+.1*i+.075*sin(j*.07+i*4)) +sin(j*3)*1.3])
-     path(points,ink,1.8)
+     g.beginPath()
+     for(let j=0;j<=120;j++)g.lineTo(w*j/120,h*(.56+.1*i+.075*sin(j*.07+i*4))+sin(j*3)*1.3)
+     g.strokeStyle=ink;g.lineWidth=1.8;g.stroke()
    }
    // The cast watches the paper plane and waves as it passes.
    // The plane draws a heart and the cast follows it with their eyes.
@@ -698,9 +733,9 @@ function world(scene,t,now,palette){
      }
      path([[x+r*.5,y-r*.8],[x+r*.5,y-r*2],[x+r*1.2,y-r*1.6-lead*6]],ink,2)
    }
-   const inkLine=[]
-   for(let i=0;i<=100;i++)inkLine.push([w*i/100,h*.8+sin(i*.18+t)*size*(.017+.04*bass)])
-   path(inkLine,'#b04148',2)
+   g.beginPath()
+   for(let i=0;i<=100;i++)g.lineTo(w*i/100,h*.8+sin(i*.18+t)*size*(.017+.04*bass))
+   g.strokeStyle='#b04148';g.lineWidth=2;g.stroke()
  }
 }
 

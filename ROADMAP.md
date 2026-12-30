@@ -41,6 +41,10 @@ The owner reported a hitch on first Play after reload even after waiting, specif
 
 The owner confirmed the Garden improvement and identified Cosmos and Disco as the next two scenes with playback hitches. Compare fresh playback and returning to each scene on the affected device. Orbit was not the reported scene.
 
+## 1.9.4 — All-scene performance pass
+
+All worlds now have individual canvas limits and reuse still frames before Play and while paused. Check Orbit, Skyline and the water scenes on the original device, including returning to a scene, before adding new synchronisation effects.
+
 ## Next priorities
 
 1. **Give longer sessions a visual arc.** Explore subtle changes tied to musical sections and occasional solos. Avoid forced scene changes and constant spectacle.

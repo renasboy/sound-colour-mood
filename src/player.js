@@ -94,6 +94,11 @@ if(reduce){
  $('day').checked=false
  $('day').disabled=true
 }
+// Shared radial coordinates for Orbit contours and bass pulses.
+const circle=Array.from({length:121},(_,i)=>{
+ const a=tau*i/120
+ return {a,x:Math.cos(a),y:Math.sin(a)}
+})
 function draw(ms){
  requestAnimationFrame(draw)
  if(ms-last<(w<700?32:20))return
@@ -104,17 +109,15 @@ function draw(ms){
  const r=Math.min(w*.33,h*.34),pulse=reduce?0:effects.reduce((p,e)=>e.part==='kick'?Math.max(p,Math.exp(-9*(now-e.time))):p,0)
  const scene=sceneIndex()
  visit(scene,now)
- if(scene!==renderMode){
-   if(budgets[scene]||budgets[renderMode])resize()
-   else renderMode=scene
- }
+ if(scene!==renderMode)resize()
  // No audio clock before first Play. Keep a single still frame until
  // a resize, gesture, scene change or playback invalidates it.
- const still=(scene===5||scene===7||scene===4)&&!ctx&&!touches.length
+ const still=(!ctx||ctx.state==='suspended')&&!touches.length
    ?1+style*2+Number($('day').checked):0
  if(still&&idleFrame===still)return
  idleFrame=still
- if(scene!==4&&scene!==7)g.clearRect(0,0,w,h)
+ // Only Orbit and Harbour have transparent backgrounds.
+ if(scene<=2)g.clearRect(0,0,w,h)
  g.save();g.translate(w/2,h/2)
  g.globalCompositeOperation='lighter'
  if(scene>=5){world(scene,t,now,palette);g.restore();finishFrame(ms);return}
@@ -143,14 +146,13 @@ function draw(ms){
    g.globalAlpha=.42;g.strokeStyle=palette[ring*2];g.stroke()
  }
  // Layered, rotating contours around a quiet centre.
- for(let j=0;j<36;j++){
-   const k=j/36
-   g.strokeStyle=palette[Math.floor(k*4)];g.globalAlpha=.16
+ for(let j=0;j<20;j++){
+   const k=j/20
+   g.strokeStyle=palette[Math.floor(k*4)];g.globalAlpha=.26
    g.beginPath()
-   for(let i=0;i<=200;i++){
-     const a=tau*i/200
+   for(const {a,x,y} of circle){
      const radius=r*(.86+k*.34+.09*pulse+.12*Math.sin((5+style%3)*a+t*.63+k*4)+.065*Math.cos(3*a-t*.8+k*5))
-     g.lineTo(Math.cos(a)*radius,Math.sin(a)*radius)
+     g.lineTo(x*radius,y*radius)
    }
    g.stroke()
  }
@@ -161,14 +163,14 @@ function draw(ms){
  }
  if(!reduce)for(const e of effects){
    const age=now-e.time,a=e.angle
-   if(age<0)continue
+   if(age<0||age>=1.35)continue
    const color=palette[(e.n+e.c)%4]
    g.globalAlpha=Math.max(0,1-age/1.35)*.8
    if(e.part==='bass'){
      g.strokeStyle=color;g.beginPath()
-     for(let i=0;i<=160;i++){
-       const b=tau*i/160,d=r*(.91+.53*age+.055*Math.sin(6*b-age*8))
-       g.lineTo(Math.cos(b)*d,Math.sin(b)*d)
+     for(const {a,x,y} of circle){
+       const d=r*(.91+.53*age+.055*Math.sin(6*a-age*8))
+       g.lineTo(x*d,y*d)
      }
      g.stroke()
    }else if(e.part==='keys'){
