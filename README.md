@@ -30,6 +30,12 @@ In Jazz, open Settings → More → Piano. Start with Synthesised, switch to Rec
 
 The 15 soft piano notes come from [FreePats Upright Piano KW](https://github.com/freepats/upright-piano-KW/tree/570f6c60ed2eff67accad3b85d5b452e57a3ad28) ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The optional pack-piano.py rebuild trims and levels the recordings and measures pitch for transposition. The player generates the musical phrases locally.
 
+## Compare nylon guitar
+
+Select Bossa nova and open Settings → More → Nylon guitar. Recorded plays both chords and melody. Recorded chords only keeps the synthesised melody. Synthesised restores the 2.6.0 guitar.
+
+The 13 fingerpicked notes come from [Meta Open Sound](https://github.com/facebookincubator/Meta-open-sound/tree/a35af6ccc89efbb119778d41d12db03ecafb3889/systems/instruments/meta-nylon-guitar) ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The optional pack-guitar.py rebuild measures pitch, trims starts and levels the notes. No external files are required at playback.
+
 ## Watch a musical cycle
 
 Leave **Melody** on **Auto · 16 bars**. New mixes use the full band and alternate rhythms every four bars. The scenes follow the rhythm section over 96 bars. Three rings appear during the first four bars and return at bar 81 if the same melody comes back. With Jazz at 112 BPM and a fixed progression, look for them again around 2:51. Reduced motion disables these effects.

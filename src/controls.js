@@ -11,6 +11,7 @@ $('play').onclick=async()=>{
      loadKit()
      loadUpright()
      loadPiano()
+     loadGuitar()
      restart()
    }
    if(playing){clearInterval(timer);await ctx.suspend();playing=false}
@@ -119,6 +120,7 @@ $('style').onchange=()=>{
 function select(i,presetLoop,avoid){
  const old=$('loop').value
  style=i
+ $('guitarOptions').hidden=i!==5
  caption()
  $('loop').innerHTML=(charts[i]?'<option value="-3">'+charts[i].name+'</option>':'')+commonOptions
  $('loop').value=charts[i]?'-3':old==='-3'||!ctx?String(loops.length-1):old

@@ -1,5 +1,9 @@
 # Release history
 
+## 2.7.0
+
+- Added recorded fingerpicked nylon guitar to Bossa nova. Compare the chords and melody separately while the same performance continues. Other styles retain their 2.6 instruments.
+
 ## 2.6.0
 
 - Added recorded upright piano for Jazz, Blues and Swing. Jazz can use recordings for both the chords and melody or for the chords alone.

@@ -23,6 +23,10 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 - Warmth shapes the keys and lead with filtering, room sound and tails. Preserve the centred bass and kick. The owner liked the 1.1 sound. The owner liked the 1.2 acoustic instruments and the repetition in Drum and Bass. Favourites are references. Continue improving every style, including electronic ones. Use the full product name or the rings alone. Avoid initials. Keep scene arrows stationary across title changes. Avoid adding another effects panel.
 - The disco dancers got a laugh. Keep that playfulness. Skyline windows should light independently. Visual events follow the audible clock, even though notes are scheduled ahead.
 
+## 2.7 nylon guitar
+
+The owner strongly preferred the recorded piano. Keep 2.6.0 (0f4c56d) as the listening reference and try one instrument at a time. Only Bossa nova uses the recorded nylon guitar, with its comparison control shown for that style. Listen for chord balance, upper notes and whether the melody separates from the accompaniment. Check first play on phones as the embedded library grows.
+
 ## 2.6 piano comparison
 
 The owner heard a clear improvement from recorded drums but could barely distinguish the bass versions on headphones. Both sources reached the mixer in simulation. Keep the 2.5 bass choices fixed during piano comparisons. In Jazz compare Synthesised, Recorded chords only, then Recorded. The last switch replaces the Jazz tine melody. Preserve the Blues and Swing leads. Compare at normal volume and check startup on phones. Reassess the temporary instrument controls after listening.

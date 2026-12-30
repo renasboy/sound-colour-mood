@@ -143,6 +143,24 @@ function recordedPiano(part,n,style){
  if(part!=='keys'&&!(part==='fill'&&style===2&&mode==='full'))return null
  return pitchedTake(pianoBank,n)
 }
+let guitarBank=null
+function loadGuitar(){
+ try{
+   guitarBank=guitarPCM.map(([hz,encoded])=>({hz,buffer:pcmBuffer(encoded,16000,16384)}))
+ }catch{
+   guitarBank=null
+   $('guitarSound').disabled=true
+   $('guitarSound').value='synth'
+   $('guitarHelp').textContent='Recorded guitar unavailable. Playing synthesised guitar.'
+ }
+}
+function recordedGuitar(part,n,style){
+ if(!guitarBank||style!==5)return null
+ const mode=$('guitarSound').value
+ if(mode!=='full'&&mode!=='chords')return null
+ if(part!=='keys'&&!(part==='fill'&&mode==='full'))return null
+ return pitchedTake(guitarBank,n)
+}
 function pitchedTake(bank,n){
  const hz=440*2**((n-69)/12)
  // Nearest take in semitones, using measured pitch instead of file names.
@@ -203,8 +221,8 @@ function prepareNote(event,unit){
  const pitched=part==='keys'||part==='fill'
  const amount=pitched?warmth():0
  const tail=amount*spaces[style][1]*Math.min(1,unit/.125)
- const piano=pitched&&recordedPiano(part,n,style)
- if(piano)return {part,n,length,touch,gain,amount,tail,...piano,delay:event.delay||0}
+ const take=pitched&&(style===5?recordedGuitar(part,n,style):recordedPiano(part,n,style))
+ if(take)return {part,n,length,touch,gain,amount,tail,...take,delay:event.delay||0}
  const seconds=length*unit+tail
  // Cache only audible portions of long samples. Round up for reuse across
  // small tempo changes. Preserve the natural envelope of the full note.

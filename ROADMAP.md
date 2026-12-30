@@ -75,6 +75,10 @@ Recorded drums won the listening comparison. Evaluate the upright independently 
 
 The upright bass change was hard to hear. Compare the chords and melody separately in Jazz before expanding the sample bank. Check mobile startup and simplify the comparison controls after listening.
 
+## 2.7.0 — Bossa nova nylon guitar
+
+The piano comparison was a clear win. Evaluate the nylon guitar before replacing another instrument. Keep the current piano and drums as references. Check the effect of the growing page on mobile startup.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.
