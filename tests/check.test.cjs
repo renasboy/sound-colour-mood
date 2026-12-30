@@ -26,6 +26,12 @@ for(let b=0;b<192;b++)if(spotlight(b))breaks.push(b)
 assert.equal(breaks.length,10)
 assert(breaks.every((b,i)=>!i||b-breaks[i-1]>=16))
 for(style=0;style<11;style++){
+ for(const part of ["keys","bass","fill"]){
+  const touches=Array.from({length:64},(_,i)=>touchFor(part,style,Math.floor(i/16),i%16,.13))
+  assert(touches.every(v=>Math.abs(v)<=1))
+  assert(Math.min(...touches)<0&&Math.max(...touches)>0)
+ }
+ assert.equal(touchFor("kick",style,0,0,.76),0)
  for(const amount of [0,65,100]){
    value.value=amount;adjustRoom()
    assert.equal(wet.gain.value,spaces[style][0]*(amount/100)*1.6)

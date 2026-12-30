@@ -68,8 +68,20 @@ function seat(target,pan){
 function placeBand(){
  seats={keys:seat(melodic,-.18),fill:seat(melodic,.22),hat:seat(bus,.12)}
 }
+// Accents follow the groove and four-bar phrase. Give every note in a
+// chord the same touch, without extra random draws or timing changes.
+function touchFor(part,style,bar,slot,level){
+ const phrase=[.12,0,.18,-.16][bar%4]
+ const offbeat=style===0||style===3||style===5
+ const accent=slot%4===(offbeat?2:0)
+ if(part==='fill')return Math.max(-1,Math.min(1,(level-.13)*12+phrase+(accent?.25:-.12)))
+ if(part==='keys'||part==='bass')return phrase+(accent?.52:slot%2?-.7:-.32)
+ return 0
+}
 function sound(event,time,unit){
- const {part,n,gain,length}=event
+ const {part,n,length}=event
+ const touch=touchFor(part,style,bar,slot,event.gain)
+ const gain=event.gain*(1+touch*(style>=9&&part==='bass'?.025:.085))
  const variant=part==='snare'||part==='hat'?Math.floor(Math.random()*4):0
  const voice=part==='fill'?tune:0
  const id=[style,part,n,variant,voice].join('/')
@@ -90,7 +102,17 @@ function sound(event,time,unit){
  if(amount)env.gain.linearRampToValueAtTime(gain,time+.003+.014*amount)
  env.gain.setValueAtTime(gain,end-fade)
  env.gain.linearRampToValueAtTime(0,end)
- source.connect(env).connect(seats[part]||bus)
+ if(touch){
+   // Shape the attack only. Set the shelf above the fundamental so the
+   // sub bass stays stable while the upper harmonics speak more clearly.
+   const colour=ctx.createBiquadFilter()
+   colour.type='highshelf'
+   colour.frequency.value=440*2**((n-69)/12)*1.65
+   colour.gain.setValueAtTime(touch*(style>=9?4:3),time)
+   colour.gain.linearRampToValueAtTime(0,Math.min(end,time+.14))
+   source.connect(colour).connect(env)
+ }else source.connect(env)
+ env.connect(seats[part]||bus)
  source.start(time);source.stop(end)
 }
 function schedule(){

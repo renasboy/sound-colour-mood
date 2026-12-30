@@ -1,5 +1,10 @@
 # Release history
 
+## 1.3.0
+
+- Replaced the coloured lettering with a monochrome SCM wordmark and single-letter favicon.
+- Added rhythmic changes in attack brightness and level to chords, leads and bass across all styles. Added a brief third harmonic to Jungle and Drum and Bass bass attacks.
+
 ## 1.2.0
 
 - Drew the SCM initials as waves for the header and browser icon.

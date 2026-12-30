@@ -51,7 +51,7 @@ function sample(part,n,style,voice=0){
    if(style===3&&part==='bass')y=(Math.sin(x)+.38*Math.sin(2*x)+.22*Math.sin(4*x)*Math.exp(-25*t))*Math.exp(-3.2*t)
    if(style===5&&part==='snare')y=(Math.sin(3100*t)+.18*noise)*Math.exp(-60*t)
    if(style===7&&part==='hat')y=(high+.25*Math.sin(17400*t))*Math.exp(-26*t)
-   if(style>=9&&part==='bass')y=(Math.sin(x)+.22*Math.sin(2*x)+.06*Math.sin(3*x))*Math.exp(-.4*t)
+   if(style>=9&&part==='bass')y=(Math.sin(x)+.22*Math.sin(2*x)+(.06+.11*Math.exp(-24*t))*Math.sin(3*x))*Math.exp(-.4*t)
    if(style>=9&&part==='keys')y=Math.sin(x+.2*Math.sin(2*x))*Math.exp(-2*t)
    if(part==='fill'&&voice){
      const fall=[0,2.1,8,2.8,4.4,3.2,6.1,2.4,8.5,3.5,2.7][voice]
