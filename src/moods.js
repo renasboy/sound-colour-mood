@@ -10,8 +10,13 @@ const moods=[
 const pick=list=>list[Math.floor(Math.random()*list.length)]
 const moodSelect=$('mood')
 moodSelect.innerHTML='<option value="-1">Custom</option>'+moods.map((m,i)=>'<option value="'+i+'">'+m.name+'</option>').join('')
+function resolveJazz(choice){
+ return choice==='auto'?pick(Object.keys(jazzSets).filter(id=>id!==jazzId)):choice
+}
 function applyMix(m,avoid){
  finishBeat()
+ jazzId=m.style===2?m.jazzId??'original':'original'
+ if(m.style===2)$('jazz').value=m.jazzAuto?'auto':jazzId
  playerId=m.playerId??'classic'
  $('scene').selectedIndex=m.scene
  $('rhythm').selectedIndex=m.rhythm
@@ -28,8 +33,11 @@ function applyMix(m,avoid){
 }
 function defaultMix(id,st,scene){
  const m=moods[id]
- return {playerId:nextPlayer(playerId),mood:id,style:st,scene,key:m?pick([-5,-3,0,2]):-5,
-   loop:charts[st]?-3:m?pick(m.loops):7,bpm:Math.round(styles[st].bpm*(m?.speed??1)),
+ const choice=st===2?$('jazz').value||'original':'original'
+ const idJazz=resolveJazz(choice)
+ const base=Math.round(styles[st].bpm*(m?.speed??1))
+ return {jazzId:idJazz,jazzAuto:choice==='auto',playerId:nextPlayer(playerId),mood:id,style:st,scene,key:m?pick([-5,-3,0,2]):-5,
+   loop:charts[st]?-3:m?pick(m.loops):7,bpm:st===2?jazzTempo(idJazz,base):base,
    heat:m?.heat??75,rhythm:2,listen:0,melody:-1,
    arrangement:[0,2,3].includes(id)?'vary':'jam',day:!reduce}
 }
@@ -87,7 +95,8 @@ const storageKey='scm.favourites.v1'
 let saved=[]
 function validMix(m){
  const range=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b
- return m&&(m.playerId===undefined||(typeof m.playerId==='string'&&Object.hasOwn(players,m.playerId)))&&range(m.style,0,styles.length-1)&&range(m.scene,1,10)&&
+ return m&&(m.jazzId===undefined||(typeof m.jazzId==='string'&&Object.hasOwn(jazzSets,m.jazzId)))&&
+   (m.playerId===undefined||(typeof m.playerId==='string'&&Object.hasOwn(players,m.playerId)))&&range(m.style,0,styles.length-1)&&range(m.scene,1,10)&&
    (range(m.loop,0,loops.length-1)||(m.loop===-3&&charts[m.style]))&&
    range(m.key,-5,6)&&range(m.bpm,60,190)&&range(m.heat,0,100)&&
    range(m.melody,0,melodyNames.length-1)&&range(m.rhythm,0,2)&&range(m.listen,0,2)&&
@@ -110,6 +119,7 @@ function renderSaved(){
    const item=document.createElement('div'),load=document.createElement('button'),remove=document.createElement('button')
    item.className='savedItem'
    load.textContent=$('scene').options[m.scene].text+' · '+$('style').options[m.style].text+' · '+melodyNames[m.melody]+' · '+(m.loop===-3?charts[m.style].name:loops[m.loop][0])
+   if(m.style===2)load.textContent+=' · '+jazzSets[m.jazzId??'original'].name
    load.textContent+=' · '+players[m.playerId??'classic'].name
    load.onclick=()=>{applyMix(m);$('panel').close()}
    remove.textContent='×'
@@ -120,11 +130,11 @@ function renderSaved(){
  })
 }
 $('save').onclick=()=>{
- const mix={style,scene:sceneIndex(),key:Number($('key').value),bpm:Number($('tempo').value),
+ const mix={style,jazzId:style===2?jazzId:'original',scene:sceneIndex(),key:Number($('key').value),bpm:Number($('tempo').value),
    rhythm:$('rhythm').selectedIndex,heat:Number($('warmth').value),listen:$('listen').selectedIndex,
    arrangement:$('arrangement').value,mood:Number(moodSelect.value),day:$('day').checked,
    melody:heardTune,loop:heardLoop,playerId}
- if(saved.some(m=>Object.keys(mix).every(k=>(k==='playerId'?m[k]??'classic':m[k])===mix[k]))){
+ if(saved.some(m=>Object.keys(mix).every(k=>(k==='playerId'?m[k]??'classic':k==='jazzId'?m[k]??'original':m[k])===mix[k]))){
    $('saveStatus').textContent='Already saved.'
    return
  }

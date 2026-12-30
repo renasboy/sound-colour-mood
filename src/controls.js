@@ -85,12 +85,35 @@ $('panel').onclick=e=>{
 $('arrangement').onchange=()=>{
  document.querySelector('small').textContent=playing?'Change on next bar':$('arrangement').value==='classic'?'Original':$('arrangement').value==='jam'?'Jam':'Variations'
 }
+$('jazz').innerHTML=Object.entries(jazzSets).map(([id,set])=>'<option value="'+id+'">'+set.name+'</option>').join('')+'<option value="auto">Auto</option>'
+$('jazz').value='original'
+function jazzCaption(){
+ const set=jazzSets[jazzId]
+ const auto=$('jazz').value==='auto'
+ $('jazzHelp').textContent=(auto?set.name+' · ':'')+$('tempo').value+' BPM · '+set.description+
+   (auto?' Another like this picks a different arrangement.':'')
+}
+$('jazz').onchange=()=>{
+ if(style!==2)return
+ finishBeat()
+ jazzId=resolveJazz($('jazz').value)
+ const base=Math.round(112*(moods[Number(moodSelect.value)]?.speed??1))
+ $('tempo').value=jazzTempo(jazzId,base)
+ // Retain the current lead, player and progression for a direct comparison.
+ // Refresh the future Auto choices without replacing the sounding melody.
+ const current=tune
+ updatePool()
+ tune=current
+ jazzCaption()
+ chords()
+}
 let heardLoop=7,heardTune=5
 function showLoop(index,pass=$('arrangement').value==='classic'?-1:0,spot,page=0,activeTune=tune){
  heardLoop=index;heardTune=activeTune
  const detail=spot||(listening===2?'Backing only':melodyNames[activeTune])
  const progression=index===-3?charts[style].name:loops[index][0]
- document.querySelector('small').textContent=[$('style').options[style].text,progression,detail].join(' · ')
+ const title=style===2&&jazzId!=='original'?'Jazz · '+jazzSets[jazzId].name:$('style').options[style].text
+ document.querySelector('small').textContent=[title,progression,detail].join(' · ')
  if(index===-3){
    const chart=charts[style],start=page*4%chart.degrees.length
    const labels=chart.degrees.slice(start,start+4).map((d,i)=>chordLabel(d,Number($('key').value),style,true)+chart.suffix[start+i])
@@ -121,6 +144,7 @@ $('style').onchange=()=>{
 function select(i,presetLoop,avoid){
  const old=$('loop').value
  style=i
+ $('jazzOptions').hidden=i!==2
  $('guitarOptions').hidden=i!==5
  $('uprightOptions').hidden=![2,5,7].includes(i)
  $('pianoOptions').hidden=![2,6,7].includes(i)
@@ -137,6 +161,7 @@ function select(i,presetLoop,avoid){
  document.body.style.setProperty('--accent',styles[i].colors[0])
  document.body.style.setProperty('--glow',styles[i].glow)
  if(!manual){$('tempo').value=styles[i].bpm}
+ if(i===2)jazzCaption()
  updatePool()
  chooseTune(Number($('melody').value),0,true)
  if(tune===avoid&&selection===-1){

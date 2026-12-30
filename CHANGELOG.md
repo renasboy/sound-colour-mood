@@ -1,5 +1,10 @@
 # Release history
 
+## 2.9.0
+
+- Added Late Night, Coffee House, Downtown, Blue Room and Sunday Morning to Jazz. Original remains the default.
+- Switch arrangements while playing or choose Auto for fresh arrangements with Another like this. Favourites store the resolved choice and older saves retain Original.
+
 ## 2.8.1
 
 - Renamed the five 2.7 sound options to Synthesised. Playback is unchanged.

@@ -6,6 +6,21 @@ Press **Play** to hear a small virtual band and see each instrument move the art
 
 Six moods draw on eleven styles and ten scenes. Use **Another like this** for a fresh melody in the same mood, style and scene. It starts playback and returns the melody to Auto. Use **More** for Melody, Pattern, screen wake when supported, help and resetting preferences. A favourite remembers the mix. The musicians can still play it differently next time.
 
+## Hear six Jazz arrangements
+
+Select Jazz and use Arrangement just below Style. For a direct comparison, choose Custom, then lock Pattern to Daylight and Melody to Original under More. Switching arrangements restarts the phrase with a different rhythm section. The instruments, melody choice and harmony stay in place.
+
+| Arrangement | Custom BPM | Listen for |
+|---|---:|---|
+| Original | 112 | The familiar Jazz in G groove |
+| Late Night | 72 | Space around long piano chords |
+| Coffee House | 100 | Two bass notes per bar and short piano answers |
+| Downtown | 146 | A quick walk into the next chord and an active ride |
+| Blue Room | 88 | A shuffle with chromatic bass pickups |
+| Sunday Morning | 94 | Nearly straight eighths and rolled piano chords |
+
+Auto picks an arrangement when selected and changes it with Another like this. A manual selection stays fixed across new Jazz mixes. Favourites recall the actual arrangement. Earlier Jazz favourites play Original.
+
 ## Hear a different performance
 
 **Another like this** also changes the band's playing profile. It shapes attack, note length, accompaniment, hi-hats and stereo width. The profile stays with the mix through scene and melody changes. Favourites list the profile and restore it along with the saved melody and progression. They do not replay exact drum hits or the Auto rotation.

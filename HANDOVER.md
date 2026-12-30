@@ -23,6 +23,10 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 - Warmth shapes the keys and lead with filtering, room sound and tails. Preserve the centred bass and kick. The owner liked the 1.1 sound. The owner liked the 1.2 acoustic instruments and the repetition in Drum and Bass. Favourites are references. Continue improving every style, including electronic ones. Use the full product name or the rings alone. Avoid initials. Keep scene arrows stationary across title changes. Avoid adding another effects panel.
 - The disco dancers got a laugh. Keep that playfulness. Skyline windows should light independently. Visual events follow the audible clock, even though notes are scheduled ahead.
 
+## 2.9 Jazz arrangements
+
+Preserve the 2.8.1 Jazz in G reference (10fa252). Original uses the existing parts. The five alternatives in score.js change the drum grid, bass movement, piano placement, voicing, tempo and swing. Keep the requested harmony and lead independent. Use jazzId for the resolved choice, separate from the hidden Jam and Variations control. Old favourites default to original. Test with Custom, Jazz, Daylight and a fixed melody. Compare Late Night with Downtown before expanding to other genres. The owner likes Swing as it is.
+
 ## 2.8 listening round
 
 The owner preferred fully recorded nylon guitar and asked to evaluate four instrument families together. The 2.7 baseline is 69513b3. The README maps the five comparison switches to styles. Keep previous winners fixed. Test Soul for the independent piano, clarinet and bass choices, then Blues for guitar and Swing for trumpet. The Synthesised switch affects one instrument only. Check Funk chord levels, fast lead attacks, held bass notes, phone startup and switching under animation load. The owner prefers recorded Swing trumpet and Blues guitar. Recorded electric bass can sound rough. Keep the 2.8 Jazz in G and Swing arrangements as listening references.

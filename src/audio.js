@@ -315,11 +315,11 @@ function schedule(until){
      jam=$('arrangement').value==='jam'&&listening===0
      const rhythm=$('rhythm').selectedIndex
      alt=rhythm===1||(rhythm===2&&Math.floor(bar/4)%2===1)
-     drums=drumBar(style,bar-origin,alt)
+     drums=drumBar(style,bar-origin,alt,jazzId)
      bandReply=vary&&listening===0&&!(jam&&spotlight(bar))?replyFor(bar,leadHistory):null
    }
    const localBar=bar-origin
-   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart,players[playerId],bandReply)
+   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart,players[playerId],bandReply,jazzId)
    const evolving=vary&&selection===-1&&listening===0&&!(jam&&spotlight(bar))
    const mix=evolving?shapeBand(band,section*16+bar-tuneStart,slot):band
    const events=listening===0?mix:band.filter(e=>(e.part==='fill')===(listening===1))
@@ -331,7 +331,7 @@ function schedule(until){
    // never split a chord or leave the artwork on the old clock.
    const notes=events.map(e=>prepareNote(e,unit))
    if(next<ctx.currentTime+.012)next=ctx.currentTime+.012
-   const time=next+(onset(style,slot)-slot)*unit
+   const time=next+(onset(style,slot,jazzId)-slot)*unit
    for(const note of notes)playNote(note,time+note.delay,unit)
    if(events.length||slot===0)visuals.push({time,events,tune,cue:slot===0?arrangementCue(unit):null,c:localBar%4,slot,page:Math.floor(localBar/4),loop:currentLoop,spot:jam&&spotlight(bar),pass:vary?Math.floor(localBar/4)%4:-1})
    next+=unit

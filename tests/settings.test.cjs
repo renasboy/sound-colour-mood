@@ -36,10 +36,25 @@ $('again').onclick()
 assert.notEqual(playerId,before)
 const legacy={...defaultMix(-1,2,5),melody:5}
 delete legacy.playerId
+delete legacy.jazzId
+assert(!validMix({...legacy,jazzId:'constructor'}))
+assert(!validMix({...legacy,jazzId:'auto'}))
+$('jazz').value='late'
+const late=defaultMix(-1,2,5)
+assert.equal(late.bpm,72)
+applyMix(late)
+assert.equal(jazzId,'late')
+$('jazz').value='auto'
+const auto=defaultMix(-1,2,5)
+assert.notEqual(auto.jazzId,'late')
+applyMix(auto)
+assert.equal($('jazz').value,'auto')
+assert.notEqual(defaultMix(-1,2,5).jazzId,auto.jazzId)
 assert(validMix(legacy))
 assert(!validMix({...legacy,playerId:'constructor'}))
 const remembered={...legacy,playerId:playerId}
 applyMix(legacy)
+assert.equal(jazzId,'original')
 assert.equal(playerId,'classic')
 applyMix(JSON.parse(JSON.stringify(remembered)))
 assert.equal(playerId,remembered.playerId)
