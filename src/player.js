@@ -110,6 +110,17 @@ function draw(ms){
  if(scene>=5){world(scene,t,now,palette);g.restore();finishFrame(ms);return}
  if(scene!==1)landscape(scene,t,now,palette)
  if(scene===2||scene===3||scene===4){g.restore();finishFrame(ms);return}
+ const alignment=story(12,16,96)
+ if(alignment>=0){
+   const open=Math.sin(Math.PI*alignment)**2
+   for(let i=0;i<12;i++){
+     const a=tau*i/12+t*.24,d=r*(.18+.58*open)
+     g.save();g.rotate(a);g.globalAlpha=.6*open
+     g.strokeStyle=palette[i%4];g.beginPath()
+     g.ellipse(d/2,0,d*.5,d*.13,0,0,tau);g.stroke()
+     dot(d,0,r*(.022+.014*pulse),palette[i%4]);g.restore()
+   }
+ }
  // Counter-rotating geometry leaves the outer contours readable.
  for(let ring=0;ring<2;ring++){
    const sides=6+style%3

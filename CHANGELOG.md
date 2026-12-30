@@ -1,5 +1,10 @@
 # Release history
 
+## 1.7.0
+
+- Added a second Skyline track with opposing train services and staggered departures.
+- Added butterflies, a passing ray, an unfolding orbital flower, a paint whirlpool and a paper plane drawing a heart.
+
 ## 1.6.0
 
 - Limited high-density canvas work across scenes. Kept text at native resolution.
