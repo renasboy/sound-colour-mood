@@ -143,10 +143,10 @@ function playNote(note,time,unit){
  env.connect(seats[part]||bus)
  source.start(time);source.stop(end)
 }
-function schedule(){
+function schedule(until){
  const unit=15/Number($('tempo').value)
  if(next<ctx.currentTime-.05)next=ctx.currentTime+.03
- while(next<ctx.currentTime+.14){
+ while(next<(until??ctx.currentTime+.14)){
 
    // Apply a new pattern on the next downbeat, preserving the drum clock.
    if(slot===0){
@@ -176,16 +176,61 @@ function schedule(){
    if(++slot===16){slot=0;bar++}
  }
 }
+// Complete the current beat on the old clock. Keep one extra beat of
+// harmony for the crossfade, while the drum and bass buses trade places.
+let handoff=0,bandStart=0
+function finishBeat(){
+ handoff=0
+ if(!ctx||!playing||ctx.state!=='running')return
+ const now=ctx.currentTime,unit=15/Number($('tempo').value)
+ if(bandStart>now){
+   // During a pending switch only the last choice should be heard.
+   handoff=bandStart
+   return
+ }
+ if(next<now-.05)next=now+.03
+ handoff=next+((4-slot%4)%4)*unit
+ if(handoff<now+.065)handoff+=4*unit
+ schedule(handoff+4*unit-.001)
+}
+function fadeOut(node,now,start,end){
+ const gain=node.gain
+ if(gain.cancelAndHoldAtTime)gain.cancelAndHoldAtTime(start)
+ else{
+   const level=gain.value
+   gain.cancelScheduledValues(now)
+   gain.setValueAtTime(level,start)
+ }
+ gain.linearRampToValueAtTime(0,end)
+}
 function restart(){
  if(!ctx)return
- if(bus)bus.gain.setTargetAtTime(0,ctx.currentTime,.009)
- if(melodic)melodic.gain.setTargetAtTime(0,ctx.currentTime,.009)
+ const now=ctx.currentTime
+ const mixing=playing&&handoff>0
+ const start=mixing?Math.max(handoff,now+.025):now+.065
+ const overlap=Math.min(.68,60/Number($('tempo').value))
+ if(bus){
+   const discard=!mixing||bandStart>now
+   if(discard){
+     fadeOut(bus,now,now,now+.012)
+     fadeOut(melodic,now,now,now+.012)
+   }else{
+     fadeOut(bus,now,Math.max(now,start-.09),start)
+     fadeOut(melodic,now,Math.max(now,start-.2),start+overlap)
+   }
+ }
  bus=ctx.createGain();bus.connect(master)
  melodic=ctx.createGain()
  melodic.connect(toneFilter)
+ if(mixing){
+   bus.gain.setValueAtTime(.8,start)
+   bus.gain.linearRampToValueAtTime(1,start+.12)
+   melodic.gain.setValueAtTime(.28,start)
+   melodic.gain.linearRampToValueAtTime(1,start+overlap)
+ }
  placeBand()
  adjustRoom()
- slot=bar=0;beginCycle(0);next=ctx.currentTime+.065
+ slot=bar=0;beginCycle(0);next=bandStart=start;handoff=0
  visuals.length=0;effects.length=0;heardCue=null
  if(playing)schedule()
 }

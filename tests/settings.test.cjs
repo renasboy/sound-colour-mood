@@ -11,6 +11,7 @@ const run=new Function('document','localStorage','assert',script.slice(0,script.
 const reduce=false,awake=$('awake'),playing=false,style=2,heardLoop=7,heardTune=5
 function sceneIndex(){return 5}
 function syncScreen(){}
+function finishBeat(){}
 $('volume').oninput=()=>{}
 $('play').disabled=true
 $('tempo').oninput=()=>{}

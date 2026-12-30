@@ -11,6 +11,7 @@ const pick=list=>list[Math.floor(Math.random()*list.length)]
 const moodSelect=$('mood')
 moodSelect.innerHTML='<option value="-1">Custom</option>'+moods.map((m,i)=>'<option value="'+i+'">'+m.name+'</option>').join('')
 function applyMix(m,avoid){
+ finishBeat()
  $('scene').selectedIndex=m.scene
  $('rhythm').selectedIndex=m.rhythm
  $('listen').selectedIndex=m.listen
