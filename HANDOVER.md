@@ -1,5 +1,7 @@
 # Continuing Sound Colour Mood
 
+See [the roadmap](ROADMAP.md) for current priorities and what is waiting for listener feedback.
+
 ## Start here in a new chat
 
 Read this document and the latest commits on main. Check the working tree for local changes. Run the tests before editing. The deployed copy may lag behind GitHub. Ask which version someone heard when reporting a musical problem. The current version appears under Settings → How to play.

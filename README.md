@@ -24,4 +24,4 @@ node build.mjs --check
 
 Commit the sources and rebuilt `index.html` together. The check fails if they differ. No npm dependencies are required. The archived experiments are independent of this build.
 
-[Release history](CHANGELOG.md)
+[Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md)

@@ -212,16 +212,37 @@ function world(scene,t,now,palette){
    }
    g.globalAlpha=1
  }
+ // Recent melody notes have their own paths, even when they overlap.
+ function trails(draw){
+   if(reduce)return
+   for(const e of effects){
+     const age=now-e.time
+     if(e.part!=='fill'||age<0||age>=1.8)continue
+     const f=age/1.8
+     g.globalAlpha=Math.min(1,f*12)*(1-f*f)
+     draw(f,e.n,palette[e.n%4])
+   }
+   g.globalAlpha=1
+ }
+ function halo(x,y,r,color){
+   const light=g.createRadialGradient(x,y,0,x,y,r)
+   light.addColorStop(0,color);light.addColorStop(1,color.slice(0,7)+'00')
+   dot(x,y,r,light)
+ }
  if(scene===5){
    sky('#0c1631','#21485a','#718e78')
    specks('#fff4ab')
+   halo(w*.77,h*.39,size*.38,'#ffd79455')
+   dot(w*.77,h*.39,size*.065,'#fff2c7')
+   wave(.58*h,size*.07,t*.05,'#375f65')
+   wave(.65*h,size*.06,t*.09+2,'#265159')
    wave(.71*h,22,t*.16,'#19454b')
    wave(.81*h,29,t*.23+3,'#10323b')
    const count=Math.min(17,Math.max(7,Math.floor(w/76)))
    const scale=Math.min(size*.102,w/count*.78)
    for(let i=0;i<count;i++){
      const x=(i+.5)*w/count,active=power('keys',i+1)
-     const y=h*(.46+.17*sin(17*i+1))-(bass+active)*scale*.2
+     const y=h*(.525+.135*sin(17*i+1))-(bass+active)*scale*.2
      const sway=scale*.36*sin(t*.65+i),tip=x+sway
      const radius=scale*(.52+.16*cos(i*12)+.19*active)
      g.strokeStyle='#7dbb89';g.lineWidth=3;g.beginPath();g.moveTo(x,h)
@@ -234,7 +255,26 @@ function world(scene,t,now,palette){
      }
      dot(tip,y,radius*(.41+.09*beat),'#763839')
      dot(tip,y,radius*.26,'#ffde84')
+     for(let k=0;k<8;k++)dot(tip+cos(k*tau/8)*radius*.33,y+sin(k*tau/8)*radius*.33,radius*.037,'#ffda88')
+     if(active>.1)halo(tip,y,radius*1.6,'#ffeaa34a')
    }
+   // Backlit grass anchors the stems and bends with bass notes.
+   for(let i=0;i<72;i++){
+     const x=i*w/71,l=h*(.08+.16*sin(47*i)**2)
+     const lean=l*(.22*sin(t*.71+i*.32)+.14*bass)
+     g.fillStyle=i%2?'#0c2836':'#174449'
+     g.beginPath();g.moveTo(x-size*.014,h)
+     g.quadraticCurveTo(x,h-l*.62,x+lean,h-l)
+     g.quadraticCurveTo(x+size*.012,h-l*.55,x+size*.014,h);g.fill()
+   }
+   trails((f,n,c)=>{
+     const i=n%count,x=(i+.5)*w/count+scale*.36*sin(t*.65+i)
+     const y=h*(.525+.135*sin(17*i+1))-scale
+     for(let j=0;j<5;j++){
+       const px=x+scale*f*(sin(4*f+j)*1.5+.75),py=y-f*scale*(2+j*.45)
+       oval(px,py,scale*.115,scale*.055,j+f*6,c)
+     }
+   })
    for(let i=0;i<4;i++){
      const x=w*(.5+.4*cos(t*.27+i*4)),y=h*(.41+.13*sin(t*.55+i*5))-18*lead
      for(const side of [-1,1])oval(x+side*6,y-4,4+snare*3,9,side*.73,'#fff4cabc')
@@ -247,19 +287,51 @@ function world(scene,t,now,palette){
      path([[x,0],[x+22,0],[x-80,h],[x-180,h]],'#b2ffef0b',1,true)
    }
    for(let i=0;i<4;i++)wave(h*(.72+.07*i),size*(.04+.02*bass),t*.5+i,['#095166','#06364b','#082d40','#041829'][i])
+   // Bells contract on the backbeat. Each tentacle follows with a lag.
+   for(let i=0;i<3;i++){
+     const x=w*(.21+.29*i+.05*sin(.32*t+i)),y=h*(.44+.11*cos(.48*t+i*3))-.018*h*snare
+     const r=size*(i===1?.069:.045),color=['#acdfff','#ffbde6','#89ffea'][i]
+     const spread=r*(1-.14*snare+.045*cos(t*2+i))
+     halo(x,y,r*2.7,color+'40')
+     for(let k=-3;k<=3;k++){
+       g.beginPath();g.moveTo(x+k*spread*.23,y)
+       for(let j=1;j<=16;j++){
+         const f=j/16
+         g.lineTo(x+k*spread*.23+r*f*.36*sin(7*f-2*t+k*.65),y+r*f*(2.5+.51*cos(k*2)))
+       }
+       g.strokeStyle=color+'91';g.lineWidth=r*.045;g.stroke()
+     }
+     g.beginPath();g.ellipse(x,y,spread,r*(.83+.18*snare),0,Math.PI,tau)
+     g.quadraticCurveTo(x,y+r*.4,x-spread,y)
+     g.fillStyle=color+'95';g.fill();g.strokeStyle=color;g.stroke()
+     oval(x-r*.28,y-r*.56,r*.25,r*.08,-.54,'#ffffffaa')
+   }
    for(let i=0;i<14;i++){
      const x=(i*173+t*(13+i%4*6))%(w+100)-50,y=h*(.31+.4*(i%6)/6)+sin(i+t)*10-10*lead
      const r=size*(.018+.009*(i%3))*(1+.18*keys)
      path([[x-r,y],[x-r*2,y-r*.68],[x-r*2,y+r*.68]],palette[i%4],1,true)
      oval(x,y,r*1.35,r*.68,0,palette[i%4]);dot(x+r*.75,y-r*.15,r*.13,'#15222d')
    }
+   trails((f,n,c)=>{
+     const x=w*(.1+.8*((n*7)%13)/12)
+     for(let j=0;j<4;j++){
+       const px=x+size*.04*sin(f*6+j),py=h*(.89-f*(.44+j*.05))
+       dot(px,py,size*.006,c);halo(px,py,size*.032,'#8effff88')
+     }
+   })
    for(let i=0;i<48;i++){
      g.strokeStyle='#c2fbff80';g.lineWidth=1;g.beginPath()
      g.arc(w*(.5+.47*sin(i*34)) +sin(t+i)*6,h-((i*73+t*22)%h),1+i%5+hat*2+beat,0,tau);g.stroke()
    }
  }else if(scene===7){
    sky('#070a1f','#221642','#050919');specks('#ffffff')
+   halo(w*.16,h*.56,size*.55,'#5752cf70')
+   halo(w*.85,h*.43,size*.43,'#c1439a57')
    g.translate(w/2,h*.54)
+   for(let i=0;i<88;i++){
+     const a=i*2.4+t*.075,r=size*(.338+.024*sin(i*71))
+     dot(r*cos(a),r*.62*sin(a),size*(.0016+.001*(i%3)),'#ffeac57a')
+   }
    const R=size*.105
    const glow=g.createRadialGradient(0,0,0,0,0,R*2.7)
    glow.addColorStop(0,'#ffda78');glow.addColorStop(1,'#ff6a1200')
@@ -273,7 +345,13 @@ function world(scene,t,now,palette){
      if(i===3){g.beginPath();g.ellipse(x,y,d*1.8,d*.39,-.6,0,tau);g.strokeStyle='#ffeace';g.stroke()}
      g.restore()
    }
-   if(lead)path([[-size*.38,-size*.26],[size*(.45-lead*.66),-size*lead*.21]],'#ffefbb',lead*2)
+   trails((f,n,c)=>{
+     const side=n%2?1:-1
+     const point=u=>[side*w*(u-.5),size*((n%9-4)*.06+.23*sin(u*3.1+n))]
+     const [x,y]=point(f)
+     for(let i=1;i<=12;i++)path([point(f-(i-1)*.012),point(f-i*.012)],c,size*.008*(13-i)/12)
+     halo(x,y,size*.06,'#ffeabcb0');dot(x,y,size*.009,'#fff9dc')
+   })
  }else if(scene===8){
    sky('#0c1530','#230e30')
    g.globalCompositeOperation='lighter'

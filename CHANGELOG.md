@@ -1,5 +1,9 @@
 # Release history
 
+## 1.4.0
+
+- Added layered hills, grass and note-driven petals in Musical Garden, pulsing jellyfish and rising lights in Ocean, and an asteroid belt and melodic comet trails in Cosmos.
+
 ## 1.3.1
 
 - Restored the original three rings, fixed the scene arrows in place and added the style before the progression and melody.
