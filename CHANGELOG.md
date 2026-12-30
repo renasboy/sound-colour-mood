@@ -1,5 +1,10 @@
 # Release history
 
+## 1.2.0
+
+- Drew the SCM initials as waves for the header and browser icon.
+- Modelled a plucked bass in Jazz, Swing and Bossa Nova, piano string decay in Jazz, Swing and Blues, and nylon-style chords in Bossa Nova. Kept the score and electronic voices unchanged.
+
 ## 1.1.0
 
 - Added the three-curve mark, opening signature and small-screen control refinements.
