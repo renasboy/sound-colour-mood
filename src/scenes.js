@@ -192,8 +192,8 @@ function landscape(scene,t,now,palette){
    // Two lanes cross a bridge below the apartment windows.
    // Leave the foreground train above the playback controls.
    const rail=Math.min(height*.83,height-92)
-   const gap=Math.min(24,h*.055)
-   const bridge=rail-2*gap-4
+   const gap=Math.min(4,h*.009)
+   const bridge=rail-gap-23
    g.globalAlpha=1;g.fillStyle='#141830';g.fillRect(-width,bridge,w,5)
    for(let j=0;j<8;j++){
      const side=j%2?1:-1
@@ -203,12 +203,13 @@ function landscape(scene,t,now,palette){
      dot(x+6*side,y,1.5,'#fff0c4');dot(x-6*side,y,1.2,'#ff675b')
    }
    g.globalAlpha=1;g.fillStyle='#080e20';g.fillRect(-width,rail-gap,w,height-rail+gap)
+   // Small perspective offset. Paint the distant service before the near one.
    for(const reverse of [false,true]){
      const y=rail-(reverse?0:gap),dir=reverse?-1:1
      line([[-width,y],[width,y]],reverse?'#b4d7fa':palette[0],.35+.55*bass)
      const centre=trainPosition(reduce?3:storyTime,w,reverse)
      if(Math.abs(centre)>width+115)continue
-     g.save();g.translate(centre,y);g.scale(dir,Math.min(1,gap/21))
+     g.save();g.translate(centre,y);g.scale(dir,reverse?1:.9)
      for(let i=0;i<5;i++){
        const x=i*46-114
        g.globalAlpha=1;g.fillStyle=reverse?'#584662':'#394465'
