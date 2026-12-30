@@ -149,7 +149,9 @@ function schedule(){
    }
    const localBar=bar-origin
    const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart)
-   const events=listening===0?band:band.filter(e=>(e.part==='fill')===(listening===1))
+   const evolving=vary&&selection===-1&&listening===0&&!(jam&&spotlight(bar))
+   const mix=evolving?shapeBand(band,section*16+bar-tuneStart,slot):band
+   const events=listening===0?mix:band.filter(e=>(e.part==='fill')===(listening===1))
    for(const e of events)sound(e,time+(e.delay||0),unit)
    if(events.length||slot===0)visuals.push({time,events,tune,c:localBar%4,slot,page:Math.floor(localBar/4),loop:currentLoop,spot:jam&&spotlight(bar),pass:vary?Math.floor(localBar/4)%4:-1})
    next+=unit
@@ -165,7 +167,7 @@ function restart(){
  melodic.connect(toneFilter)
  placeBand()
  adjustRoom()
- slot=bar=tuneStart=0;next=ctx.currentTime+.065
+ slot=bar=0;beginCycle(0);next=ctx.currentTime+.065
  visuals.length=0;effects.length=0
  if(playing)schedule()
 }

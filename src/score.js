@@ -348,20 +348,58 @@ function updatePool(){
  }
 }
 let tune=5,selection=-1,tuneStart=0,remaining=[]
+// Each six-section cycle has an opening, four contrasting lines and
+// a reprise. Keep the 16-bar downbeats even when harmony changes.
+let theme=5,section=0
+function beginCycle(clock){
+ section=0
+ theme=tune
+ tuneStart=clock
+ remaining=pool.filter(i=>i!==tune)
+}
 function chooseTune(requested,clock,reset=false){
  if(reset||requested!==selection){
    selection=requested
-   tuneStart=clock
    tune=requested>=0?requested:pool[0]
-   remaining=pool.filter(i=>i!==tune)
+   beginCycle(clock)
    return
  }
  if(selection>=0||clock-tuneStart<16)return
- if(!remaining.length)remaining=pool.slice()
- const choices=remaining.filter(i=>i!==tune)
- tune=choices[Math.floor(Math.random()*choices.length)]
- remaining=remaining.filter(i=>i!==tune)
- tuneStart=clock
+ section++
+ // Tour or Surprise may have moved to less compatible harmony.
+ if(section===5&&theme!==tune&&pool.includes(theme)){
+   tune=theme
+ }else{
+   if(section===6)remaining=pool.slice()
+   let choices=remaining.filter(i=>i!==tune&&i!==theme)
+   if(!choices.length)choices=pool.filter(i=>i!==tune&&i!==theme)
+   tune=choices[Math.floor(Math.random()*choices.length)]
+ }
+ if(section===6)beginCycle(clock)
+ else{
+   remaining=remaining.filter(i=>i!==tune)
+   tuneStart=clock
+ }
+}
+
+// Relative playing strength at eight-bar boundaries. Keep the kick and
+// bass anchored, soften the rhythm section before the melody returns.
+const dynamics={
+ hat:  [.46,.88,1,.91,.7,.52,.86,1,.86,.54,.42,.94,.46],
+ snare:[.72,.92,1,.96,.8,.68,.88,1,.95,.77,.71,1,.72],
+ keys: [.87,1,.91,.83,.97,1,.86,.94,1,.8,.73,.96,.87],
+ fill: [1,.98,.92,1,.91,.82,.96,1,.96,.9,1,1,1]
+}
+function shapeBand(events,position,slot){
+ const step=Math.floor(position/8)%12
+ const fraction=(position%8+slot/16)/8
+ return events.filter(e=>{
+   // Leave the opening uncluttered and make a short space before the reprise.
+   if(e.part==='hat'&&slot%4!==0&&(position%96<4||position%96>=76&&position%96<82))return false
+   const levels=dynamics[e.part]
+   if(levels)e.gain*=levels[step]+fraction*(levels[step+1]-levels[step])
+   return true
+ })
 }
 function bassLine(style,pass,measure){
  if(style>=3){

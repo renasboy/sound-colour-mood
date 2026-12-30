@@ -1,5 +1,10 @@
 # Release history
 
+## 1.9.0
+
+- Simplified the browser icon to three solid circles. The page logo is unchanged.
+- Auto now revisits its opening melody after five 16-bar sections when compatible. Jam and Variations shape full-band dynamics over the cycle.
+
 ## 1.8.0
 
 - Skyline trains now pass in perspective, with the nearer train obscuring the other.

@@ -112,7 +112,8 @@ footer{backdrop-filter:blur(16px)}
 <p id="wakeStatus" role="status"></p>
 </div>
 <details><summary>Band &amp; sound</summary>
-<label>Melody<select id="melody"></select></label>
+<label>Melody<select id="melody" aria-describedby="melodyHelp"></select></label>
+<p id="melodyHelp">Auto changes melody every 16 bars. After five sections, the opening melody returns if it still fits the chords. Pick a melody to keep it playing.</p>
 <label>Listen to<select id="listen"><option>Full band</option><option>Melody only</option><option>Backing only</option></select></label>
 <label>Pattern<select id="loop"></select></label>
 <button id="shuffle">New mix</button>
@@ -124,7 +125,7 @@ footer{backdrop-filter:blur(16px)}
 <label>Warmth<input type="range" id="warmth" value="75"></label>
 </details>
 <details><summary>How to play</summary>
-<p>Sound Colour Mood · 1.8.0<br>Music you can watch. Colours you can hear.</p>
+<p>Sound Colour Mood · 1.9.0<br>Music you can watch. Colours you can hear.</p>
 <p>Choose a mood, then tap Done and Play. Surprise me starts a new mix right away.</p>
 <p>Tap the artwork to make it bloom, ripple or sparkle. Swipe or use the arrows to change scenes without changing the music.</p>
 <p>Use ⛶ to hide the controls. Double-tap or press Escape to bring them back.</p>
@@ -481,20 +482,58 @@ function updatePool(){
  }
 }
 let tune=5,selection=-1,tuneStart=0,remaining=[]
+// Each six-section cycle has an opening, four contrasting lines and
+// a reprise. Keep the 16-bar downbeats even when harmony changes.
+let theme=5,section=0
+function beginCycle(clock){
+ section=0
+ theme=tune
+ tuneStart=clock
+ remaining=pool.filter(i=>i!==tune)
+}
 function chooseTune(requested,clock,reset=false){
  if(reset||requested!==selection){
    selection=requested
-   tuneStart=clock
    tune=requested>=0?requested:pool[0]
-   remaining=pool.filter(i=>i!==tune)
+   beginCycle(clock)
    return
  }
  if(selection>=0||clock-tuneStart<16)return
- if(!remaining.length)remaining=pool.slice()
- const choices=remaining.filter(i=>i!==tune)
- tune=choices[Math.floor(Math.random()*choices.length)]
- remaining=remaining.filter(i=>i!==tune)
- tuneStart=clock
+ section++
+ // Tour or Surprise may have moved to less compatible harmony.
+ if(section===5&&theme!==tune&&pool.includes(theme)){
+   tune=theme
+ }else{
+   if(section===6)remaining=pool.slice()
+   let choices=remaining.filter(i=>i!==tune&&i!==theme)
+   if(!choices.length)choices=pool.filter(i=>i!==tune&&i!==theme)
+   tune=choices[Math.floor(Math.random()*choices.length)]
+ }
+ if(section===6)beginCycle(clock)
+ else{
+   remaining=remaining.filter(i=>i!==tune)
+   tuneStart=clock
+ }
+}
+
+// Relative playing strength at eight-bar boundaries. Keep the kick and
+// bass anchored, soften the rhythm section before the melody returns.
+const dynamics={
+ hat:  [.46,.88,1,.91,.7,.52,.86,1,.86,.54,.42,.94,.46],
+ snare:[.72,.92,1,.96,.8,.68,.88,1,.95,.77,.71,1,.72],
+ keys: [.87,1,.91,.83,.97,1,.86,.94,1,.8,.73,.96,.87],
+ fill: [1,.98,.92,1,.91,.82,.96,1,.96,.9,1,1,1]
+}
+function shapeBand(events,position,slot){
+ const step=Math.floor(position/8)%12
+ const fraction=(position%8+slot/16)/8
+ return events.filter(e=>{
+   // Leave the opening uncluttered and make a short space before the reprise.
+   if(e.part==='hat'&&slot%4!==0&&(position%96<4||position%96>=76&&position%96<82))return false
+   const levels=dynamics[e.part]
+   if(levels)e.gain*=levels[step]+fraction*(levels[step+1]-levels[step])
+   return true
+ })
 }
 function bassLine(style,pass,measure){
  if(style>=3){
@@ -806,7 +845,9 @@ function schedule(){
    }
    const localBar=bar-origin
    const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart)
-   const events=listening===0?band:band.filter(e=>(e.part==='fill')===(listening===1))
+   const evolving=vary&&selection===-1&&listening===0&&!(jam&&spotlight(bar))
+   const mix=evolving?shapeBand(band,section*16+bar-tuneStart,slot):band
+   const events=listening===0?mix:band.filter(e=>(e.part==='fill')===(listening===1))
    for(const e of events)sound(e,time+(e.delay||0),unit)
    if(events.length||slot===0)visuals.push({time,events,tune,c:localBar%4,slot,page:Math.floor(localBar/4),loop:currentLoop,spot:jam&&spotlight(bar),pass:vary?Math.floor(localBar/4)%4:-1})
    next+=unit
@@ -822,7 +863,7 @@ function restart(){
  melodic.connect(toneFilter)
  placeBand()
  adjustRoom()
- slot=bar=tuneStart=0;next=ctx.currentTime+.065
+ slot=bar=0;beginCycle(0);next=ctx.currentTime+.065
  visuals.length=0;effects.length=0
  if(playing)schedule()
 }

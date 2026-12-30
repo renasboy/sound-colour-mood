@@ -29,6 +29,10 @@ Skyline trains now pass each other on separate tracks. Orbit, Musical Garden, Oc
 
 Compare Jazz and Swing cymbals, Funk and Disco attack, and the low end in Reggae and Drum and Bass. Listen for space at the fourth and eighth bars of named melodies. Check the mix on headphones and a phone before adjusting levels. Skyline trains now overlap in perspective.
 
+## 1.9.0 — Longer musical form
+
+Listen through 96 bars on a fixed progression with Auto and Variations. The melody returns at bar 81. Compare the build and release with a manually locked melody. The next production question is how to give each genre a more distinct instrument palette while retaining a small, self-contained site.
+
 ## Next priorities
 
 1. **Give longer sessions a visual arc.** Explore subtle changes tied to musical sections and occasional solos. Avoid forced scene changes and constant spectacle.
