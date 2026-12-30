@@ -12,6 +12,7 @@ $('play').onclick=async()=>{
      loadUpright()
      loadPiano()
      loadGuitar()
+     loadBand()
      restart()
    }
    if(playing){clearInterval(timer);await ctx.suspend();playing=false}
@@ -121,6 +122,13 @@ function select(i,presetLoop,avoid){
  const old=$('loop').value
  style=i
  $('guitarOptions').hidden=i!==5
+ $('uprightOptions').hidden=![2,5,7].includes(i)
+ $('pianoOptions').hidden=![2,6,7].includes(i)
+ for(const name of Object.keys(bandParts)){
+   const part=bandParts[name][i]
+   $(name+'Options').hidden=!part
+   if(part)$(name+'Role').textContent=part==='both'?'Chords and melody':part==='keys'?'Chords':part==='bass'?'Bass line':'Melody'
+ }
  caption()
  $('loop').innerHTML=(charts[i]?'<option value="-3">'+charts[i].name+'</option>':'')+commonOptions
  $('loop').value=charts[i]?'-3':old==='-3'||!ctx?String(loops.length-1):old

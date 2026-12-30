@@ -161,12 +161,50 @@ function recordedGuitar(part,n,style){
  if(part!=='keys'&&!(part==='fill'&&mode==='full'))return null
  return pitchedTake(guitarBank,n)
 }
-function pitchedTake(bank,n){
+// Roles are shared by the style controls and the scheduler. Only replace
+// the listed parts, leaving the other voices and the electronic subs intact.
+const bandParts={
+ electricPiano:{1:'both',4:'keys'},
+ electricGuitar:{0:'keys',3:'both',6:'fill',8:'both'},
+ trumpet:{7:'fill'},
+ clarinet:{4:'fill'},
+ electricBass:{0:'bass',1:'bass',3:'bass',4:'bass',6:'bass',8:'bass'}
+}
+const bandBanks=new Map()
+function loadBand(){
+ const banks={electricPiano:electricPianoPCM,electricGuitar:electricGuitarPCM,
+   electricBass:electricBassPCM,trumpet:trumpetPCM,clarinet:clarinetPCM}
+ for(const [name,bank] of Object.entries(banks)){
+   try{
+     bandBanks.set(name,bank.map(([hz,data])=>({hz,buffer:pcmBuffer(data,16000,16384)})))
+   }catch{
+     bandBanks.delete(name)
+     const control=$(name+'Sound')
+     control.value='synth'
+     control.disabled=true
+     control.options[1].textContent='2.7 fallback'
+   }
+ }
+}
+function bandNote(part,n,style){
+ for(const [name,bank] of bandBanks){
+   const role=bandParts[name][style]
+   if(role!==part&&!(role==='both'&&(part==='keys'||part==='fill')))continue
+   if($(name+'Sound').value!=='sampled')return null
+   // Cover occasional high fills and bass octaves without switching to
+   // synthesis in the middle of a phrase. Match the brief Funk chops.
+   const take=pitchedTake(bank,n,1.61)
+   if(take&&name==='electricGuitar')take.trim=part==='fill'?1.16:style===3?.53:.9
+   return take
+ }
+ return null
+}
+function pitchedTake(bank,n,maxSpeed=1.34){
  const hz=440*2**((n-69)/12)
  // Nearest take in semitones, using measured pitch instead of file names.
  const take=bank.reduce((a,b)=>hz*hz>a.hz*b.hz?b:a)
  const speed=hz/take.hz
- return speed>=.75&&speed<=1.34?{buffer:take.buffer,speed}:null
+ return speed>=.75&&speed<=maxSpeed?{buffer:take.buffer,speed}:null
 }
 function loadKit(){
  try{
@@ -208,7 +246,7 @@ function prepareNote(event,unit){
  const gain=event.gain*level*(1+touch*(style>=9&&part==='bass'?.025:.085))
  const variant=part==='snare'||part==='hat'?Math.floor(Math.random()*4):0
  if(part==='bass'){
-   const take=uprightNote(n,style)
+   const take=uprightNote(n,style)||bandNote(part,n,style)
    if(take)return {part,n,length,touch,gain,amount:0,tail:0,...take,delay:event.delay||0}
  }
  if(!pitchedPart){
@@ -221,8 +259,8 @@ function prepareNote(event,unit){
  const pitched=part==='keys'||part==='fill'
  const amount=pitched?warmth():0
  const tail=amount*spaces[style][1]*Math.min(1,unit/.125)
- const take=pitched&&(style===5?recordedGuitar(part,n,style):recordedPiano(part,n,style))
- if(take)return {part,n,length,touch,gain,amount,tail,...take,delay:event.delay||0}
+ const take=pitched&&(bandNote(part,n,style)||(style===5?recordedGuitar(part,n,style):recordedPiano(part,n,style)))
+ if(take)return {part,n,length,touch,gain:gain*(take.trim||1),amount,tail,...take,delay:event.delay||0}
  const seconds=length*unit+tail
  // Cache only audible portions of long samples. Round up for reuse across
  // small tempo changes. Preserve the natural envelope of the full note.

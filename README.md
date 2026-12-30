@@ -36,6 +36,28 @@ Select Bossa nova and open Settings → More → Nylon guitar. Recorded plays bo
 
 The 13 fingerpicked notes come from [Meta Open Sound](https://github.com/facebookincubator/Meta-open-sound/tree/a35af6ccc89efbb119778d41d12db03ecafb3889/systems/instruments/meta-nylon-guitar) ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The optional pack-guitar.py rebuild measures pitch, trims starts and levels the notes. No external files are required at playback.
 
+## Compare the 2.8 instruments
+
+Under Settings → More, change one instrument between Recorded and 2.7 sound. The selectors show only instruments used by the current style. Each choice follows the instrument across styles until reload.
+
+| Style | New recordings |
+|---|---|
+| Reggae | Electric guitar chords and electric bass |
+| Hip-hop | Electric piano chords and melody, electric bass |
+| Funk and Disco | Electric guitar chords and melody, electric bass |
+| Soul | Electric piano chords, clarinet melody, electric bass |
+| Blues | Electric guitar melody and electric bass |
+| Swing | Trumpet melody |
+
+Jazz, Bossa nova, Jungle and Drum & bass keep their 2.7 voices. The band still generates the performance locally. Each recording is a single note. If a bank fails to load, its 2.7 voice stays available.
+
+The 52 new recordings are CC0. To regenerate the banks, run pack-band.py with local copies of these repositories in order. Only the optional packing script needs Python, NumPy and ffmpeg. It trims, levels, fades and measures the pitch of each selected note.
+
+1. Jeff Learman, [jRhodes GM edition](https://github.com/sfzinstruments/Discord-SFZ-GM-Bank/blob/7a9c478fe331f94f246d33332f0adedb25bbbe27/Discord%20GM/Melodic/005-Electric%20Piano%201.sfz) from the Discord SFZ GM Bank.
+2. Karoryfer Samples, [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar/tree/57243cca85277dbcc120ce17c6178032f93c80f3), electric pickup.
+3. Versilian Studios / Sam Gossner and Ivy Audio / Simon Dalzell, [VSCO Community Edition](https://versilian-studios.com/vsco-community/), [trumpet and clarinet](https://github.com/sgossner/VSCO-2-CE/tree/52ceb8232052f43e60090dbdccc6eff7d0252ac2).
+4. [Meta Open Sound electric bass](https://github.com/facebookincubator/Meta-open-sound/tree/a35af6ccc89efbb119778d41d12db03ecafb3889/systems/instruments/meta-electric-bass), fingerstyle.
+
 ## Watch a musical cycle
 
 Leave **Melody** on **Auto · 16 bars**. New mixes use the full band and alternate rhythms every four bars. The scenes follow the rhythm section over 96 bars. Three rings appear during the first four bars and return at bar 81 if the same melody comes back. With Jazz at 112 BPM and a fixed progression, look for them again around 2:51. Reduced motion disables these effects.

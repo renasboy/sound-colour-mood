@@ -79,6 +79,10 @@ The upright bass change was hard to hear. Compare the chords and melody separate
 
 The piano comparison was a clear win. Evaluate the nylon guitar before replacing another instrument. Keep the current piano and drums as references. Check the effect of the growing page on mobile startup.
 
+## 2.8.0 — Compare the electric instruments and winds
+
+The recorded nylon guitar won. Listen to the new instruments independently against 2.7 before making the choices permanent. Check cold page loads on mobile networks and first play on phones. Revisit delivery size before adding further recordings.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.

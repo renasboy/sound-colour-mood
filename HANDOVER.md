@@ -23,6 +23,10 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 - Warmth shapes the keys and lead with filtering, room sound and tails. Preserve the centred bass and kick. The owner liked the 1.1 sound. The owner liked the 1.2 acoustic instruments and the repetition in Drum and Bass. Favourites are references. Continue improving every style, including electronic ones. Use the full product name or the rings alone. Avoid initials. Keep scene arrows stationary across title changes. Avoid adding another effects panel.
 - The disco dancers got a laugh. Keep that playfulness. Skyline windows should light independently. Visual events follow the audible clock, even though notes are scheduled ahead.
 
+## 2.8 listening round
+
+The owner preferred fully recorded nylon guitar and asked to evaluate four instrument families together. The 2.7 baseline is 69513b3. The README maps the five comparison switches to styles. Keep previous winners fixed. Test Soul for the independent piano, clarinet and bass choices, then Blues for guitar and Swing for trumpet. The 2.7 sound switch affects one instrument only. Check Funk chord levels, fast lead attacks, held bass notes, phone startup and switching under animation load. No listening verdict on these banks yet.
+
 ## 2.7 nylon guitar
 
 The owner strongly preferred the recorded piano. Keep 2.6.0 (0f4c56d) as the listening reference and try one instrument at a time. Only Bossa nova uses the recorded nylon guitar, with its comparison control shown for that style. Listen for chord balance, upper notes and whether the melody separates from the accompaniment. Check first play on phones as the embedded library grows.

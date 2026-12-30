@@ -1,5 +1,10 @@
 # Release history
 
+## 2.8.0
+
+- Added 52 individual notes across electric piano, electric guitar, trumpet, clarinet and electric bass. Each has an independent 2.7 sound comparison and fallback.
+- Show instrument options only where they apply. Keep Jazz, Bossa nova, Jungle and Drum & bass unchanged.
+
 ## 2.7.0
 
 - Added recorded fingerpicked nylon guitar to Bossa nova. Compare the chords and melody separately while the same performance continues. Other styles retain their 2.6 instruments.
