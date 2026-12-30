@@ -14,7 +14,7 @@ In a full-band performance, listen for a brief keyboard answer to the lead, foll
 
 ## Compare drum kits
 
-In Settings → More → Drums, switch between Synthesised and Recorded while Jazz plays. The groove keeps going. Hybrid starts each visit with recordings for Jazz, Swing, Blues, Bossa nova, Soul and Funk and synthesis for the other styles. This comparison setting lasts for the page session.
+In Settings → More → Drums, switch between Synthesised and Recorded while Jazz plays. The groove keeps going. Recorded starts each visit with acoustic drums in all styles. Hybrid uses recordings for Jazz, Swing, Blues, Bossa nova, Soul and Funk and synthesis for the other styles. This comparison setting lasts for the page session.
 
 The 14 individual hits come from [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums/tree/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc) by Versilian Studios and Karoryfer Samples, performed by Austin McMahon ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The build includes the trimmed and levelled mono recordings. Only run pack-kit.py to regenerate them from the upstream library.
 

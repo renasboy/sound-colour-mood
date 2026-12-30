@@ -1,5 +1,9 @@
 # Release history
 
+## 2.4.1
+
+- Start every style with recorded drums following listener feedback. Keep Hybrid and Synthesised available.
+
 ## 2.4.0
 
 - Added Hybrid, Recorded and Synthesised drum modes under More. Switching changes upcoming hits without restarting the song.

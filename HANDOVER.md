@@ -25,6 +25,8 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 
 ## 2.4 drum comparison
 
+The owner clearly preferred recorded drums. Since 2.4.1 start all eleven styles with recordings and retain synthesis for comparison and fallback.
+
 Keep [2.3.1](https://github.com/renasboy/sound-colour-mood/tree/ef49bf0529236237002bb9643fcaf544026de820) as the stable reference. To roll back the hosted player without changing Git history, run `git show ef49bf0:index.html > rollback.html` and deploy that file as index.html.
 
 The kit is embedded as 24 kHz mono PCM. Prepare all buffers once before scheduling, with synthesis as fallback. No network or decoding in the scheduler. Compare ride balance in Jazz, cross-stick in Bossa nova and synthesised D&B at matched volume. Verify cold starts and live switching on phones before expanding the library.

@@ -1,6 +1,12 @@
 const assert=require('node:assert/strict')
 const read=n=>require('node:fs').readFileSync('src/'+n+'.js','utf8')
-const controls={kit:{value:'hybrid'},kitHelp:{}}
+const first=readFileDefault()
+function readFileDefault(){
+ const page=require('node:fs').readFileSync('src/page.html','utf8')
+ return page.match(/id="kit"[^>]*><option value="([^"]+)"/)[1]
+}
+assert.equal(first,'sampled')
+const controls={kit:{value:first},kitHelp:{}}
 const document={getElementById:id=>controls[id]||{}}
 new Function('assert','document',['score','kit','synth','audio'].map(read).join('\n')+`
 let allocations=0
