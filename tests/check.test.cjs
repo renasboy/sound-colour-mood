@@ -26,6 +26,15 @@ for(let b=0;b<192;b++)if(spotlight(b))breaks.push(b)
 assert.equal(breaks.length,10)
 assert(breaks.every((b,i)=>!i||b-breaks[i-1]>=16))
 for(style=0;style<11;style++){
+ const openings=styles[style].hat.filter(s=>articulation({part:"hat"},style,1,s)==="loose")
+ assert.equal(openings.length,1)
+ assert.equal(articulation({part:"snare",ghostStroke:true},style,1,14),"ghost")
+ assert.equal(articulation({part:"snare",gain:.05},style,1,4),"normal")
+ for(const [part,stroke] of [["snare","ghost"],["hat","loose"]]){
+  const data=sample(part,0,style,0,stroke)
+  assert(data.every(Number.isFinite))
+  if(part==="hat")assert(data.length>sample(part,0,style).length)
+ }
  for(const part of ["keys","bass","fill"]){
   const touches=Array.from({length:64},(_,i)=>touchFor(part,style,Math.floor(i/16),i%16,.13))
   assert(touches.every(v=>Math.abs(v)<=1))

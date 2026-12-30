@@ -124,7 +124,7 @@ footer{backdrop-filter:blur(16px)}
 <label>Warmth<input type="range" id="warmth" value="75"></label>
 </details>
 <details><summary>How to play</summary>
-<p>Sound Colour Mood · 1.7.0<br>Music you can watch. Colours you can hear.</p>
+<p>Sound Colour Mood · 1.8.0<br>Music you can watch. Colours you can hear.</p>
 <p>Choose a mood, then tap Done and Play. Surprise me starts a new mix right away.</p>
 <p>Tap the artwork to make it bloom, ripple or sparkle. Swipe or use the arrows to change scenes without changing the music.</p>
 <p>Use ⛶ to hide the controls. Double-tap or press Escape to bring them back.</p>
@@ -274,14 +274,16 @@ function drumBar(style,bar,alt=false){
  if(style===1&&!light&&Math.random()<.3)kick.push(15)
  const ghost=end&&Math.random()<.6?14:!light&&Math.random()<.23?10:-1
  const hits=Array.from({length:16},()=>[])
- function hit(part,s,length,level){
+ function hit(part,s,length,level,ghostStroke=false){
    const touch=(style===3&&part==="kick"?(s===0?1.15:.72):1)*(.89+.18*Math.random())*(style===5?.55:style===7&&part!=='hat'?.38:style>=9&&part==='hat'?.58:1)
    const delay=part==='kick'?0:part==='snare'?.006+Math.random()*.006:Math.random()*.008
-   hits[s].push({part,n:0,length,gain:level*touch,delay})
+   // Mark ghost strokes before style-specific gain scaling. Quiet Swing
+   // backbeats should still have a full snare sound.
+   hits[s].push({part,n:0,length,gain:level*touch,delay,ghostStroke})
  }
  for(const s of kick)hit('kick',s,.9,(style===2?.37:.76)*(s===15?.54:1))
  for(const s of snares)hit('snare',s,.85,(style===1?.46:.31)*(light?.82:1))
- if(ghost>=0&&!snares.includes(ghost))hit('snare',ghost,.52,.095)
+ if(ghost>=0&&!snares.includes(ghost))hit('snare',ghost,.52,.095,true)
  for(const s of hats)if(s!==ghost)hit('hat',s,.48,s%4?.126:s%8?.115:.084)
  return hits
 }
@@ -424,7 +426,13 @@ function playLine(id,bar,pass,s,tones,key,style,add){
    }
    if([3,5,9,10].includes(style))note-=12
    const level=pass===2?.129:.172
-   add('fill',note,len*.93,level*(len<=2?.84:1))
+   // Shape the existing eight-bar phrase. Release the last note of each
+   // half early, keeping its onset, pitch and the next downbeat intact.
+   const ending=measure%4===3&&phrase.at(-1)[0]===at
+   const short=len<=2
+   const gate=ending?.79:short&&[0,3,7,8].includes(style)?.81:.93
+   const contour=[.94,1,1.05,.96,.98,1.04,1.07,.91][measure]
+   add('fill',note,len*gate,level*(short?.84:1)*contour)
  }
 }
 // Score a lead against the actual groove. Prefer space between the keys and
@@ -565,14 +573,25 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
 }
 function onset(style,s){return s+([2,6,7].includes(style)&&s%4===2?2/3:styles[style].swing*(s%2))}
 // Render short instrument samples once, then reuse them at score time.
-function sample(part,n,style,voice=0){
- const duration={kick:.46,snare:.22,hat:.088,bass:1.75,keys:1.8,fill:voice?1.9:.75}[part]
+// Sustain rate, second harmonic, third harmonic and pluck brightness.
+// Upright bass retains its own string model.
+const bassTone=[
+ [1.12,.21,.07,.07], [1.18,.24,.08,.08], null, [3.2,.38,.08,.21],
+ [1.45,.29,.12,.11], null, [1.72,.31,.14,.12], null,
+ [1.9,.34,.14,.21], [.48,.24,.08,.16], [.4,.22,.06,.12]
+]
+function sample(part,n,style,voice=0,stroke='normal'){
+ const duration={kick:.46,snare:.22,hat:stroke==='loose'?.18:.088,bass:1.75,keys:1.8,fill:voice?1.9:.75}[part]
  const data=new Float32Array(Math.ceil(duration*rate))
  const f=440*2**((n-69)/12)
  const upright=style===2||style===5||style===7
  const piano=style===2||style===6||style===7
  // Higher piano keys lose their body faster. Keep the fundamental in tune.
  const decay=4*2**((n-60)/60)
+ const loose=stroke==='loose',ghost=stroke==='ghost'
+ const brushed=style===2||style===7
+ const hatDecay=loose?(brushed?17:23):style===7?32:55
+ const bodyHz=[205,164,185,197,173,493,178,192,209,211,198][style]
  let prev=0
  for(let i=0;i<data.length;i++){
    const t=i/rate,x=tau*f*t,noise=Math.random()*2-1
@@ -581,8 +600,19 @@ function sample(part,n,style,voice=0){
    let y
    switch(part){
     case 'kick':y=Math.sin(tau*(49*t+2.35*(1-Math.exp(-48*t))))*Math.exp(-11*t);break
-    case 'snare':y=(.63*high+.25*noise+.34*Math.sin(1194*t))*Math.exp(-21*t);break
-    case 'hat':y=high*Math.exp(-52*t);break
+    case 'snare':{
+     if(style===5){y=(Math.sin(3100*t)+.18*noise)*Math.exp(-60*t);break}
+     const skin=Math.sin(tau*bodyHz*t+.38*(1-Math.exp(-90*t)))
+     const wires=brushed?.44*high+.34*noise:.63*high+.25*noise
+     y=(ghost?.68:1)*wires*Math.exp(-(ghost?44:brushed?17:style>=9?28:22)*t)
+       +(ghost?.22:style===3?.48:.35)*skin*Math.exp(-(ghost?52:26)*t)
+     break
+    }
+    case 'hat':{
+     const metal=loose||brushed?.1*(Math.sin(tau*3971*t)+Math.sin(tau*6217*t)):0
+     y=((loose?.81:1)*high+metal)*Math.exp(-hatDecay*t)
+     break
+    }
     case 'bass':
      if(upright){
        // A short finger release, followed by a rounder vibrating string.
@@ -590,7 +620,10 @@ function sample(part,n,style,voice=0){
        const pluck=Math.exp(-22*t)
        y=(Math.sin(bend)+(.23+.23*pluck)*Math.sin(2*bend)
           +(.08+.21*pluck)*Math.sin(3*bend)+.12*pluck*Math.sin(5*bend))*Math.exp(-4*t)
-     }else y=(Math.sin(x)+.28*Math.sin(2*x)+.13*Math.sin(3*x))*Math.exp(-(style>=9?.74:1.35)*t)
+     }else{
+       const tone=bassTone[style],pluck=tone[3]*Math.exp(-24*t)
+       y=(Math.sin(x)+tone[1]*Math.sin(2*x)+(tone[2]+pluck)*Math.sin(3*x))*Math.exp(-tone[0]*t)
+     }
      break
     case 'keys':
      if([0,3,8].includes(style))y=(Math.sin(x)+.48*Math.sin(2*x)+.24*Math.sin(3*x))*Math.exp(-12*t)
@@ -612,12 +645,7 @@ function sample(part,n,style,voice=0){
     case 'fill':y=Math.sin(x+.35*Math.sin(3*x)*Math.exp(-13*t))*Math.exp(-6*t)
    }
    if(style===3&&part==='keys')y=(.54*Math.sin(x)+.45*Math.sin(2*x)+.32*Math.sin(4*x)+.12*high)*Math.exp(-32*t)
-   if(style===3&&part==='snare')y=(.78*high+.5*Math.sin(1240*t))*Math.exp(-28*t)
    if(style===3&&part==='fill')y=Math.tanh(1.6*Math.sin(x)+.48*Math.sin(2*x))*Math.exp(-14*t)
-   if(style===3&&part==='bass')y=(Math.sin(x)+.38*Math.sin(2*x)+.22*Math.sin(4*x)*Math.exp(-25*t))*Math.exp(-3.2*t)
-   if(style===5&&part==='snare')y=(Math.sin(3100*t)+.18*noise)*Math.exp(-60*t)
-   if(style===7&&part==='hat')y=(high+.25*Math.sin(17400*t))*Math.exp(-26*t)
-   if(style>=9&&part==='bass')y=(Math.sin(x)+.22*Math.sin(2*x)+(.06+.11*Math.exp(-24*t))*Math.sin(3*x))*Math.exp(-.4*t)
    if(style>=9&&part==='keys')y=Math.sin(x+.2*Math.sin(2*x))*Math.exp(-2*t)
    if(part==='fill'&&voice){
      const fall=[0,2.1,8,2.8,4.4,3.2,6.1,2.4,8.5,3.5,2.7][voice]
@@ -707,15 +735,25 @@ function touchFor(part,style,bar,slot,level){
  if(part==='keys'||part==='bass')return phrase+(accent?.52:slot%2?-.7:-.32)
  return 0
 }
+// A slightly open hat on selected offbeats. Keep the next subdivision clear.
+function articulation(event,style,bar,slot){
+ if(event.part==='snare'&&event.ghostStroke)return 'ghost'
+ if(event.part!=='hat')return 'normal'
+ const opening=[14,14,14,6,14,10,14,6,6,14,6][style]
+ const due=style===8||style===7||bar%2===1
+ return due&&slot===opening?'loose':'normal'
+}
 function sound(event,time,unit){
- const {part,n,length}=event
+ const {part,n}=event
+ const stroke=articulation(event,style,bar,slot)
+ const length=stroke==='loose'?.96:event.length
  const touch=touchFor(part,style,bar,slot,event.gain)
  const gain=event.gain*(1+touch*(style>=9&&part==='bass'?.025:.085))
  const variant=part==='snare'||part==='hat'?Math.floor(Math.random()*4):0
  const voice=part==='fill'?tune:0
- const id=[style,part,n,variant,voice].join('/')
+ const id=[style,part,n,variant,voice,stroke].join('/')
  if(!cache.has(id)){
-   const data=sample(part,n,style,voice),buffer=ctx.createBuffer(1,data.length,rate)
+   const data=sample(part,n,style,voice,stroke),buffer=ctx.createBuffer(1,data.length,rate)
    buffer.copyToChannel(data,0)
    if(cache.size>=160)cache.delete(cache.keys().next().value)
    cache.set(id,buffer)

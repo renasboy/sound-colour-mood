@@ -141,14 +141,16 @@ function drumBar(style,bar,alt=false){
  if(style===1&&!light&&Math.random()<.3)kick.push(15)
  const ghost=end&&Math.random()<.6?14:!light&&Math.random()<.23?10:-1
  const hits=Array.from({length:16},()=>[])
- function hit(part,s,length,level){
+ function hit(part,s,length,level,ghostStroke=false){
    const touch=(style===3&&part==="kick"?(s===0?1.15:.72):1)*(.89+.18*Math.random())*(style===5?.55:style===7&&part!=='hat'?.38:style>=9&&part==='hat'?.58:1)
    const delay=part==='kick'?0:part==='snare'?.006+Math.random()*.006:Math.random()*.008
-   hits[s].push({part,n:0,length,gain:level*touch,delay})
+   // Mark ghost strokes before style-specific gain scaling. Quiet Swing
+   // backbeats should still have a full snare sound.
+   hits[s].push({part,n:0,length,gain:level*touch,delay,ghostStroke})
  }
  for(const s of kick)hit('kick',s,.9,(style===2?.37:.76)*(s===15?.54:1))
  for(const s of snares)hit('snare',s,.85,(style===1?.46:.31)*(light?.82:1))
- if(ghost>=0&&!snares.includes(ghost))hit('snare',ghost,.52,.095)
+ if(ghost>=0&&!snares.includes(ghost))hit('snare',ghost,.52,.095,true)
  for(const s of hats)if(s!==ghost)hit('hat',s,.48,s%4?.126:s%8?.115:.084)
  return hits
 }
@@ -291,7 +293,13 @@ function playLine(id,bar,pass,s,tones,key,style,add){
    }
    if([3,5,9,10].includes(style))note-=12
    const level=pass===2?.129:.172
-   add('fill',note,len*.93,level*(len<=2?.84:1))
+   // Shape the existing eight-bar phrase. Release the last note of each
+   // half early, keeping its onset, pitch and the next downbeat intact.
+   const ending=measure%4===3&&phrase.at(-1)[0]===at
+   const short=len<=2
+   const gate=ending?.79:short&&[0,3,7,8].includes(style)?.81:.93
+   const contour=[.94,1,1.05,.96,.98,1.04,1.07,.91][measure]
+   add('fill',note,len*gate,level*(short?.84:1)*contour)
  }
 }
 // Score a lead against the actual groove. Prefer space between the keys and

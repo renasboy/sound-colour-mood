@@ -78,15 +78,25 @@ function touchFor(part,style,bar,slot,level){
  if(part==='keys'||part==='bass')return phrase+(accent?.52:slot%2?-.7:-.32)
  return 0
 }
+// A slightly open hat on selected offbeats. Keep the next subdivision clear.
+function articulation(event,style,bar,slot){
+ if(event.part==='snare'&&event.ghostStroke)return 'ghost'
+ if(event.part!=='hat')return 'normal'
+ const opening=[14,14,14,6,14,10,14,6,6,14,6][style]
+ const due=style===8||style===7||bar%2===1
+ return due&&slot===opening?'loose':'normal'
+}
 function sound(event,time,unit){
- const {part,n,length}=event
+ const {part,n}=event
+ const stroke=articulation(event,style,bar,slot)
+ const length=stroke==='loose'?.96:event.length
  const touch=touchFor(part,style,bar,slot,event.gain)
  const gain=event.gain*(1+touch*(style>=9&&part==='bass'?.025:.085))
  const variant=part==='snare'||part==='hat'?Math.floor(Math.random()*4):0
  const voice=part==='fill'?tune:0
- const id=[style,part,n,variant,voice].join('/')
+ const id=[style,part,n,variant,voice,stroke].join('/')
  if(!cache.has(id)){
-   const data=sample(part,n,style,voice),buffer=ctx.createBuffer(1,data.length,rate)
+   const data=sample(part,n,style,voice,stroke),buffer=ctx.createBuffer(1,data.length,rate)
    buffer.copyToChannel(data,0)
    if(cache.size>=160)cache.delete(cache.keys().next().value)
    cache.set(id,buffer)

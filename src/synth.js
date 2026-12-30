@@ -1,12 +1,23 @@
 // Render short instrument samples once, then reuse them at score time.
-function sample(part,n,style,voice=0){
- const duration={kick:.46,snare:.22,hat:.088,bass:1.75,keys:1.8,fill:voice?1.9:.75}[part]
+// Sustain rate, second harmonic, third harmonic and pluck brightness.
+// Upright bass retains its own string model.
+const bassTone=[
+ [1.12,.21,.07,.07], [1.18,.24,.08,.08], null, [3.2,.38,.08,.21],
+ [1.45,.29,.12,.11], null, [1.72,.31,.14,.12], null,
+ [1.9,.34,.14,.21], [.48,.24,.08,.16], [.4,.22,.06,.12]
+]
+function sample(part,n,style,voice=0,stroke='normal'){
+ const duration={kick:.46,snare:.22,hat:stroke==='loose'?.18:.088,bass:1.75,keys:1.8,fill:voice?1.9:.75}[part]
  const data=new Float32Array(Math.ceil(duration*rate))
  const f=440*2**((n-69)/12)
  const upright=style===2||style===5||style===7
  const piano=style===2||style===6||style===7
  // Higher piano keys lose their body faster. Keep the fundamental in tune.
  const decay=4*2**((n-60)/60)
+ const loose=stroke==='loose',ghost=stroke==='ghost'
+ const brushed=style===2||style===7
+ const hatDecay=loose?(brushed?17:23):style===7?32:55
+ const bodyHz=[205,164,185,197,173,493,178,192,209,211,198][style]
  let prev=0
  for(let i=0;i<data.length;i++){
    const t=i/rate,x=tau*f*t,noise=Math.random()*2-1
@@ -15,8 +26,19 @@ function sample(part,n,style,voice=0){
    let y
    switch(part){
     case 'kick':y=Math.sin(tau*(49*t+2.35*(1-Math.exp(-48*t))))*Math.exp(-11*t);break
-    case 'snare':y=(.63*high+.25*noise+.34*Math.sin(1194*t))*Math.exp(-21*t);break
-    case 'hat':y=high*Math.exp(-52*t);break
+    case 'snare':{
+     if(style===5){y=(Math.sin(3100*t)+.18*noise)*Math.exp(-60*t);break}
+     const skin=Math.sin(tau*bodyHz*t+.38*(1-Math.exp(-90*t)))
+     const wires=brushed?.44*high+.34*noise:.63*high+.25*noise
+     y=(ghost?.68:1)*wires*Math.exp(-(ghost?44:brushed?17:style>=9?28:22)*t)
+       +(ghost?.22:style===3?.48:.35)*skin*Math.exp(-(ghost?52:26)*t)
+     break
+    }
+    case 'hat':{
+     const metal=loose||brushed?.1*(Math.sin(tau*3971*t)+Math.sin(tau*6217*t)):0
+     y=((loose?.81:1)*high+metal)*Math.exp(-hatDecay*t)
+     break
+    }
     case 'bass':
      if(upright){
        // A short finger release, followed by a rounder vibrating string.
@@ -24,7 +46,10 @@ function sample(part,n,style,voice=0){
        const pluck=Math.exp(-22*t)
        y=(Math.sin(bend)+(.23+.23*pluck)*Math.sin(2*bend)
           +(.08+.21*pluck)*Math.sin(3*bend)+.12*pluck*Math.sin(5*bend))*Math.exp(-4*t)
-     }else y=(Math.sin(x)+.28*Math.sin(2*x)+.13*Math.sin(3*x))*Math.exp(-(style>=9?.74:1.35)*t)
+     }else{
+       const tone=bassTone[style],pluck=tone[3]*Math.exp(-24*t)
+       y=(Math.sin(x)+tone[1]*Math.sin(2*x)+(tone[2]+pluck)*Math.sin(3*x))*Math.exp(-tone[0]*t)
+     }
      break
     case 'keys':
      if([0,3,8].includes(style))y=(Math.sin(x)+.48*Math.sin(2*x)+.24*Math.sin(3*x))*Math.exp(-12*t)
@@ -46,12 +71,7 @@ function sample(part,n,style,voice=0){
     case 'fill':y=Math.sin(x+.35*Math.sin(3*x)*Math.exp(-13*t))*Math.exp(-6*t)
    }
    if(style===3&&part==='keys')y=(.54*Math.sin(x)+.45*Math.sin(2*x)+.32*Math.sin(4*x)+.12*high)*Math.exp(-32*t)
-   if(style===3&&part==='snare')y=(.78*high+.5*Math.sin(1240*t))*Math.exp(-28*t)
    if(style===3&&part==='fill')y=Math.tanh(1.6*Math.sin(x)+.48*Math.sin(2*x))*Math.exp(-14*t)
-   if(style===3&&part==='bass')y=(Math.sin(x)+.38*Math.sin(2*x)+.22*Math.sin(4*x)*Math.exp(-25*t))*Math.exp(-3.2*t)
-   if(style===5&&part==='snare')y=(Math.sin(3100*t)+.18*noise)*Math.exp(-60*t)
-   if(style===7&&part==='hat')y=(high+.25*Math.sin(17400*t))*Math.exp(-26*t)
-   if(style>=9&&part==='bass')y=(Math.sin(x)+.22*Math.sin(2*x)+(.06+.11*Math.exp(-24*t))*Math.sin(3*x))*Math.exp(-.4*t)
    if(style>=9&&part==='keys')y=Math.sin(x+.2*Math.sin(2*x))*Math.exp(-2*t)
    if(part==='fill'&&voice){
      const fall=[0,2.1,8,2.8,4.4,3.2,6.1,2.4,8.5,3.5,2.7][voice]

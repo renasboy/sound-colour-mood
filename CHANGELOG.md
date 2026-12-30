@@ -1,5 +1,10 @@
 # Release history
 
+## 1.8.0
+
+- Skyline trains now pass in perspective, with the nearer train obscuring the other.
+- Added occasional looser hats, softer ghost snares, style-specific bass envelopes and a small breath at the ends of four-bar lead phrases.
+
 ## 1.7.0
 
 - Added a second Skyline track with opposing train services and staggered departures.

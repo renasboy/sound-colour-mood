@@ -25,6 +25,10 @@ The owner confirmed smoother Liquid Paint playback. Other scenes now cap artwork
 
 Skyline trains now pass each other on separate tracks. Orbit, Musical Garden, Ocean, Liquid Paint and Living Sketchbook have occasional story events. Check the paint whirlpool on slower phones. All ten scenes now have events, including solo-driven Disco lighting.
 
+## 1.8.0 — Band articulation
+
+Compare Jazz and Swing cymbals, Funk and Disco attack, and the low end in Reggae and Drum and Bass. Listen for space at the fourth and eighth bars of named melodies. Check the mix on headphones and a phone before adjusting levels. Skyline trains now overlap in perspective.
+
 ## Next priorities
 
 1. **Give longer sessions a visual arc.** Explore subtle changes tied to musical sections and occasional solos. Avoid forced scene changes and constant spectacle.
