@@ -4,13 +4,13 @@ main{position:relative;isolation:isolate;height:100vh;height:100dvh;background:r
 canvas,main:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 main:after{content:'';z-index:-1;background:linear-gradient(#05091799,transparent 23%,transparent 71%,#050917dc)}
 header,footer,.row,label{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.brand{font-weight:650;font-size:14px;letter-spacing:-.4px}
 button,select{font:inherit;color:inherit;background:#101624db;border:1px solid #ffffff38;border-radius:28px;min-height:44px;padding:0 15px;cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent)}
 #settings{font-size:14px}
 #caption{position:absolute;top:15%;left:0;width:100%;text-align:center;text-shadow:0 2px 12px #080e22}
-#world{font:italic 600 clamp(28px,5vmin,56px) Georgia;letter-spacing:-.04em;margin:0 0 7px}
-small{font-size:11px;letter-spacing:1.6px;text-transform:uppercase}
+#world{font:italic 600 clamp(18px,5.75vw,44px)/1.1 Georgia;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
+@media(max-height:460px){.sceneNav #world{font-size:20px}}
+small{display:block;padding:0 12px;font-size:clamp(10px,2.7vw,11px);letter-spacing:clamp(.65px,.2vw,1.6px);text-transform:uppercase;text-wrap:balance}
 footer{padding:9px 10px 9px 17px;border-radius:35px;background:#0c1123dc;border:1px solid #ffffff26;align-self:center;width:min(100%,410px)}
 #play{background:var(--accent);color:#101522;font-weight:650;min-width:92px}
 #progress{display:flex;flex:1;justify-content:space-around;gap:4px}
@@ -28,13 +28,11 @@ summary{cursor:pointer;padding:14px 0;color:var(--accent)}
 details{border-block:1px solid #ffffff20;margin:14px 0}
 p,a{font-size:13px;line-height:1.5;color:#b9c3d9}
 #error{position:absolute;bottom:105px;left:1em}
-@media(min-width:700px){main{padding:30px}.brand{font-size:17px}dialog{margin:auto 20px auto auto;width:375px;border-radius:24px}}
-@media(max-height:460px){#caption{top:12px;left:27%;width:46%}#world{font-size:21px}small{font-size:9px}main{padding-block:8px}.brand{font-size:0}.brand:before{content:"SCM";font-size:14px}dialog{max-height:98dvh}}
+@media(min-width:700px){main{padding:30px}dialog{margin:auto 20px auto auto;width:375px;border-radius:24px}}
+@media(max-height:460px){#caption{top:60px}small{font-size:9px}main{padding-block:8px}dialog{max-height:98dvh}}
 main{touch-action:pan-y pinch-zoom}
-.sceneNav{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px}
-.sceneNav button{min-width:44px;padding:0;background:#0c13245c;font:26px Georgia}
-#world{margin:0;max-width:calc(100vw - 120px);font-size:clamp(21px,5.9vw,44px)}
-@media(max-height:460px){#world{font-size:18px;max-width:calc(46vw - 104px)}#caption{top:2px}}
+.sceneNav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;width:min(calc(100% - 24px),540px);margin:0 auto 4px}
+.sceneNav button{width:44px;height:44px;align-self:start;padding:0;background:#0b102094;font:26px Georgia}
 .immersive header,.immersive footer,.immersive #caption,.immersive:after{visibility:hidden}
 #hint{position:absolute;bottom:10%;left:5%;width:90%;text-align:center;pointer-events:none;color:white;text-shadow:0 1px 5px #000}
 #immerse{padding:0;min-width:44px;font-size:23px}
@@ -45,12 +43,9 @@ footer{padding:7px 8px;gap:6px;width:min(100%,460px)}
 .savedItem{display:flex;gap:6px;margin-bottom:8px}
 .savedItem button:first-child{text-align:left;flex:1;padding:9px 13px}
 #day,#awake{width:24px}
-@media(max-width:425px),(max-height:460px){.brand{font-size:0}.brand:before{content:'SCM';font-size:15px}header{gap:6px}#settings{padding:0 10px}#surprise{font-size:13px}}
-@media(max-height:460px){#caption{top:60px;width:100%;left:0}}
+@media(max-width:425px),(max-height:460px){header{gap:6px}#settings{padding:0 10px}#surprise{font-size:13px}}
 @media(max-width:370px){footer{flex-wrap:wrap;justify-content:center;border-radius:22px}#progress{flex-basis:100%}#progress span{padding:0;font-size:13px}}
-@media(max-width:480px){.brand{font-size:0}.brand:before{content:"SCM";font-size:15px}}
 .brand{display:flex;align-items:center;gap:12px}
-.brand:before{display:none}
 .brand span{font-size:13px;font-weight:500;letter-spacing:0;line-height:1.2;color:#d4d8e4}
 #invite{flex:1;font-size:13px;line-height:1.3;text-align:center;text-wrap:balance}
 main:not(.started) #progress,.started #invite{display:none}
@@ -60,12 +55,9 @@ main:not(.started) #progress,.started #invite{display:none}
 }
 @media(max-width:370px){#invite{flex-basis:100%}}
 main:fullscreen{height:100%;width:100%}
-
 /* The opening signature gives way to the artwork on first play. */
 .signature{margin:12px auto 0;font:italic clamp(14px,2.1vw,19px) Georgia;color:#fff4df}
 .started .signature{display:none}
-.sceneNav{gap:clamp(8px,2vw,24px)}
-.sceneNav button{background:#0b102094}
 footer,dialog{box-shadow:0 12px 40px #02041555}
 footer{backdrop-filter:blur(16px)}
 #play{min-height:46px;border:0;box-shadow:inset 0 1px 0 #ffffff66}
@@ -77,11 +69,11 @@ footer{backdrop-filter:blur(16px)}
  button:active{transform:scale(.96)}
 }
 @media(max-width:500px){
- .brand svg{display:block;width:clamp(50px,15vw,70px)}
+ .brand svg{width:32px;height:32px}
  .brand{gap:4px}
  #settings,#surprise{padding-inline:9px}
 }
-@media(max-width:500px),(max-height:460px){.brand span{position:absolute;clip-path:inset(50%)}}
+@media(max-width:370px),(max-height:460px){.brand span{position:absolute;clip-path:inset(50%)}}
 @media(max-height:540px){.signature{display:none}}
 @media(orientation:landscape){
  main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}

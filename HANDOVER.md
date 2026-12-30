@@ -8,7 +8,7 @@ The owner tests by pulling main and reloading the site on their own host. Delive
 
 ## What we are making
 
-A playful, private, mobile-first place to listen and watch for a while. The first tap should work without musical knowledge. Keep the artwork dominant, put depth in Settings, and let people change scenes independently of the music. The monochrome geometric SCM wordmark and “Music you can watch. Colours you can hear.” are the current identity.
+A playful, private, mobile-first place to listen and watch for a while. The first tap should work without musical knowledge. Keep the artwork dominant, put depth in Settings, and let people change scenes independently of the music. The original three interlocking rings, full name and “Music you can watch. Colours you can hear.” are the current identity.
 
 The owner has a domain and hosting. Leave out Pages setup, sharing prompts, timers, install prompts and personal profiles. Keep earlier experiments off the player navigation. Avoid collecting data. Favourites are local settings, not recordings or reproducible random seeds.
 
@@ -18,7 +18,7 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 - The breakthrough was a band with repeating harmony and genuinely different melodic lines. Keep a recognisable groove. Vary timing and drum accents subtly. A solo every few bars made the tune lose its identity. Jam now reserves five spotlight bars per 96 bars. Variations can run without those breaks.
 - Use Jazz in G as a bass and balance reference. Daylight gives a brighter I–II–IV–V movement (G, A, C, D). Compare against Original before changing voicings. The owner likes Reggae, Jazz, Blues and Disco. Keep Jungle and Drum and Bass deep. Funk aims for a late-1960s to 1970s US groove. Funk, Bossa Nova and Swing need more listening feedback.
 - Rhythm A/B changes accompaniment. Progression sets harmony. Melody selects a separate line. Skipping notes from a single tune did not sound different enough. Auto ranks candidates and revisits the choice every 16 bars. Side Street was preferred in Reggae over Jazz. Avoid hand-curating a matrix for every combination.
-- Warmth shapes the keys and lead with filtering, room sound and tails. Preserve the centred bass and kick. The owner liked the 1.1 sound. The owner liked the 1.2 acoustic instruments and the repetition in Drum and Bass. Favourites are references. Continue improving every style, including electronic ones. The handwritten multicolour logo felt childish. Keep the typography precise. Avoid adding another effects panel.
+- Warmth shapes the keys and lead with filtering, room sound and tails. Preserve the centred bass and kick. The owner liked the 1.1 sound. The owner liked the 1.2 acoustic instruments and the repetition in Drum and Bass. Favourites are references. Continue improving every style, including electronic ones. Use the full product name or the rings alone. Avoid initials. Keep scene arrows stationary across title changes. Avoid adding another effects panel.
 - The disco dancers got a laugh. Keep that playfulness. Skyline windows should light independently. Visual events follow the audible clock, even though notes are scheduled ahead.
 
 ## Finding things

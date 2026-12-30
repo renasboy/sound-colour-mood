@@ -85,15 +85,16 @@ $('arrangement').onchange=()=>{
 let heardLoop=7,heardTune=5
 function showLoop(index,pass=$('arrangement').value==='classic'?-1:0,spot,page=0,activeTune=tune){
  heardLoop=index;heardTune=activeTune
+ const detail=spot||(listening===2?'Backing only':melodyNames[activeTune])
+ const progression=index===-3?charts[style].name:loops[index][0]
+ document.querySelector('small').textContent=[$('style').options[style].text,progression,detail].join(' · ')
  if(index===-3){
    const chart=charts[style],start=page*4%chart.degrees.length
    const labels=chart.degrees.slice(start,start+4).map((d,i)=>chordLabel(d,Number($('key').value),style,true)+chart.suffix[start+i])
    $('progress').innerHTML=labels.map(n=>'<span>'+n+'</span>').join('')
-   document.querySelector('small').textContent=chart.name+' · '+(spot||(listening===2?'Backing only':melodyNames[activeTune]))
    return
  }
  $('progress').innerHTML=loops[index][1].map(d=>'<span>'+chordLabel(d,Number($('key').value),style,loops[index][2])+'</span>').join('')
- document.querySelector('small').textContent=loops[index][0]+' · '+(spot||(listening===2?'Backing only':melodyNames[activeTune]))
 }
 function chords(){
  bar=0

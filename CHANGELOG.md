@@ -1,5 +1,9 @@
 # Release history
 
+## 1.3.1
+
+- Restored the original three rings, fixed the scene arrows in place and added the style before the progression and melody.
+
 ## 1.3.0
 
 - Replaced the coloured lettering with a monochrome SCM wordmark and single-letter favicon.

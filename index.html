@@ -5,7 +5,7 @@
 <title>Sound Colour Mood</title>
 <meta name="theme-color" content="#0b1020">
 <meta name="description" content="Pick a mood or let the band surprise you. Explore eleven musical styles and ten animated worlds that move with the music.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%228%22%20fill%3D%22%23101624%22%2F%3E%3Cpath%20fill%3D%22%23fffaf0%22%20d%3D%22M29%205H13a8%208%200%200%200%200%2016h10a2%202%200%200%201%200%204H6v6h17a8%208%200%200%200%200-16H13a2%202%200%200%201%200-4h16Z%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2238%22%20height%3D%2238%22%20viewBox%3D%220%200%2040%2040%22%20fill%3D%22none%22%20stroke-width%3D%222.6%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%228%22%20fill%3D%22%23101624%22%2F%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2221%22%20r%3D%2211%22%20stroke%3D%22%2377ebe8%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2221%22%20r%3D%2211%22%20stroke%3D%22%23f59bc7%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2212%22%20r%3D%2211%22%20stroke%3D%22%23c7a6ff%22%2F%3E%3C%2Fsvg%3E">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1020;color:#fffbef;font:15px system-ui;--accent:#ffce74}
@@ -13,13 +13,13 @@ main{position:relative;isolation:isolate;height:100vh;height:100dvh;background:r
 canvas,main:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 main:after{content:'';z-index:-1;background:linear-gradient(#05091799,transparent 23%,transparent 71%,#050917dc)}
 header,footer,.row,label{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.brand{font-weight:650;font-size:14px;letter-spacing:-.4px}
 button,select{font:inherit;color:inherit;background:#101624db;border:1px solid #ffffff38;border-radius:28px;min-height:44px;padding:0 15px;cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent)}
 #settings{font-size:14px}
 #caption{position:absolute;top:15%;left:0;width:100%;text-align:center;text-shadow:0 2px 12px #080e22}
-#world{font:italic 600 clamp(28px,5vmin,56px) Georgia;letter-spacing:-.04em;margin:0 0 7px}
-small{font-size:11px;letter-spacing:1.6px;text-transform:uppercase}
+#world{font:italic 600 clamp(18px,5.75vw,44px)/1.1 Georgia;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
+@media(max-height:460px){.sceneNav #world{font-size:20px}}
+small{display:block;padding:0 12px;font-size:clamp(10px,2.7vw,11px);letter-spacing:clamp(.65px,.2vw,1.6px);text-transform:uppercase;text-wrap:balance}
 footer{padding:9px 10px 9px 17px;border-radius:35px;background:#0c1123dc;border:1px solid #ffffff26;align-self:center;width:min(100%,410px)}
 #play{background:var(--accent);color:#101522;font-weight:650;min-width:92px}
 #progress{display:flex;flex:1;justify-content:space-around;gap:4px}
@@ -37,13 +37,11 @@ summary{cursor:pointer;padding:14px 0;color:var(--accent)}
 details{border-block:1px solid #ffffff20;margin:14px 0}
 p,a{font-size:13px;line-height:1.5;color:#b9c3d9}
 #error{position:absolute;bottom:105px;left:1em}
-@media(min-width:700px){main{padding:30px}.brand{font-size:17px}dialog{margin:auto 20px auto auto;width:375px;border-radius:24px}}
-@media(max-height:460px){#caption{top:12px;left:27%;width:46%}#world{font-size:21px}small{font-size:9px}main{padding-block:8px}.brand{font-size:0}.brand:before{content:"SCM";font-size:14px}dialog{max-height:98dvh}}
+@media(min-width:700px){main{padding:30px}dialog{margin:auto 20px auto auto;width:375px;border-radius:24px}}
+@media(max-height:460px){#caption{top:60px}small{font-size:9px}main{padding-block:8px}dialog{max-height:98dvh}}
 main{touch-action:pan-y pinch-zoom}
-.sceneNav{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px}
-.sceneNav button{min-width:44px;padding:0;background:#0c13245c;font:26px Georgia}
-#world{margin:0;max-width:calc(100vw - 120px);font-size:clamp(21px,5.9vw,44px)}
-@media(max-height:460px){#world{font-size:18px;max-width:calc(46vw - 104px)}#caption{top:2px}}
+.sceneNav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;width:min(calc(100% - 24px),540px);margin:0 auto 4px}
+.sceneNav button{width:44px;height:44px;align-self:start;padding:0;background:#0b102094;font:26px Georgia}
 .immersive header,.immersive footer,.immersive #caption,.immersive:after{visibility:hidden}
 #hint{position:absolute;bottom:10%;left:5%;width:90%;text-align:center;pointer-events:none;color:white;text-shadow:0 1px 5px #000}
 #immerse{padding:0;min-width:44px;font-size:23px}
@@ -54,12 +52,9 @@ footer{padding:7px 8px;gap:6px;width:min(100%,460px)}
 .savedItem{display:flex;gap:6px;margin-bottom:8px}
 .savedItem button:first-child{text-align:left;flex:1;padding:9px 13px}
 #day,#awake{width:24px}
-@media(max-width:425px),(max-height:460px){.brand{font-size:0}.brand:before{content:'SCM';font-size:15px}header{gap:6px}#settings{padding:0 10px}#surprise{font-size:13px}}
-@media(max-height:460px){#caption{top:60px;width:100%;left:0}}
+@media(max-width:425px),(max-height:460px){header{gap:6px}#settings{padding:0 10px}#surprise{font-size:13px}}
 @media(max-width:370px){footer{flex-wrap:wrap;justify-content:center;border-radius:22px}#progress{flex-basis:100%}#progress span{padding:0;font-size:13px}}
-@media(max-width:480px){.brand{font-size:0}.brand:before{content:"SCM";font-size:15px}}
 .brand{display:flex;align-items:center;gap:12px}
-.brand:before{display:none}
 .brand span{font-size:13px;font-weight:500;letter-spacing:0;line-height:1.2;color:#d4d8e4}
 #invite{flex:1;font-size:13px;line-height:1.3;text-align:center;text-wrap:balance}
 main:not(.started) #progress,.started #invite{display:none}
@@ -69,12 +64,9 @@ main:not(.started) #progress,.started #invite{display:none}
 }
 @media(max-width:370px){#invite{flex-basis:100%}}
 main:fullscreen{height:100%;width:100%}
-
 /* The opening signature gives way to the artwork on first play. */
 .signature{margin:12px auto 0;font:italic clamp(14px,2.1vw,19px) Georgia;color:#fff4df}
 .started .signature{display:none}
-.sceneNav{gap:clamp(8px,2vw,24px)}
-.sceneNav button{background:#0b102094}
 footer,dialog{box-shadow:0 12px 40px #02041555}
 footer{backdrop-filter:blur(16px)}
 #play{min-height:46px;border:0;box-shadow:inset 0 1px 0 #ffffff66}
@@ -86,11 +78,11 @@ footer{backdrop-filter:blur(16px)}
  button:active{transform:scale(.96)}
 }
 @media(max-width:500px){
- .brand svg{display:block;width:clamp(50px,15vw,70px)}
+ .brand svg{width:32px;height:32px}
  .brand{gap:4px}
  #settings,#surprise{padding-inline:9px}
 }
-@media(max-width:500px),(max-height:460px){.brand span{position:absolute;clip-path:inset(50%)}}
+@media(max-width:370px),(max-height:460px){.brand span{position:absolute;clip-path:inset(50%)}}
 @media(max-height:540px){.signature{display:none}}
 @media(orientation:landscape){
  main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
@@ -98,7 +90,7 @@ footer{backdrop-filter:blur(16px)}
 </style>
 <main tabindex="-1">
 <canvas aria-hidden="true"></canvas>
-<header><div class="brand"><svg aria-hidden="true" width="72" height="28" viewBox="0 0 96 32" fill="currentColor"><path d="M29 2H11a9 9 0 0 0 0 18h10a2.5 2.5 0 0 1 0 5H2v6h19a9 9 0 0 0 0-18H11a2.5 2.5 0 0 1 0-5h18Z M60 2H48a14.5 14.5 0 0 0 0 29h12v-7H48a7.5 7.5 0 0 1 0-15h12Z M65 31V2h7l8 13 8-13h7v29h-7V14l-8 13-8-13v17Z"/></svg><span>Sound Colour Mood</span></div><button id="surprise">✦ Surprise me</button><button id="settings" aria-haspopup="dialog">☷　Settings</button></header>
+<header><div class="brand"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 40 40" fill="none" stroke-width="2"><circle cx="13" cy="21" r="11" stroke="#77ebe8"/><circle cx="26" cy="21" r="11" stroke="#f59bc7"/><circle cx="20" cy="12" r="11" stroke="#c7a6ff"/></svg><span>Sound Colour Mood</span></div><button id="surprise">✦ Surprise me</button><button id="settings" aria-haspopup="dialog">☷　Settings</button></header>
 <div id="caption"><div class="sceneNav"><button id="prev" aria-label="Previous scene">‹</button><h1 id="world" aria-live="polite"></h1><button id="nextScene" aria-label="Next scene">›</button></div><small></small><div class="signature">Music you can watch. Colours you can hear.</div></div>
 <footer><div id="invite">Play or pick a mood in Settings</div><div id="progress" aria-label="Chord progression"></div><button id="play">▶　Play</button><button id="immerse" title="Fullscreen" aria-label="Fullscreen">⛶</button></footer>
 <div id="hint" role="status"></div>
@@ -132,7 +124,7 @@ footer{backdrop-filter:blur(16px)}
 <label>Warmth<input type="range" id="warmth" value="75"></label>
 </details>
 <details><summary>How to play</summary>
-<p>Sound Colour Mood · 1.3.0<br>Music you can watch. Colours you can hear.</p>
+<p>Sound Colour Mood · 1.3.1<br>Music you can watch. Colours you can hear.</p>
 <p>Choose a mood, then tap Done and Play. Surprise me starts a new mix right away.</p>
 <p>Tap the artwork to make it bloom, ripple or sparkle. Swipe or use the arrows to change scenes without changing the music.</p>
 <p>Use ⛶ to hide the controls. Double-tap or press Escape to bring them back.</p>
@@ -927,15 +919,16 @@ $('arrangement').onchange=()=>{
 let heardLoop=7,heardTune=5
 function showLoop(index,pass=$('arrangement').value==='classic'?-1:0,spot,page=0,activeTune=tune){
  heardLoop=index;heardTune=activeTune
+ const detail=spot||(listening===2?'Backing only':melodyNames[activeTune])
+ const progression=index===-3?charts[style].name:loops[index][0]
+ document.querySelector('small').textContent=[$('style').options[style].text,progression,detail].join(' · ')
  if(index===-3){
    const chart=charts[style],start=page*4%chart.degrees.length
    const labels=chart.degrees.slice(start,start+4).map((d,i)=>chordLabel(d,Number($('key').value),style,true)+chart.suffix[start+i])
    $('progress').innerHTML=labels.map(n=>'<span>'+n+'</span>').join('')
-   document.querySelector('small').textContent=chart.name+' · '+(spot||(listening===2?'Backing only':melodyNames[activeTune]))
    return
  }
  $('progress').innerHTML=loops[index][1].map(d=>'<span>'+chordLabel(d,Number($('key').value),style,loops[index][2])+'</span>').join('')
- document.querySelector('small').textContent=loops[index][0]+' · '+(spot||(listening===2?'Backing only':melodyNames[activeTune]))
 }
 function chords(){
  bar=0
