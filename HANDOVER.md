@@ -8,7 +8,7 @@ The owner tests by pulling main and reloading the site on their own host. Delive
 
 ## What we are making
 
-A playful, private, mobile-first place to listen and watch for a while. The first tap should work without musical knowledge. Keep the artwork dominant, put depth in Settings, and let people change scenes independently of the music. The three coloured SCM wave letters and “Music you can watch. Colours you can hear.” are the current identity.
+A playful, private, mobile-first place to listen and watch for a while. The first tap should work without musical knowledge. Keep the artwork dominant, put depth in Settings, and let people change scenes independently of the music. The monochrome geometric SCM wordmark and “Music you can watch. Colours you can hear.” are the current identity.
 
 The owner has a domain and hosting. Leave out Pages setup, sharing prompts, timers, install prompts and personal profiles. Keep earlier experiments off the player navigation. Avoid collecting data. Favourites are local settings, not recordings or reproducible random seeds.
 

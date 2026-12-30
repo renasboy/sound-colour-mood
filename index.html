@@ -5,7 +5,7 @@
 <title>Sound Colour Mood</title>
 <meta name="theme-color" content="#0b1020">
 <meta name="description" content="Pick a mood or let the band surprise you. Explore eleven musical styles and ten animated worlds that move with the music.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-26%2096%2096%22%3E%3Crect%20y%3D%22-26%22%20width%3D%2296%22%20height%3D%2296%22%20rx%3D%2220%22%20fill%3D%22%23121829%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20stroke%3D%22%2378e6d3%22%20d%3D%22M3%2029Q7%2029%2010%2032C22%2041%2035%2025%2019%2022S16%203%2027%2012%22%2F%3E%3Cpath%20stroke%3D%22%23ffce74%22%20d%3D%22M54%2012C31%20-3%2025%2048%2053%2032%22%2F%3E%3Cpath%20stroke%3D%22%23ff99ab%22%20d%3D%22M59%2034C61%201%2070%200%2074%2027C79%200%2086%201%2088%2023Q89%2029%2093%2029%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%228%22%20fill%3D%22%23101624%22%2F%3E%3Cpath%20fill%3D%22%23fffaf0%22%20d%3D%22M29%205H13a8%208%200%200%200%200%2016h10a2%202%200%200%201%200%204H6v6h17a8%208%200%200%200%200-16H13a2%202%200%200%201%200-4h16Z%22%2F%3E%3C%2Fsvg%3E">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1020;color:#fffbef;font:15px system-ui;--accent:#ffce74}
@@ -58,14 +58,13 @@ footer{padding:7px 8px;gap:6px;width:min(100%,460px)}
 @media(max-height:460px){#caption{top:60px;width:100%;left:0}}
 @media(max-width:370px){footer{flex-wrap:wrap;justify-content:center;border-radius:22px}#progress{flex-basis:100%}#progress span{padding:0;font-size:13px}}
 @media(max-width:480px){.brand{font-size:0}.brand:before{content:"SCM";font-size:15px}}
-.brand{display:flex;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:12px}
 .brand:before{display:none}
-.brand span{font-size:15px;line-height:1.04}
+.brand span{font-size:13px;font-weight:500;letter-spacing:0;line-height:1.2;color:#d4d8e4}
 #invite{flex:1;font-size:13px;line-height:1.3;text-align:center;text-wrap:balance}
 main:not(.started) #progress,.started #invite{display:none}
 @media(max-width:500px),(max-height:460px){
  .brand span{font-size:12px;max-width:48px}
- .brand svg{display:none}
  header{gap:4px}
 }
 @media(max-width:370px){#invite{flex-basis:100%}}
@@ -91,7 +90,7 @@ footer{backdrop-filter:blur(16px)}
  .brand{gap:4px}
  #settings,#surprise{padding-inline:9px}
 }
-@media(max-width:410px){.brand span{position:absolute;clip-path:inset(50%)}}
+@media(max-width:500px),(max-height:460px){.brand span{position:absolute;clip-path:inset(50%)}}
 @media(max-height:540px){.signature{display:none}}
 @media(orientation:landscape){
  main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
@@ -99,7 +98,7 @@ footer{backdrop-filter:blur(16px)}
 </style>
 <main tabindex="-1">
 <canvas aria-hidden="true"></canvas>
-<header><div class="brand"><svg aria-hidden="true" width="76" height="36" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 44"><g fill="none" stroke-width="5.5" stroke-linecap="round"><path stroke="#78e6d3" d="M3 29Q7 29 10 32C22 41 35 25 19 22S16 3 27 12"/><path stroke="#ffce74" d="M54 12C31 -3 25 48 53 32"/><path stroke="#ff99ab" d="M59 34C61 1 70 0 74 27C79 0 86 1 88 23Q89 29 93 29"/></g></svg><span>Sound Colour Mood</span></div><button id="surprise">✦ Surprise me</button><button id="settings" aria-haspopup="dialog">☷　Settings</button></header>
+<header><div class="brand"><svg aria-hidden="true" width="72" height="28" viewBox="0 0 96 32" fill="currentColor"><path d="M29 2H11a9 9 0 0 0 0 18h10a2.5 2.5 0 0 1 0 5H2v6h19a9 9 0 0 0 0-18H11a2.5 2.5 0 0 1 0-5h18Z M60 2H48a14.5 14.5 0 0 0 0 29h12v-7H48a7.5 7.5 0 0 1 0-15h12Z M65 31V2h7l8 13 8-13h7v29h-7V14l-8 13-8-13v17Z"/></svg><span>Sound Colour Mood</span></div><button id="surprise">✦ Surprise me</button><button id="settings" aria-haspopup="dialog">☷　Settings</button></header>
 <div id="caption"><div class="sceneNav"><button id="prev" aria-label="Previous scene">‹</button><h1 id="world" aria-live="polite"></h1><button id="nextScene" aria-label="Next scene">›</button></div><small></small><div class="signature">Music you can watch. Colours you can hear.</div></div>
 <footer><div id="invite">Play or pick a mood in Settings</div><div id="progress" aria-label="Chord progression"></div><button id="play">▶　Play</button><button id="immerse" title="Fullscreen" aria-label="Fullscreen">⛶</button></footer>
 <div id="hint" role="status"></div>
