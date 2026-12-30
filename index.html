@@ -53,7 +53,7 @@ footer{padding:7px 8px;gap:6px;width:min(100%,460px)}
 #play{min-width:78px;padding:0 10px}
 .savedItem{display:flex;gap:6px;margin-bottom:8px}
 .savedItem button:first-child{text-align:left;flex:1;padding:9px 13px}
-#day{width:24px}
+#day,#awake{width:24px}
 @media(max-width:425px),(max-height:460px){.brand{font-size:0}.brand:before{content:'SCM';font-size:15px}header{gap:6px}#settings{padding:0 10px}#surprise{font-size:13px}}
 @media(max-height:460px){#caption{top:60px;width:100%;left:0}}
 @media(max-width:370px){footer{flex-wrap:wrap;justify-content:center;border-radius:22px}#progress{flex-basis:100%}#progress span{padding:0;font-size:13px}}
@@ -90,6 +90,10 @@ main:fullscreen{height:100%;width:100%}
 <p id="saveStatus" role="status">Saved on this device only. Volume stays unchanged.</p>
 <div id="saved"></div></details>
 <label>Day / night cycle<input type="checkbox" id="day" checked></label>
+<div id="wakeOptions" hidden>
+<label>Keep screen awake while playing<input id="awake" type="checkbox" checked></label>
+<p id="wakeStatus" role="status"></p>
+</div>
 <details><summary>Band &amp; sound</summary>
 <label>Melody<select id="melody"></select></label>
 <label>Listen to<select id="listen"><option>Full band</option><option>Melody only</option><option>Backing only</option></select></label>
@@ -705,12 +709,57 @@ function restart(){
  visuals.length=0;effects.length=0
  if(playing)schedule()
 }
+// Screen wake lock is optional. Playback never waits for a permission decision.
+let screenLock=null,requesting=false,pageActive=true
+const awake=$('awake')
+const wakeAPI=globalThis.navigator?.wakeLock
+$('wakeOptions').hidden=!wakeAPI
+function wantsScreen(){
+ return pageActive&&awake.checked&&playing&&ctx?.state==='running'&&document.visibilityState==='visible'
+}
+async function syncScreen(){
+ if(!wakeAPI)return
+ if(!wantsScreen()){
+   const held=screenLock
+   screenLock=null
+   $('wakeStatus').textContent=''
+   if(held)await held.release().catch(()=>{})
+   return
+ }
+ if(screenLock||requesting)return
+ requesting=true
+ try{
+   const lock=await wakeAPI.request('screen')
+   // The listener may have paused or switched tabs during the request.
+   if(!wantsScreen()){
+     lock.release().catch(()=>{})
+     return
+   }
+   if(lock.released)throw new Error('Already released')
+   screenLock=lock
+   $('wakeStatus').textContent='Screen awake during playback.'
+   lock.addEventListener('release',()=>{
+     if(screenLock!==lock)return
+     screenLock=null
+     $('wakeStatus').textContent=wantsScreen()?'Device sleep settings are active.':''
+   },{once:true})
+ }catch{
+   if(wantsScreen())$('wakeStatus').textContent='Device sleep settings are active.'
+ }finally{
+   requesting=false
+ }
+}
+awake.onchange=syncScreen
+document.addEventListener('visibilitychange',syncScreen)
+globalThis.addEventListener?.('pagehide',()=>{pageActive=false;syncScreen()})
+globalThis.addEventListener?.('pageshow',()=>{pageActive=true;syncScreen()})
 $('play').onclick=async()=>{
  const button=$('play')
  button.disabled=true
  try{
    if(!ctx){
      ctx=new AudioContext()
+     ctx.addEventListener('statechange',syncScreen)
      master=ctx.createGain();master.gain.value=$('volume').value/100*.57
      master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination)
      setupRoom()
@@ -721,7 +770,7 @@ $('play').onclick=async()=>{
    if(playing)stage.classList.toggle('started',true)
    button.textContent=playing?'Ⅱ　Pause':'▶　Play'
  }catch(e){if(stage.classList.contains('immersive'))immerse(false);$('error').textContent=e.message}
- finally{button.disabled=false}
+ finally{button.disabled=false;syncScreen()}
 }
 $('volume').oninput=()=>{if(ctx)master.gain.setTargetAtTime($('volume').value/100*.57,ctx.currentTime,.02)}
 $('tempo').onchange=$('rhythm').onchange=updatePool
