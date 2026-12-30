@@ -48,3 +48,14 @@ for(const [part,style,notes] of [
    assert(rms(data.slice(2400,4800))>.21)
  }
 }
+
+for(const style of [4,6,7]){
+ const air=sample('fill',67,style,1)
+ assert(rms(air.slice(0,120))<rms(air.slice(720,1440)))
+ assert(rms(air.slice(12000,14400))<rms(air.slice(720,1440)))
+}
+for(const style of [0,2,7,9,10]){
+ const open=sample('hat',0,style,0,'loose')
+ const closed=sample('hat',0,style)
+ assert(rms(open.slice(1440,1920))>rms(closed.slice(1440,1920)))
+}

@@ -23,6 +23,10 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 - Warmth shapes the keys and lead with filtering, room sound and tails. Preserve the centred bass and kick. The owner liked the 1.1 sound. The owner liked the 1.2 acoustic instruments and the repetition in Drum and Bass. Favourites are references. Continue improving every style, including electronic ones. Use the full product name or the rings alone. Avoid initials. Keep scene arrows stationary across title changes. Avoid adding another effects panel.
 - The disco dancers got a laugh. Keep that playfulness. Skyline windows should light independently. Visual events follow the audible clock, even though notes are scheduled ahead.
 
+## 2.3 instrument experiment
+
+The owner was most curious about more convincing instruments. Compare 2.2 commit 0b5d233 with 2.3 using the same saved profile and volume. The changes live in synth.js. Short cached buffers must match the start of full samples for pitched sounds. Test tuning, upper register decay and first-play cost before changing the delay line. Preserve equal temperament and avoid continuous background hiss.
+
 ## 2.2 decisions
 
 - Choose a profile for each new performance. Another like this excludes the current profile. Keep the profile steady through pattern, scene and melody changes. The six profile IDs in score.js are persistent. Missing IDs use classic for pre-2.2 favourites. Do not repurpose these IDs.

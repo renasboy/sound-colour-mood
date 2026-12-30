@@ -132,7 +132,7 @@ footer{backdrop-filter:blur(16px)}
 <p id="prefStatus" role="status"></p>
 
 <details><summary>How to play</summary>
-<p>Sound Colour Mood · 2.2.0<br>Music you can watch. Colours you can hear.</p>
+<p>Sound Colour Mood · 2.3.0<br>Music you can watch. Colours you can hear.</p>
 <p>Choose a mood, then tap Done and Play. Surprise me starts a new mix right away.</p>
 <p>Another like this keeps the mood, style and scene, with a different melody and playing profile. Favourites remember the profile. Listen for occasional replies between the lead, keys, bass and drums. Auto melody lets the artwork follow the band’s intensity. Watch for three rings when the opening melody returns.</p>
 <p>Tap the artwork to make it bloom, ripple or sparkle. Swipe or use the arrows to change scenes without changing the music.</p>
@@ -757,6 +757,37 @@ function pianoNote(data,f,decay){
  mode(data,436,.033,64)
 }
 
+// Let the air column settle before the brighter reed and lip harmonics
+// open up. Slowly varying pressure colours the tone without bending pitch.
+function windNote(data,f,style,fall,n){
+ const reed=style===4,brass=style===7
+ const rise=reed?32:brass?49:66
+ const [a,b,c]=brass?[.4,.22,.115]:reed?[.23,.15,.058]:[.14,.33,.06]
+ const norm=1/Math.sqrt(1+a*a+b*b+c*c)
+ let state=15731+n*37+style,air=0
+ for(let i=0;i<data.length;i++){
+   const t=i/rate,x=tau*f*t
+   // Seeded turbulence keeps short cached notes consistent when extended.
+   state=(Math.imul(state,1664525)+1013904223)>>>0
+   air+=.18*(state/2147483648-1-air)
+   const pressure=1-Math.exp(-rise*t)
+   const swell=1+.047*Math.sin(tau*(reed?4.7:5.3)*t)*Math.min(1,t*4)
+   const edge=pressure*(.48+.52*Math.exp(-4*t))
+   const harmonics=a*Math.sin(2*x)+b*Math.sin(3*x)+c*Math.sin(4*x)
+   const breath=air*(.018+.12*(1-pressure))
+   data[i]=norm*(Math.sin(x)+edge*harmonics+breath)*Math.sqrt(pressure)*swell*Math.exp(-fall*t)
+ }
+}
+
+// Short, non-harmonic resonances sit behind the stick and wire noise.
+// Let the open hats ring while keeping the closed strokes compact.
+function metalNote(data,loose,brushed){
+ const fall=loose?19:brushed?34:66
+ const offset=1+.016*(Math.random()-.5)
+ for(const [hz,level,damping] of [[3419,.048,1],[4187,.052,1.3],[5281,.065,.9],[6391,.054,1.1],[8137,.046,1.4],[9323,.033,1.6]]){
+   mode(data,hz*offset,level*(loose?1.22:1),fall*damping)
+ }
+}
 function sample(part,n,style,voice=0,stroke='normal',limit=Infinity){
  const duration={kick:.46,snare:.22,hat:stroke==='loose'?.18:.088,bass:1.75,keys:1.8,fill:voice?1.9:.75}[part]
  const data=new Float32Array(Math.ceil(Math.min(duration,limit)*rate))
@@ -776,11 +807,18 @@ function sample(part,n,style,voice=0,stroke='normal',limit=Infinity){
  const [second,third,fourth,brightness,mod,attack]=leadTone[style]
  const leadGain=1/Math.sqrt(1+second*second+third*third+fourth*fourth)
  const leadDecay=voice?fall:style===3?14:6
- if((upright&&part==='bass')||(style===5&&(part==='keys'||part==='fill'))||(piano&&part==='keys')){
-   if(piano&&part==='keys')pianoNote(data,f,decay)
+ const wind=part==='fill'&&(style===4||style===6||style===7)
+ if(wind||(upright&&part==='bass')||(style===5&&(part==='keys'||part==='fill'))||(piano&&part==='keys')){
+   if(wind)windNote(data,f,style,leadDecay,n)
+   else if(piano&&part==='keys')pianoNote(data,f,decay)
    else plucked(data,f,part==='bass'?4:part==='fill'?leadDecay:5.3,part==='bass'?.013:.006,part==='bass')
    for(let i=0;i<data.length;i++)data[i]*=Math.min(1,i/(rate*.003),(duration-i/rate)/.03)
    return data
+ }
+ if(part==='hat')metalNote(data,loose,brushed)
+ if(part==='snare'&&style!==5){
+   mode(data,bodyHz*1.63,ghost?.055:.12,39)
+   mode(data,bodyHz*2.19,ghost?.03:.061,58)
  }
  let prev=0
  for(let i=0;i<data.length;i++){
@@ -794,13 +832,12 @@ function sample(part,n,style,voice=0,stroke='normal',limit=Infinity){
      if(style===5){y=(Math.sin(3100*t)+.18*noise)*Math.exp(-60*t);break}
      const skin=Math.sin(tau*bodyHz*t+.38*(1-Math.exp(-90*t)))
      const wires=brushed?.44*high+.34*noise:.63*high+.25*noise
-     y=(ghost?.68:1)*wires*Math.exp(-(ghost?44:brushed?17:style>=9?28:22)*t)
+     y=data[i]+(ghost?.68:1)*wires*Math.exp(-(ghost?44:brushed?17:style>=9?28:22)*t)
        +(ghost?.22:style===3?.48:.35)*skin*Math.exp(-(ghost?52:26)*t)
      break
     }
     case 'hat':{
-     const metal=loose||brushed?.1*(Math.sin(tau*3971*t)+Math.sin(tau*6217*t)):0
-     y=((loose?.81:1)*high+metal)*Math.exp(-hatDecay*t)
+     y=data[i]+(loose?.78:.95)*high*Math.exp(-hatDecay*t)
      break
     }
     case 'bass':{

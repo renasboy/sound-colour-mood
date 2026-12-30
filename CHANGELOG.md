@@ -1,5 +1,10 @@
 # Release history
 
+## 2.3.0
+
+- Modelled vibrating strings for upright bass and Bossa Nova nylon parts. Added independent piano partials and a short soundboard response.
+- Shaped Soul, Blues and Swing lead attacks with breath pressure. Added resonances to hi-hats and snares. Kept score, tuning targets, profiles and visuals unchanged.
+
 ## 2.2.0
 
 - Added six performance profiles. Another like this changes the playing profile and favourites restore it. Older favourites keep the Classic profile.

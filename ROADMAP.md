@@ -57,6 +57,10 @@ The owner selected five primary controls. Another like this, local preferences, 
 
 Six playing profiles, favourite recall and occasional musical exchanges are ready for listening. Try two mixes in the same style, save both and compare after reload. Check whether the replies feel natural after repeated listening.
 
+## 2.3.0 — Instrument realism
+
+Listening comes first. Compare the same favourites across versions, particularly Jazz, Bossa Nova, Soul and Swing. For the next visual experiment, consider one world with memory, such as a constellation that gradually connects past melody notes. Test whether that adds value before changing all ten worlds.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.
