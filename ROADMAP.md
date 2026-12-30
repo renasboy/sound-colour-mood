@@ -33,6 +33,10 @@ Compare Jazz and Swing cymbals, Funk and Disco attack, and the low end in Reggae
 
 Listen through 96 bars on a fixed progression with Auto and Variations. The melody returns at bar 81. Compare the build and release with a manually locked melody. The next production question is how to give each genre a more distinct instrument palette while retaining a small, self-contained site.
 
+## 1.9.2 — Musical Garden performance
+
+The owner reported a hitch on first Play after reload even after waiting, specifically in Musical Garden. Compare with Ocean and with returning to Garden before Play. Version 1.9.2 reduces Garden rendering work. Confirm on the affected computer before resuming visual additions.
+
 ## Next priorities
 
 1. **Give longer sessions a visual arc.** Explore subtle changes tied to musical sections and occasional solos. Avoid forced scene changes and constant spectacle.

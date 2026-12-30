@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const source=require('fs').readFileSync('src/scenes.js','utf8')
 const resize=new Function('canvas','g','sceneIndex','devicePixelRatio',
- 'let w,h,last,paintMode;'+source.slice(source.indexOf('function resize'),source.indexOf('new ResizeObserver'))+';return resize')
+ 'let w,h,last,renderMode,idleGarden;'+source.slice(source.indexOf('function resize'),source.indexOf('new ResizeObserver'))+';return resize')
 for(const [clientWidth,clientHeight] of [[390,844],[844,390],[1440,860]]){
  const canvas={clientWidth,clientHeight}
  let scene=1
@@ -9,9 +9,10 @@ for(const [clientWidth,clientHeight] of [[390,844],[844,390],[1440,860]]){
    assert(Math.abs(x*clientWidth-canvas.width)<.001)
    assert(Math.abs(y*clientHeight-canvas.height)<.001)
  }},()=>scene,3)
- for(scene of [1,8,9,8,4]){
+ for(scene of [5,6,5,8,9,8,4]){
    update()
    if(scene===8)assert(canvas.width*canvas.height<362000)
+   else if(scene===5)assert(canvas.width*canvas.height<542000)
    else {
      assert(canvas.width*canvas.height<1602000)
      if(Math.min(clientWidth,clientHeight)<700)
@@ -20,3 +21,31 @@ for(const [clientWidth,clientHeight] of [[390,844],[844,390],[1440,860]]){
    }
  }
 }
+
+// Reproduce a reload, a wait, and a trip to Ocean and back before Play.
+const player=require('fs').readFileSync('src/player.js','utf8')
+new Function('assert',`
+const canvas={clientWidth:1440,clientHeight:900},devicePixelRatio=2
+const g={setTransform(){},save(){},restore(){},translate(){},clearRect(){}}
+const touches=[],effects=[],reduce=false,styles=[{colors:[]}],style=0
+const frames=[],day={checked:true},$=()=>day
+let scene=5,ctx=null
+function world(id){frames.push(id)}
+function sceneIndex(){return scene}
+function receive(){} function visit(){} function requestAnimationFrame(){} function finishFrame(){}
+${source.slice(source.indexOf('let w,h'),source.indexOf('new ResizeObserver'))}
+${player.slice(player.indexOf('function draw('),player.lastIndexOf('select(2)'))}
+resize()
+draw(50);draw(100);draw(5000)
+assert.deepEqual(frames,[5])
+scene=6;draw(5050)
+assert(canvas.width>=1440)
+scene=5;draw(5100);draw(5150)
+assert(canvas.width*canvas.height<542000)
+assert.deepEqual(frames,[5,6,5])
+day.checked=false;draw(5200)
+resize();draw(5250)
+ctx={currentTime:.1};draw(5300)
+ctx.currentTime=.15;draw(5350)
+assert.equal(frames.length,7)
+`)(assert)

@@ -1,11 +1,13 @@
 const canvas=document.querySelector('canvas'),g=canvas.getContext('2d')
 const effects=[],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
-let w,h,last=0,paintMode
+let w,h,last=0,renderMode,idleGarden=false
 function resize(){
  w=canvas.clientWidth;h=canvas.clientHeight
  // The artwork has its own pixel budget. Keep browser text at native DPI.
- paintMode=sceneIndex()===8
- const cap=paintMode?360000:Math.max(w*h,1600000)
+ idleGarden=false
+ renderMode=sceneIndex()
+ const paintMode=renderMode===8
+ const cap=paintMode?360000:renderMode===5?540000:Math.max(w*h,1600000)
  const density=paintMode?1:Math.min(w,h)<700?1.5:2
  const d=Math.min(devicePixelRatio||1,density,Math.sqrt(cap/Math.max(1,w*h)))
  canvas.width=Math.max(1,Math.round(w*d));canvas.height=Math.max(1,Math.round(h*d))
@@ -293,6 +295,7 @@ function landscape(scene,t,now,palette){
  }
  g.restore()
 }
+const gardenColors=['#ff9789','#fac556','#e8a7db','#ffedd3','#9ec8ff']
 function world(scene,t,now,palette){
  g.globalCompositeOperation='source-over'
  g.translate(-w/2,-h/2)
@@ -364,14 +367,22 @@ function world(scene,t,now,palette){
      g.strokeStyle='#7dbb89';g.lineWidth=3;g.beginPath();g.moveTo(x,h)
      g.bezierCurveTo(x-25,h*.8,tip+20,y+scale,tip,y);g.stroke()
      for(const side of [-1,1])oval(x+side*scale*.28,y+scale*(1.55+side*.27),scale*.55,scale*.17,-side*.75,side===1?'#70ae85':'#3b876d')
-     const petals=['#ff9789','#fac556','#e8a7db','#ffedd3','#9ec8ff']
+     // Batch the eight petals and eight pollen dots into two fills.
+     g.fillStyle=gardenColors[i%5];g.beginPath()
      for(let j=0;j<8;j++){
-       const a=tau*j/8+sway*.01
-       oval(tip+cos(a)*radius*.75,y+sin(a)*radius*.75,radius*.65,radius*.34,a,petals[i%5])
+       const a=tau*j/8+sway*.01,dx=cos(a)*radius,dy=sin(a)*radius
+       g.moveTo(tip+dx*1.4,y+dy*1.4)
+       g.ellipse(tip+dx*.75,y+dy*.75,radius*.65,radius*.34,a,0,tau)
      }
+     g.fill()
      dot(tip,y,radius*(.41+.09*beat),'#763839')
      dot(tip,y,radius*.26,'#ffde84')
-     for(let k=0;k<8;k++)dot(tip+cos(k*tau/8)*radius*.33,y+sin(k*tau/8)*radius*.33,radius*.037,'#ffda88')
+     g.beginPath();g.fillStyle='#ffda88'
+     for(let k=0;k<8;k++){
+       const x=tip+cos(k*tau/8)*radius*.33,cy=y+sin(k*tau/8)*radius*.33
+       g.moveTo(x+radius*.037,cy);g.arc(x,cy,radius*.037,0,tau)
+     }
+     g.fill()
      if(active>.1)halo(tip,y,radius*1.6,'#ffeaa34a')
    }
    // Backlit grass anchors the stems and bends with bass notes.

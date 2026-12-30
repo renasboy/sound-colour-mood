@@ -104,7 +104,15 @@ function draw(ms){
  const r=Math.min(w*.33,h*.34),pulse=reduce?0:effects.reduce((p,e)=>e.part==='kick'?Math.max(p,Math.exp(-9*(now-e.time))):p,0)
  const scene=sceneIndex()
  visit(scene,now)
- if((scene===8)!==paintMode)resize()
+ if(scene!==renderMode){
+   if([5,8].includes(scene)||[5,8].includes(renderMode))resize()
+   else renderMode=scene
+ }
+ // No audio clock before first Play. Keep a single still frame until
+ // a resize, gesture, scene change or playback invalidates it.
+ const still=scene===5&&!ctx&&!touches.length?($('day').checked?2:1):0
+ if(still&&idleGarden===still)return
+ idleGarden=still
  g.clearRect(0,0,w,h);g.save();g.translate(w/2,h/2)
  g.globalCompositeOperation='lighter'
  if(scene>=5){world(scene,t,now,palette);g.restore();finishFrame(ms);return}

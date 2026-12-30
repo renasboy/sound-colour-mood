@@ -1,5 +1,9 @@
 # Release history
 
+## 1.9.2
+
+- Reduced Musical Garden drawing work by batching flower details, limiting canvas pixels and skipping identical frames before playback. Added a regression check for switching away and back before Play.
+
 ## 1.9.1
 
 - Reduced first-play synthesis work by rendering only the audible part of long samples and reusing buffers. Prepare each group of notes before assigning its shared audio and visual start time.
