@@ -1,13 +1,15 @@
 const canvas=document.querySelector('canvas'),g=canvas.getContext('2d')
 const effects=[],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
-let w,h,last=0,renderMode,idleGarden=false
+let w,h,last=0,renderMode,idleFrame=0,cosmosSky=null
+const budgets={4:600000,5:540000,7:540000,8:360000}
 function resize(){
  w=canvas.clientWidth;h=canvas.clientHeight
  // The artwork has its own pixel budget. Keep browser text at native DPI.
- idleGarden=false
+ idleFrame=0
+ cosmosSky=null
  renderMode=sceneIndex()
  const paintMode=renderMode===8
- const cap=paintMode?360000:renderMode===5?540000:Math.max(w*h,1600000)
+ const cap=budgets[renderMode]||Math.max(w*h,1600000)
  const density=paintMode?1:Math.min(w,h)<700?1.5:2
  const d=Math.min(devicePixelRatio||1,density,Math.sqrt(cap/Math.max(1,w*h)))
  canvas.width=Math.max(1,Math.round(w*d));canvas.height=Math.max(1,Math.round(h*d))
@@ -230,12 +232,14 @@ function landscape(scene,t,now,palette){
    g.restore()
    return
  }else{
+   g.globalCompositeOperation="source-over"
    const haze=g.createLinearGradient(0,-height,0,height)
    haze.addColorStop(0,'#1d1036')
    haze.addColorStop(.59,'#633071')
    haze.addColorStop(.7,'#c35989')
    haze.addColorStop(1,'#0c1027')
    g.fillStyle=haze;g.fillRect(-width,-height,w,h)
+   g.globalCompositeOperation='lighter'
    // Perspective floor: kick moves the rows; each chord lights a tile column.
    const floor=d=>height*(.36+.65*d*d)
    for(let j=-12;j<=12;j++){
@@ -488,9 +492,17 @@ function world(scene,t,now,palette){
      g.arc(w*(.5+.47*sin(i*34)) +sin(t+i)*6,h-((i*73+t*22)%h),1+i%5+hat*2+beat,0,tau);g.stroke()
    }
  }else if(scene===7){
-   sky('#070a1f','#221642','#050919');specks('#ffffff')
-   halo(w*.16,h*.56,size*.55,'#5752cf70')
-   halo(w*.85,h*.43,size*.43,'#c1439a57')
+   // Paint the static sky once at backing resolution. Keep stars, planets
+   // and the meteor shower on the audio clock above it.
+   if(!cosmosSky){
+     cosmosSky=document.createElement('canvas')
+     cosmosSky.width=canvas.width;cosmosSky.height=canvas.height
+     sky('#070a1f','#221642','#050919')
+     halo(w*.16,h*.56,size*.55,'#5752cf70')
+     halo(w*.85,h*.43,size*.43,'#c1439a57')
+     cosmosSky.getContext('2d').drawImage(canvas,0,0)
+   }else g.drawImage(cosmosSky,0,0,w,h)
+   specks('#ffffff')
    const shower=story(12,9,83)
    if(shower>=0)for(let i=0;i<18;i++){
      const f=shower*4-i*.176
@@ -502,10 +514,13 @@ function world(scene,t,now,palette){
    }
    g.globalAlpha=1
    g.translate(w/2,h*.54)
+   g.beginPath()
    for(let i=0;i<88;i++){
      const a=i*2.4+t*.075,r=size*(.338+.024*sin(i*71))
-     dot(r*cos(a),r*.62*sin(a),size*(.0016+.001*(i%3)),'#ffeac57a')
+     const x=r*cos(a),y=r*.62*sin(a),d=size*(.0016+.001*(i%3))
+     g.moveTo(x+d,y);g.arc(x,y,d,0,tau)
    }
+   g.fillStyle='#ffeac57a';g.fill()
    const R=size*.105
    const glow=g.createRadialGradient(0,0,0,0,0,R*2.7)
    glow.addColorStop(0,'#ffda78');glow.addColorStop(1,'#ff6a1200')

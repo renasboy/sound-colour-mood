@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const source=require('fs').readFileSync('src/scenes.js','utf8')
 const resize=new Function('canvas','g','sceneIndex','devicePixelRatio',
- 'let w,h,last,renderMode,idleGarden;'+source.slice(source.indexOf('function resize'),source.indexOf('new ResizeObserver'))+';return resize')
+ source.slice(source.indexOf('let w,h'),source.indexOf('new ResizeObserver'))+';return resize')
 for(const [clientWidth,clientHeight] of [[390,844],[844,390],[1440,860]]){
  const canvas={clientWidth,clientHeight}
  let scene=1
@@ -9,10 +9,11 @@ for(const [clientWidth,clientHeight] of [[390,844],[844,390],[1440,860]]){
    assert(Math.abs(x*clientWidth-canvas.width)<.001)
    assert(Math.abs(y*clientHeight-canvas.height)<.001)
  }},()=>scene,3)
- for(scene of [5,6,5,8,9,8,4]){
+ for(scene of [5,6,5,8,9,8,4,7,1,7,4,3]){
    update()
    if(scene===8)assert(canvas.width*canvas.height<362000)
-   else if(scene===5)assert(canvas.width*canvas.height<542000)
+   else if(scene===4)assert(canvas.width*canvas.height<602000)
+   else if(scene===5||scene===7)assert(canvas.width*canvas.height<542000)
    else {
      assert(canvas.width*canvas.height<1602000)
      if(Math.min(clientWidth,clientHeight)<700)
@@ -31,6 +32,7 @@ const touches=[],effects=[],reduce=false,styles=[{colors:[]}],style=0
 const frames=[],day={checked:true},$=()=>day
 let scene=5,ctx=null
 function world(id){frames.push(id)}
+function landscape(id){frames.push(id)}
 function sceneIndex(){return scene}
 function receive(){} function visit(){} function requestAnimationFrame(){} function finishFrame(){}
 ${source.slice(source.indexOf('let w,h'),source.indexOf('new ResizeObserver'))}
@@ -48,4 +50,15 @@ resize();draw(5250)
 ctx={currentTime:.1};draw(5300)
 ctx.currentTime=.15;draw(5350)
 assert.equal(frames.length,7)
+ctx=null
+for(const id of [7,4,7]){
+ scene=id
+ const before=frames.length
+ draw(last+50);draw(last+50)
+ assert.equal(frames.length,before+1)
+ assert.equal(frames.at(-1),id)
+ ctx={currentTime:1};draw(last+50)
+ assert.equal(frames.length,before+2)
+ ctx=null
+}
 `)(assert)

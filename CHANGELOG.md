@@ -1,5 +1,9 @@
 # Release history
 
+## 1.9.3
+
+- Reduced Cosmos and Disco rendering costs. Reuse the Cosmos sky, batch the asteroid belt and skip unchanged frames before first Play.
+
 ## 1.9.2
 
 - Reduced Musical Garden drawing work by batching flower details, limiting canvas pixels and skipping identical frames before playback. Added a regression check for switching away and back before Play.

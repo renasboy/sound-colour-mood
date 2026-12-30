@@ -37,6 +37,10 @@ Listen through 96 bars on a fixed progression with Auto and Variations. The melo
 
 The owner reported a hitch on first Play after reload even after waiting, specifically in Musical Garden. Compare with Ocean and with returning to Garden before Play. Version 1.9.2 reduces Garden rendering work. Confirm on the affected computer before resuming visual additions.
 
+## 1.9.3 — Cosmos and Disco performance
+
+The owner confirmed the Garden improvement and identified Cosmos and Disco as the next two scenes with playback hitches. Compare fresh playback and returning to each scene on the affected device. Orbit was not the reported scene.
+
 ## Next priorities
 
 1. **Give longer sessions a visual arc.** Explore subtle changes tied to musical sections and occasional solos. Avoid forced scene changes and constant spectacle.

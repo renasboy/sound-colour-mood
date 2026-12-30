@@ -105,15 +105,17 @@ function draw(ms){
  const scene=sceneIndex()
  visit(scene,now)
  if(scene!==renderMode){
-   if([5,8].includes(scene)||[5,8].includes(renderMode))resize()
+   if(budgets[scene]||budgets[renderMode])resize()
    else renderMode=scene
  }
  // No audio clock before first Play. Keep a single still frame until
  // a resize, gesture, scene change or playback invalidates it.
- const still=scene===5&&!ctx&&!touches.length?($('day').checked?2:1):0
- if(still&&idleGarden===still)return
- idleGarden=still
- g.clearRect(0,0,w,h);g.save();g.translate(w/2,h/2)
+ const still=(scene===5||scene===7||scene===4)&&!ctx&&!touches.length
+   ?1+style*2+Number($('day').checked):0
+ if(still&&idleFrame===still)return
+ idleFrame=still
+ if(scene!==4&&scene!==7)g.clearRect(0,0,w,h)
+ g.save();g.translate(w/2,h/2)
  g.globalCompositeOperation='lighter'
  if(scene>=5){world(scene,t,now,palette);g.restore();finishFrame(ms);return}
  if(scene!==1)landscape(scene,t,now,palette)
