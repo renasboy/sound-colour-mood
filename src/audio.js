@@ -1,11 +1,10 @@
 let listening=0
 let jam=false,alt=false
-let vary=true,form=[],drums,reshuffle=false
+let vary=true,drums,reshuffle=false
 function choose(requested){
  chosen=requested
  origin=bar
- if(chosen===-2)form=compose(currentLoop)
- currentLoop=chosen===-2?form[0]:chosen===-3?-3:Math.max(0,chosen)
+ currentLoop=chosen
  reshuffle=false
 }
 let currentLoop=-1,chosen=0,origin=0
@@ -153,11 +152,6 @@ function schedule(){
    if(slot===0){
      const requested=Number($('loop').value)
      if(requested!==chosen||reshuffle)choose(requested)
-     if(chosen===-2){
-       if(bar-origin>=form.length*4)choose(-2)
-       currentLoop=form[Math.floor((bar-origin)/4)]
-     }else if(chosen===-1)currentLoop=Math.floor((bar-origin)/8)%loops.length
-     if((chosen===-1||chosen===-2)&&(bar===0||bar-tuneStart>=16))updatePool()
      chooseTune(Number($('melody').value),bar)
      vary=$('arrangement').value!=='classic'
      listening=$('listen').selectedIndex

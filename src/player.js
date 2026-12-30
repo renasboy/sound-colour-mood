@@ -1,5 +1,5 @@
 const touches=[]
-let hideHint
+let hideHint,hinted=false
 function immerse(on){
  if(on){
    const request=stage.requestFullscreen||stage.webkitRequestFullscreen
@@ -10,8 +10,9 @@ function immerse(on){
  }
  stage.classList.toggle('immersive',on)
  clearTimeout(hideHint)
- $('hint').textContent=on?'Double-tap or press Esc to show controls':''
+ $('hint').textContent=on&&!hinted?'Double-tap or press Esc to show controls':''
  if(on){
+   hinted=true
    stage.focus({preventScroll:true})
    hideHint=setTimeout(()=>$('hint').textContent='',3500)
  }else $('immerse').focus({preventScroll:true})

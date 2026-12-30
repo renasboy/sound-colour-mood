@@ -19,7 +19,7 @@ $('play').onclick=async()=>{
 }
 $('volume').oninput=()=>{if(ctx)master.gain.setTargetAtTime($('volume').value/100*.57,ctx.currentTime,.02)}
 $('tempo').onchange=$('rhythm').onchange=updatePool
-$('tempo').oninput=()=>{manual=true;$('bpm').textContent=$('tempo').value+' BPM'}
+$('tempo').oninput=()=>{manual=true}
 $('key').innerHTML=names.map((n,i)=>'<option value="'+(i>6?i-12:i)+'">'+n+'</option>').join('')
 $('key').value='-5'
 function melodyMenu(){
@@ -38,8 +38,7 @@ $('melody').onchange=()=>{
    showLoop(currentLoop)
  }
 }
-$('loop').innerHTML=loops.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')+'<option value="-1">Tour · all eight</option>'
-$('loop').innerHTML+='<option value="-2">Surprise</option>'
+$('loop').innerHTML=loops.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')
 const commonOptions=$('loop').innerHTML
 function sceneIndex(){
  return $('scene').selectedIndex||[9,3,3,4,5,2,3,10,4,6,7][style]
@@ -50,7 +49,6 @@ function caption(){
 $('scene').onchange=caption
 function moveScene(direction){
  const scene=$('scene'),count=scene.options.length-1
- moodSelect.value='-1'
  scene.selectedIndex=1+(sceneIndex()-1+direction+count)%count
  caption()
 }
@@ -106,15 +104,16 @@ $('loop').onchange=()=>{
  updatePool()
  reshuffle=true
  if(!playing)chords()
- else document.querySelector('small').textContent='Next bar · '+(loops[Number($('loop').value)]?.[0]||($('loop').value==='-3'?charts[style].name:$('loop').value==='-2'?'Surprise':'Tour'))
+ else document.querySelector('small').textContent='Next bar · '+(loops[Number($('loop').value)]?.[0]||charts[style].name)
 }
-$('shuffle').onclick=()=>{
- $('loop').value='-2'
- $('loop').onchange()
+$('style').onchange=()=>{
+ const st=$('style').selectedIndex
+ const id=Number(moodSelect.value)
+ const compatible=moods[id]?.styles.includes(st)
+ const mood=compatible?id:-1
+ applyMix(defaultMix(mood,st,$('scene').selectedIndex))
 }
-$('key').onchange=chords
-$('style').onchange=()=>{manual=false;select($('style').selectedIndex)}
-function select(i,presetLoop){
+function select(i,presetLoop,avoid){
  const old=$('loop').value
  style=i
  caption()
@@ -124,9 +123,14 @@ function select(i,presetLoop){
  $('style').selectedIndex=i
  document.body.style.setProperty('--accent',styles[i].colors[0])
  document.body.style.setProperty('--glow',styles[i].glow)
- if(!manual){$('tempo').value=styles[i].bpm;$('bpm').textContent=styles[i].bpm+' BPM'}
+ if(!manual){$('tempo').value=styles[i].bpm}
  updatePool()
  chooseTune(Number($('melody').value),0,true)
+ if(tune===avoid&&selection===-1){
+   tune=pick(pool.filter(n=>n!==avoid))
+   beginCycle(0)
+ }
+ listening=$('listen').selectedIndex
  chords()
 }
 

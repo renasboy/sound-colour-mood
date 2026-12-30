@@ -25,7 +25,7 @@ function chordLabel(degree,key,style,majorOnly=false){
  return letters[letter]+(diff===11?'♭':diff===1?'♯':'')+quality+
    (!majorOnly&&[2,4,5,7].includes(style)?([1,4].includes(degree)?'maj7':'7'):'')
 }
-// Special charts stay out of Tour and Surprise, which use the shared loops.
+// Style-specific charts supplement the eight shared progressions.
 const charts={
  3:{name:'Pocket',degrees:[1,1,1,1],suffix:['9','9','9','9'],
     notes:[[58,62,64],[58,62,64],[58,62,64],[58,62,64]]},
@@ -118,19 +118,6 @@ function jamEvents(events,spot,s,tones,key,root,third){
  return [{part:bass?'bass':'fill',n,length:1.95,gain:bass?.56:.16}]
 }
 
-// Pick a small cast of progressions. Reprise the opening after a contrasting middle.
-function compose(previous=-1){
- const pool=loops.map((_,i)=>i)
- const pick=()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]
- const count=2+Math.floor(Math.random()*3)
- const themes=Array.from({length:count},pick)
- if(themes[0]===previous) [themes[0],themes[1]]=[themes[1],themes[0]]
- const [a,b,c,d]=themes
- const forms=count===2?[[a,b,b,a],[a,a,b,a],[a,b,a,b,b,a]]:
-   count===3?[[a,b,a,c,a],[a,a,b,c,b,a],[a,b,c,c,a]]:
-   [[a,b,c,b,d,a],[a,a,b,c,d,b,a],[a,b,a,c,d,a]]
- return forms[Math.floor(Math.random()*forms.length)]
-}
 // Decide the drummer's phrasing once per bar. Keep the main backbeat steady.
 function drumBar(style,bar,alt=false){
  const p=styles[style],end=bar%4===3
@@ -366,7 +353,7 @@ function chooseTune(requested,clock,reset=false){
  }
  if(selection>=0||clock-tuneStart<16)return
  section++
- // Tour or Surprise may have moved to less compatible harmony.
+ // A manual pattern change may have moved to less compatible harmony.
  if(section===5&&theme!==tune&&pool.includes(theme)){
    tune=theme
  }else{

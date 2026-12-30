@@ -87,6 +87,18 @@ footer{backdrop-filter:blur(16px)}
 @media(orientation:landscape){
  main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
 }
+
+#again{width:100%;color:var(--accent)}
+#prefStatus:empty{display:none}
+#more>summary{font-weight:500}
+#more details{border-bottom:0;margin-bottom:0}
+#resetPrefs{font-size:14px}
+.immersive{cursor:none}
+.immersive canvas{touch-action:pinch-zoom}
+@media(prefers-reduced-motion:no-preference){
+ header,footer,#caption,main:after{transition:opacity .32s,visibility .32s}
+ .immersive header,.immersive footer,.immersive #caption,.immersive:after{opacity:0;pointer-events:none}
+}
 </style>
 <main tabindex="-1">
 <canvas aria-hidden="true"></canvas>
@@ -99,38 +111,41 @@ footer{backdrop-filter:blur(16px)}
 <dialog id="panel" aria-labelledby="heading">
 <div class="row"><h2 id="heading">Settings</h2><button id="done">Done</button></div>
 <label>Mood<select id="mood"></select></label>
-<label>Scene<select id="scene"><option>Auto</option><option>Orbit</option><option>Harbour</option><option>Skyline</option><option>Disco</option><option selected>Musical Garden</option><option>Ocean</option><option>Cosmos</option><option>Liquid Paint</option><option>Tropical Island</option><option>Living Sketchbook</option></select></label>
 <label>Style <select id="style"><option>Reggae</option><option>Hip-hop</option><option>Jazz</option><option>Funk</option><option>Soul</option><option>Bossa nova</option><option>Blues</option><option>Swing</option><option>Disco</option><option>Jungle</option><option>Drum & bass</option></select></label>
+<label>Scene<select id="scene"><option>Auto</option><option>Orbit</option><option>Harbour</option><option>Skyline</option><option>Disco</option><option selected>Musical Garden</option><option>Ocean</option><option>Cosmos</option><option>Liquid Paint</option><option>Tropical Island</option><option>Living Sketchbook</option></select></label>
 <label>Volume<input type="range" id="volume" value="30"></label>
 <details><summary>♡ Favourites (<span id="total">0</span>)</summary>
 <button id="save">♡ Save current mix</button>
 <p id="saveStatus" role="status">Saved on this device only. Volume stays unchanged.</p>
 <div id="saved"></div></details>
-<label>Day / night cycle<input type="checkbox" id="day" checked></label>
+<button id="again">↻　Another like this</button>
+<details id="more"><summary>More</summary>
+<label>Melody<select id="melody" aria-describedby="melodyHelp"></select></label>
+<p id="melodyHelp">Auto changes melody every 16 bars. After five sections, the opening melody returns if it still fits the chords. Pick a melody to keep it playing.</p>
+<label>Pattern<select id="loop"></select></label>
 <div id="wakeOptions" hidden>
 <label>Keep screen awake while playing<input id="awake" type="checkbox" checked></label>
 <p id="wakeStatus" role="status"></p>
 </div>
-<details><summary>Band &amp; sound</summary>
-<label>Melody<select id="melody" aria-describedby="melodyHelp"></select></label>
-<p id="melodyHelp">Auto changes melody every 16 bars. After five sections, the opening melody returns if it still fits the chords. Pick a melody to keep it playing.</p>
-<label>Listen to<select id="listen"><option>Full band</option><option>Melody only</option><option>Backing only</option></select></label>
-<label>Pattern<select id="loop"></select></label>
-<button id="shuffle">New mix</button>
-<label>Rhythm<select id="rhythm" aria-describedby="rhythmHelp"><option>Groove A</option><option>Groove B</option><option>Switch A / B</option></select></label>
-<p id="rhythmHelp">A and B use different drum beats and chord accents. Switch A / B changes between them every four bars.</p>
-<label>Arrangement <select id="arrangement"><option value="jam">Jam</option><option value="vary">Variations</option><option value="classic">Original</option></select></label>
-<label>Tempo <output id="bpm">76 BPM</output><input id="tempo" type="range" min="60" max="190" value="76"></label>
-<label>Key<select id="key"></select></label>
-<label>Warmth<input type="range" id="warmth" value="75"></label>
-</details>
+<p>Volume and screen wake are remembered on this device.</p>
+<button id="resetPrefs">Reset preferences</button>
+<p id="prefStatus" role="status"></p>
+
 <details><summary>How to play</summary>
 <p>Sound Colour Mood · 2.0.0<br>Music you can watch. Colours you can hear.</p>
 <p>Choose a mood, then tap Done and Play. Surprise me starts a new mix right away.</p>
-<p>With Auto melody, Full band and either Variations or Jam, the artwork follows the band’s intensity. Watch for three rings when the opening melody returns.</p>
+<p>Choose Another like this for new music in the same style and scene. Auto melody lets the artwork follow the band’s intensity. Watch for three rings when the opening melody returns.</p>
 <p>Tap the artwork to make it bloom, ripple or sparkle. Swipe or use the arrows to change scenes without changing the music.</p>
 <p>Use ⛶ to hide the controls. Double-tap or press Escape to bring them back.</p>
-<p>The music and artwork run in your browser. Favourites stay on this device.</p></details>
+<p>The music and artwork run in your browser. Favourites and preferences stay on this device.</p></details>
+</details>
+<div hidden>
+<input type="checkbox" id="day" checked>
+<select id="listen"><option>Full band</option><option>Melody only</option><option>Backing only</option></select>
+<select id="rhythm"><option>A</option><option>B</option><option selected>Switch</option></select>
+<select id="arrangement"><option value="jam">Jam</option><option value="vary">Variations</option><option value="classic">Original</option></select>
+<input id="tempo" type="number" value="112"><select id="key"></select><input id="warmth" type="number" value="75">
+</div>
 </dialog>
 <script>
 const $=id=>document.getElementById(id)
@@ -160,7 +175,7 @@ function chordLabel(degree,key,style,majorOnly=false){
  return letters[letter]+(diff===11?'♭':diff===1?'♯':'')+quality+
    (!majorOnly&&[2,4,5,7].includes(style)?([1,4].includes(degree)?'maj7':'7'):'')
 }
-// Special charts stay out of Tour and Surprise, which use the shared loops.
+// Style-specific charts supplement the eight shared progressions.
 const charts={
  3:{name:'Pocket',degrees:[1,1,1,1],suffix:['9','9','9','9'],
     notes:[[58,62,64],[58,62,64],[58,62,64],[58,62,64]]},
@@ -253,19 +268,6 @@ function jamEvents(events,spot,s,tones,key,root,third){
  return [{part:bass?'bass':'fill',n,length:1.95,gain:bass?.56:.16}]
 }
 
-// Pick a small cast of progressions. Reprise the opening after a contrasting middle.
-function compose(previous=-1){
- const pool=loops.map((_,i)=>i)
- const pick=()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]
- const count=2+Math.floor(Math.random()*3)
- const themes=Array.from({length:count},pick)
- if(themes[0]===previous) [themes[0],themes[1]]=[themes[1],themes[0]]
- const [a,b,c,d]=themes
- const forms=count===2?[[a,b,b,a],[a,a,b,a],[a,b,a,b,b,a]]:
-   count===3?[[a,b,a,c,a],[a,a,b,c,b,a],[a,b,c,c,a]]:
-   [[a,b,c,b,d,a],[a,a,b,c,d,b,a],[a,b,a,c,d,a]]
- return forms[Math.floor(Math.random()*forms.length)]
-}
 // Decide the drummer's phrasing once per bar. Keep the main backbeat steady.
 function drumBar(style,bar,alt=false){
  const p=styles[style],end=bar%4===3
@@ -501,7 +503,7 @@ function chooseTune(requested,clock,reset=false){
  }
  if(selection>=0||clock-tuneStart<16)return
  section++
- // Tour or Surprise may have moved to less compatible harmony.
+ // A manual pattern change may have moved to less compatible harmony.
  if(section===5&&theme!==tune&&pool.includes(theme)){
    tune=theme
  }else{
@@ -700,12 +702,11 @@ function sample(part,n,style,voice=0,stroke='normal',limit=Infinity){
 }
 let listening=0
 let jam=false,alt=false
-let vary=true,form=[],drums,reshuffle=false
+let vary=true,drums,reshuffle=false
 function choose(requested){
  chosen=requested
  origin=bar
- if(chosen===-2)form=compose(currentLoop)
- currentLoop=chosen===-2?form[0]:chosen===-3?-3:Math.max(0,chosen)
+ currentLoop=chosen
  reshuffle=false
 }
 let currentLoop=-1,chosen=0,origin=0
@@ -853,11 +854,6 @@ function schedule(){
    if(slot===0){
      const requested=Number($('loop').value)
      if(requested!==chosen||reshuffle)choose(requested)
-     if(chosen===-2){
-       if(bar-origin>=form.length*4)choose(-2)
-       currentLoop=form[Math.floor((bar-origin)/4)]
-     }else if(chosen===-1)currentLoop=Math.floor((bar-origin)/8)%loops.length
-     if((chosen===-1||chosen===-2)&&(bar===0||bar-tuneStart>=16))updatePool()
      chooseTune(Number($('melody').value),bar)
      vary=$('arrangement').value!=='classic'
      listening=$('listen').selectedIndex
@@ -960,7 +956,7 @@ $('play').onclick=async()=>{
 }
 $('volume').oninput=()=>{if(ctx)master.gain.setTargetAtTime($('volume').value/100*.57,ctx.currentTime,.02)}
 $('tempo').onchange=$('rhythm').onchange=updatePool
-$('tempo').oninput=()=>{manual=true;$('bpm').textContent=$('tempo').value+' BPM'}
+$('tempo').oninput=()=>{manual=true}
 $('key').innerHTML=names.map((n,i)=>'<option value="'+(i>6?i-12:i)+'">'+n+'</option>').join('')
 $('key').value='-5'
 function melodyMenu(){
@@ -979,8 +975,7 @@ $('melody').onchange=()=>{
    showLoop(currentLoop)
  }
 }
-$('loop').innerHTML=loops.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')+'<option value="-1">Tour · all eight</option>'
-$('loop').innerHTML+='<option value="-2">Surprise</option>'
+$('loop').innerHTML=loops.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')
 const commonOptions=$('loop').innerHTML
 function sceneIndex(){
  return $('scene').selectedIndex||[9,3,3,4,5,2,3,10,4,6,7][style]
@@ -991,7 +986,6 @@ function caption(){
 $('scene').onchange=caption
 function moveScene(direction){
  const scene=$('scene'),count=scene.options.length-1
- moodSelect.value='-1'
  scene.selectedIndex=1+(sceneIndex()-1+direction+count)%count
  caption()
 }
@@ -1047,15 +1041,16 @@ $('loop').onchange=()=>{
  updatePool()
  reshuffle=true
  if(!playing)chords()
- else document.querySelector('small').textContent='Next bar · '+(loops[Number($('loop').value)]?.[0]||($('loop').value==='-3'?charts[style].name:$('loop').value==='-2'?'Surprise':'Tour'))
+ else document.querySelector('small').textContent='Next bar · '+(loops[Number($('loop').value)]?.[0]||charts[style].name)
 }
-$('shuffle').onclick=()=>{
- $('loop').value='-2'
- $('loop').onchange()
+$('style').onchange=()=>{
+ const st=$('style').selectedIndex
+ const id=Number(moodSelect.value)
+ const compatible=moods[id]?.styles.includes(st)
+ const mood=compatible?id:-1
+ applyMix(defaultMix(mood,st,$('scene').selectedIndex))
 }
-$('key').onchange=chords
-$('style').onchange=()=>{manual=false;select($('style').selectedIndex)}
-function select(i,presetLoop){
+function select(i,presetLoop,avoid){
  const old=$('loop').value
  style=i
  caption()
@@ -1065,9 +1060,14 @@ function select(i,presetLoop){
  $('style').selectedIndex=i
  document.body.style.setProperty('--accent',styles[i].colors[0])
  document.body.style.setProperty('--glow',styles[i].glow)
- if(!manual){$('tempo').value=styles[i].bpm;$('bpm').textContent=styles[i].bpm+' BPM'}
+ if(!manual){$('tempo').value=styles[i].bpm}
  updatePool()
  chooseTune(Number($('melody').value),0,true)
+ if(tune===avoid&&selection===-1){
+   tune=pick(pool.filter(n=>n!==avoid))
+   beginCycle(0)
+ }
+ listening=$('listen').selectedIndex
  chords()
 }
 
@@ -1842,7 +1842,7 @@ const moods=[
 const pick=list=>list[Math.floor(Math.random()*list.length)]
 const moodSelect=$('mood')
 moodSelect.innerHTML='<option value="-1">Custom</option>'+moods.map((m,i)=>'<option value="'+i+'">'+m.name+'</option>').join('')
-function applyMix(m){
+function applyMix(m,avoid){
  $('scene').selectedIndex=m.scene
  $('rhythm').selectedIndex=m.rhythm
  $('listen').selectedIndex=m.listen
@@ -1852,29 +1852,66 @@ function applyMix(m){
  $('key').value=String(m.key)
  $('tempo').value=m.bpm
  $('tempo').oninput()
- $('day').checked=m.day
+ $('day').checked=m.day&&!reduce
  moodSelect.value=String(m.mood)
- select(m.style,m.loop)
+ select(m.style,m.loop,avoid)
+}
+function defaultMix(id,st,scene){
+ const m=moods[id]
+ return {mood:id,style:st,scene,key:m?pick([-5,-3,0,2]):-5,
+   loop:charts[st]?-3:m?pick(m.loops):7,bpm:Math.round(styles[st].bpm*(m?.speed??1)),
+   heat:m?.heat??75,rhythm:2,listen:0,melody:-1,
+   arrangement:[0,2,3].includes(id)?'vary':'jam',day:!reduce}
 }
 function newExperience(id){
  const m=moods[id]
  const st=pick(m.styles.filter(i=>i!==style))
- applyMix({mood:id,style:st,scene:pick(m.scenes.filter(i=>i!==sceneIndex())),
-   key:pick([-5,-3,0,2]),loop:charts[st]?-3:pick(m.loops),bpm:Math.round(styles[st].bpm*m.speed),
-   heat:m.heat,rhythm:id===0?0:pick([0,1,2]),listen:0,melody:-1,
-   arrangement:[0,2,3].includes(id)?'vary':'jam',day:!reduce})
+ applyMix(defaultMix(id,st,pick(m.scenes.filter(i=>i!==sceneIndex()))))
 }
 moodSelect.onchange=()=>{
- if(Number(moodSelect.value)>=0)newExperience(Number(moodSelect.value))
+ const id=Number(moodSelect.value)
+ if(id>=0)newExperience(id)
+ else applyMix(defaultMix(-1,style,$('scene').selectedIndex))
+}
+$('again').onclick=()=>{
+ const id=Number(moodSelect.value)
+ const m=defaultMix(id,style,$('scene').selectedIndex)
+ const choices=moods[id]?.loops||loops.map((_,i)=>i)
+ if(!charts[style])m.loop=pick(choices.filter(n=>n!==heardLoop))
+ m.key=Number($('key').value)
+ applyMix(m,heardTune)
+ $('panel').close()
+ if(!playing&&!$('play').disabled)$('play').click()
 }
 $('surprise').onclick=()=>{
  const ids=moods.map((_,i)=>i).filter(i=>i!==Number(moodSelect.value))
  newExperience(pick(ids))
  if(!playing&&!$('play').disabled)$('play').click()
 }
-$('panel').addEventListener('change',e=>{
- if(e.target!==moodSelect&&e.target.id!=='volume')moodSelect.value='-1'
-})
+const preferenceKey='scm.preferences.v1'
+function remember(){
+ try{
+   localStorage.setItem(preferenceKey,JSON.stringify({volume:Number($('volume').value),awake:awake.checked}))
+   $('prefStatus').textContent=''
+ }catch{$('prefStatus').textContent='Preferences last only in this tab.'}
+}
+try{
+ const prefs=JSON.parse(localStorage.getItem(preferenceKey))
+ if(Number.isInteger(prefs?.volume)&&prefs.volume>=0&&prefs.volume<=100)$('volume').value=prefs.volume
+ if(typeof prefs?.awake==='boolean')awake.checked=prefs.awake
+}catch{}
+$('volume').addEventListener('change',remember)
+awake.addEventListener('change',remember)
+$('resetPrefs').onclick=()=>{
+ $('volume').value=30
+ $('volume').oninput()
+ awake.checked=true
+ syncScreen()
+ try{
+   localStorage.removeItem(preferenceKey)
+   $('prefStatus').textContent='Volume 30% · Screen wake on. Favourites unchanged.'
+ }catch{$('prefStatus').textContent='Reset for this tab.'}
+}
 // Save the sounding progression and lead, even when automatic rotation is on.
 const storageKey='scm.favourites.v1'
 let saved=[]
@@ -1925,7 +1962,7 @@ $('save').onclick=()=>{
 }
 renderSaved()
 const touches=[]
-let hideHint
+let hideHint,hinted=false
 function immerse(on){
  if(on){
    const request=stage.requestFullscreen||stage.webkitRequestFullscreen
@@ -1936,8 +1973,9 @@ function immerse(on){
  }
  stage.classList.toggle('immersive',on)
  clearTimeout(hideHint)
- $('hint').textContent=on?'Double-tap or press Esc to show controls':''
+ $('hint').textContent=on&&!hinted?'Double-tap or press Esc to show controls':''
  if(on){
+   hinted=true
    stage.focus({preventScroll:true})
    hideHint=setTimeout(()=>$('hint').textContent='',3500)
  }else $('immerse').focus({preventScroll:true})

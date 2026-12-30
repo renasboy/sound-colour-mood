@@ -10,7 +10,7 @@ const moods=[
 const pick=list=>list[Math.floor(Math.random()*list.length)]
 const moodSelect=$('mood')
 moodSelect.innerHTML='<option value="-1">Custom</option>'+moods.map((m,i)=>'<option value="'+i+'">'+m.name+'</option>').join('')
-function applyMix(m){
+function applyMix(m,avoid){
  $('scene').selectedIndex=m.scene
  $('rhythm').selectedIndex=m.rhythm
  $('listen').selectedIndex=m.listen
@@ -20,29 +20,66 @@ function applyMix(m){
  $('key').value=String(m.key)
  $('tempo').value=m.bpm
  $('tempo').oninput()
- $('day').checked=m.day
+ $('day').checked=m.day&&!reduce
  moodSelect.value=String(m.mood)
- select(m.style,m.loop)
+ select(m.style,m.loop,avoid)
+}
+function defaultMix(id,st,scene){
+ const m=moods[id]
+ return {mood:id,style:st,scene,key:m?pick([-5,-3,0,2]):-5,
+   loop:charts[st]?-3:m?pick(m.loops):7,bpm:Math.round(styles[st].bpm*(m?.speed??1)),
+   heat:m?.heat??75,rhythm:2,listen:0,melody:-1,
+   arrangement:[0,2,3].includes(id)?'vary':'jam',day:!reduce}
 }
 function newExperience(id){
  const m=moods[id]
  const st=pick(m.styles.filter(i=>i!==style))
- applyMix({mood:id,style:st,scene:pick(m.scenes.filter(i=>i!==sceneIndex())),
-   key:pick([-5,-3,0,2]),loop:charts[st]?-3:pick(m.loops),bpm:Math.round(styles[st].bpm*m.speed),
-   heat:m.heat,rhythm:id===0?0:pick([0,1,2]),listen:0,melody:-1,
-   arrangement:[0,2,3].includes(id)?'vary':'jam',day:!reduce})
+ applyMix(defaultMix(id,st,pick(m.scenes.filter(i=>i!==sceneIndex()))))
 }
 moodSelect.onchange=()=>{
- if(Number(moodSelect.value)>=0)newExperience(Number(moodSelect.value))
+ const id=Number(moodSelect.value)
+ if(id>=0)newExperience(id)
+ else applyMix(defaultMix(-1,style,$('scene').selectedIndex))
+}
+$('again').onclick=()=>{
+ const id=Number(moodSelect.value)
+ const m=defaultMix(id,style,$('scene').selectedIndex)
+ const choices=moods[id]?.loops||loops.map((_,i)=>i)
+ if(!charts[style])m.loop=pick(choices.filter(n=>n!==heardLoop))
+ m.key=Number($('key').value)
+ applyMix(m,heardTune)
+ $('panel').close()
+ if(!playing&&!$('play').disabled)$('play').click()
 }
 $('surprise').onclick=()=>{
  const ids=moods.map((_,i)=>i).filter(i=>i!==Number(moodSelect.value))
  newExperience(pick(ids))
  if(!playing&&!$('play').disabled)$('play').click()
 }
-$('panel').addEventListener('change',e=>{
- if(e.target!==moodSelect&&e.target.id!=='volume')moodSelect.value='-1'
-})
+const preferenceKey='scm.preferences.v1'
+function remember(){
+ try{
+   localStorage.setItem(preferenceKey,JSON.stringify({volume:Number($('volume').value),awake:awake.checked}))
+   $('prefStatus').textContent=''
+ }catch{$('prefStatus').textContent='Preferences last only in this tab.'}
+}
+try{
+ const prefs=JSON.parse(localStorage.getItem(preferenceKey))
+ if(Number.isInteger(prefs?.volume)&&prefs.volume>=0&&prefs.volume<=100)$('volume').value=prefs.volume
+ if(typeof prefs?.awake==='boolean')awake.checked=prefs.awake
+}catch{}
+$('volume').addEventListener('change',remember)
+awake.addEventListener('change',remember)
+$('resetPrefs').onclick=()=>{
+ $('volume').value=30
+ $('volume').oninput()
+ awake.checked=true
+ syncScreen()
+ try{
+   localStorage.removeItem(preferenceKey)
+   $('prefStatus').textContent='Volume 30% · Screen wake on. Favourites unchanged.'
+ }catch{$('prefStatus').textContent='Reset for this tab.'}
+}
 // Save the sounding progression and lead, even when automatic rotation is on.
 const storageKey='scm.favourites.v1'
 let saved=[]

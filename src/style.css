@@ -78,3 +78,15 @@ footer{backdrop-filter:blur(16px)}
 @media(orientation:landscape){
  main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
 }
+
+#again{width:100%;color:var(--accent)}
+#prefStatus:empty{display:none}
+#more>summary{font-weight:500}
+#more details{border-bottom:0;margin-bottom:0}
+#resetPrefs{font-size:14px}
+.immersive{cursor:none}
+.immersive canvas{touch-action:pinch-zoom}
+@media(prefers-reduced-motion:no-preference){
+ header,footer,#caption,main:after{transition:opacity .32s,visibility .32s}
+ .immersive header,.immersive footer,.immersive #caption,.immersive:after{opacity:0;pointer-events:none}
+}
