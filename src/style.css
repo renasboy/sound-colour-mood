@@ -78,11 +78,11 @@ footer{backdrop-filter:blur(16px)}
  button:active{transform:scale(.96)}
 }
 @media(max-width:500px){
- .brand svg{display:block;width:30px}
+ .brand svg{display:block;width:clamp(50px,15vw,70px)}
  .brand{gap:4px}
  #settings,#surprise{padding-inline:9px}
 }
-@media(max-width:370px){.brand span{position:absolute;clip-path:inset(50%)}}
+@media(max-width:410px){.brand span{position:absolute;clip-path:inset(50%)}}
 @media(max-height:540px){.signature{display:none}}
 @media(orientation:landscape){
  main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
