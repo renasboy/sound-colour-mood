@@ -182,7 +182,7 @@ function loadBand(){
      const control=$(name+'Sound')
      control.value='synth'
      control.disabled=true
-     control.options[1].textContent='2.7 fallback'
+     control.options[1].textContent='Synthesised (fallback)'
    }
  }
 }

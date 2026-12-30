@@ -1,5 +1,9 @@
 # Release history
 
+## 2.8.1
+
+- Renamed the five 2.7 sound options to Synthesised. Playback is unchanged.
+
 ## 2.8.0
 
 - Added 52 individual notes across electric piano, electric guitar, trumpet, clarinet and electric bass. Each has an independent 2.7 sound comparison and fallback.

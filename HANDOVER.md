@@ -25,7 +25,7 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 
 ## 2.8 listening round
 
-The owner preferred fully recorded nylon guitar and asked to evaluate four instrument families together. The 2.7 baseline is 69513b3. The README maps the five comparison switches to styles. Keep previous winners fixed. Test Soul for the independent piano, clarinet and bass choices, then Blues for guitar and Swing for trumpet. The 2.7 sound switch affects one instrument only. Check Funk chord levels, fast lead attacks, held bass notes, phone startup and switching under animation load. No listening verdict on these banks yet.
+The owner preferred fully recorded nylon guitar and asked to evaluate four instrument families together. The 2.7 baseline is 69513b3. The README maps the five comparison switches to styles. Keep previous winners fixed. Test Soul for the independent piano, clarinet and bass choices, then Blues for guitar and Swing for trumpet. The Synthesised switch affects one instrument only. Check Funk chord levels, fast lead attacks, held bass notes, phone startup and switching under animation load. The owner prefers recorded Swing trumpet and Blues guitar. Recorded electric bass can sound rough. Keep the 2.8 Jazz in G and Swing arrangements as listening references.
 
 ## 2.7 nylon guitar
 

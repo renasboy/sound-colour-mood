@@ -38,7 +38,7 @@ The 13 fingerpicked notes come from [Meta Open Sound](https://github.com/faceboo
 
 ## Compare the 2.8 instruments
 
-Under Settings → More, change one instrument between Recorded and 2.7 sound. The selectors show only instruments used by the current style. Each choice follows the instrument across styles until reload.
+Under Settings → More, change one instrument between Recorded and Synthesised. The selectors show only instruments used by the current style. Each choice follows the instrument across styles until reload.
 
 | Style | New recordings |
 |---|---|

@@ -83,6 +83,10 @@ The piano comparison was a clear win. Evaluate the nylon guitar before replacing
 
 The recorded nylon guitar won. Listen to the new instruments independently against 2.7 before making the choices permanent. Check cold page loads on mobile networks and first play on phones. Revisit delivery size before adding further recordings.
 
+## Jazz arrangements to explore
+
+Keep Jazz in G with Daylight at 112 BPM as the reference. Try a contrasting small-group arrangement with the same melody and chords before adding more tunes. Compare a two-beat bass, sustained piano answers and more space in the drums against the existing accompaniment. Preserve Swing. Review the electric bass attack separately.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.
