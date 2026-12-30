@@ -18,3 +18,14 @@ for(const reduce of [false,true]){
  visit(9,164)
  assert.equal(jump(),-1)
 }
+const train=new Function(source.slice(source.indexOf('function trainPosition'),source.indexOf('function receive'))+';return trainPosition')()
+for(const width of [320,390,844,1440,2560]){
+ const east=t=>train(t,width,false),west=t=>train(t,width,true)
+ assert(east(1)>east(0)&&west(1)<west(0))
+ let crossing=false,alone=false
+ for(let t=0;t<45;t+=.1){
+   if(Math.abs(east(t)-west(t))<12&&Math.abs(east(t))<width/2)crossing=true
+   if(Math.abs(east(t))<width/2&&Math.abs(west(t))>width/2+115)alone=true
+ }
+ assert(crossing&&alone)
+}

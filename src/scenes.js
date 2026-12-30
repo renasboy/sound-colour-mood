@@ -27,6 +27,14 @@ function story(start,duration,period){
  const phase=(storyTime-start)%period
  return phase<duration?phase/duration:-1
 }
+// Both services meet near the centre once, then drift apart between visits.
+function trainPosition(seconds,width,reverse){
+ const distance=width+230
+ const duration=distance/Math.max(reverse?82:65,width/12)
+ const period=duration+(reverse?11:5)
+ const elapsed=(seconds+(reverse?0:1))%period
+ return (reverse?-1:1)*distance*(elapsed/duration-.5)
+}
 function receive(now){
  while(visuals.length&&visuals[0].time<=now){
    const {time,c,slot,events,loop,pass,spot,page,tune:activeTune}=visuals.shift()
@@ -182,7 +190,10 @@ function landscape(scene,t,now,palette){
      }
    }
    // Two lanes cross a bridge below the apartment windows.
-   const bridge=height*.71
+   // Leave the foreground train above the playback controls.
+   const rail=Math.min(height*.83,height-92)
+   const gap=Math.min(24,h*.055)
+   const bridge=rail-2*gap-4
    g.globalAlpha=1;g.fillStyle='#141830';g.fillRect(-width,bridge,w,5)
    for(let j=0;j<8;j++){
      const side=j%2?1:-1
@@ -191,15 +202,23 @@ function landscape(scene,t,now,palette){
      g.fillStyle='#25243b';g.fillRect(x-7,y-3,14,5)
      dot(x+6*side,y,1.5,'#fff0c4');dot(x-6*side,y,1.2,'#ff675b')
    }
-   const rail=height*.85
-   g.globalAlpha=1;g.fillStyle='#080e20';g.fillRect(-width,rail,w,height-rail)
-   line([[-width,rail],[width,rail]],palette[0],.35+.55*bass)
-   const train=(t*65)%(w+230)-width-230
-   for(let i=0;i<5;i++){
-     const x=train+i*46
-     g.globalAlpha=1;g.fillStyle='#394465';g.fillRect(x,rail-17,44,16)
-     g.fillStyle='#ffdc96';g.globalAlpha=.55+.45*lead
-     for(let k=0;k<5;k++)g.fillRect(x+4+k*8,rail-14,5,7)
+   g.globalAlpha=1;g.fillStyle='#080e20';g.fillRect(-width,rail-gap,w,height-rail+gap)
+   for(const reverse of [false,true]){
+     const y=rail-(reverse?0:gap),dir=reverse?-1:1
+     line([[-width,y],[width,y]],reverse?'#b4d7fa':palette[0],.35+.55*bass)
+     const centre=trainPosition(reduce?3:storyTime,w,reverse)
+     if(Math.abs(centre)>width+115)continue
+     g.save();g.translate(centre,y);g.scale(dir,Math.min(1,gap/21))
+     for(let i=0;i<5;i++){
+       const x=i*46-114
+       g.globalAlpha=1;g.fillStyle=reverse?'#584662':'#394465'
+       g.fillRect(x,-17,44,16)
+       g.fillStyle=reverse?'#a6ecff':'#ffdc96';g.globalAlpha=.55+.45*lead
+       for(let k=0;k<5;k++)g.fillRect(x+4+k*8,-14,5,7)
+     }
+     g.globalAlpha=1
+     dot(112,-4,2,'#fff9ce');dot(-112,-4,1.5,'#ff746f')
+     g.restore()
    }
    for(let i=0;i<68;i++){
      const x=width*Math.sin(i*17.64)
