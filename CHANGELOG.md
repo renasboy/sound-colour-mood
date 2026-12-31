@@ -1,5 +1,9 @@
 # Release history
 
+## 2.23.0
+
+- The band can thin out or lift the groove for four bars, borrowing a compatible melodic phrase before returning to the main line.
+
 ## 2.22.0
 
 - An early phrase returns later with the accompaniment leading and the original player answering.

@@ -49,7 +49,29 @@ function planTrade(){
    // Bring the phrase back on the accompanying instrument, then the lead.
    keys:idea.source==='recall'?bar===tradeAt:bar!==tradeAt}
 }
+// Use the four-bar space beside a trade. A busy line makes a quieter
+// passage more likely. The second passage contrasts with the first.
+let passage=null,firstDirection=null
+function planPassage(){
+ const offset=bar-tuneStart
+ if(!offset&&section===0)firstDirection=null
+ if(!vary||selection!==-1||listening!==0||![1,3].includes(section)){
+   passage=null
+   return
+ }
+ if(passage&&bar>=passage.start+4)passage=null
+ if((offset!==4&&offset!==8)||bar===tradeAt)return
+ const busy=leadHistory.filter(e=>e.bar>=bar-2).length>=6
+ const contrast=section===3&&firstDirection!==null
+ const quiet=contrast ? !firstDirection : Math.random()<(busy ? .72 : .32)
+ if(section===1)firstDirection=quiet
+ // Borrow a complete half-phrase. Preserve the current harmony and tempo.
+ const options=pool.filter(id=>id&&id!==tune&&id!==theme)
+ const line=options[Math.floor(Math.random()*options.length)]??tune
+ passage={start:bar,quiet,line,half:Math.random()<.5?0:4}
+}
 function choose(requested){
+ passage=firstDirection=null
  rhythmHistory.length=leadHistory.length=0
  keptPhrase=trade=idea=null
  tradeAt=-1
@@ -365,16 +387,20 @@ function schedule(until){
      jam=$('arrangement').value==='jam'&&listening===0
      const rhythm=$('rhythm').selectedIndex
      alt=rhythm===1||(rhythm===2&&Math.floor(bar/4)%2===1)
-     drums=drumBar(style,bar-origin,alt)
      planTrade()
+     planPassage()
+     if(passage&&!passage.quiet&&rhythm===2)alt=!alt
+     drums=drumBar(style,bar-origin,alt)
      rhythmHistory.length=0
      bandReply=vary&&listening===0&&!(jam&&spotlight(bar))?replyFor(bar,leadHistory.slice(-2)):null
    }
    const localBar=bar-origin
-   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart,players[playerId],bandReply,trade)
+   const leadBar=passage?passage.half+bar-passage.start:bar-tuneStart
+   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,passage?.line??tune,leadBar,players[playerId],bandReply,trade)
    if(!slot&&trade&&!trade.answer&&section<3)rememberCall(trade.line,bar,trade.motif.rhythm)
    const evolving=vary&&selection===-1&&listening===0&&!(jam&&spotlight(bar))
-   const mix=evolving?shapeBand(band,section*16+bar-tuneStart,slot):band
+   const arranged=passage?shapePassage(band,passage,bar,slot):band
+   const mix=evolving?shapeBand(arranged,section*16+bar-tuneStart,slot):band
    const events=listening===0?mix:band.filter(e=>(e.part==='fill')===(listening===1))
    if(evolving&&section>=1&&section<=2){
      for(const e of events)if(e.part==='bass'||e.part==='kick'||e.part==='snare'||e.part==='hat'){

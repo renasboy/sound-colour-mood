@@ -139,6 +139,14 @@ The lead borrows timing from the previous bass or drum bar and fits the answer t
 
 An early phrase returns later with the accompaniment leading and the original player answering.
 
+## 2.23.0 — Changes of direction
+
+The band can thin out or lift the groove for four bars, borrowing a compatible melodic phrase before returning to the main line.
+
+## Proposed 2.24 — Visual responses to improvisation
+
+Let the artwork follow the instrument that leads each exchange. Test subtle visual callbacks when a remembered phrase returns.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.

@@ -20,9 +20,20 @@ for(style=0;style<11;style++){
    bar=slot=0;chooseTune(-1,0,true);choose(values.loop);next=.065
    visuals.length=0
    let calls=0,returns=0
+   const directions=[]
    for(let b=0;b<96;b++){
      schedule(next+15.99*15/values.tempo)
      assert.equal(bar,b+1)
+     if(passage){
+       assert(!trade&&!bandReply&&!spotlight(b))
+       assert.notEqual(passage.line,tune)
+       assert(b>=passage.start&&b<passage.start+4)
+       directions.push(passage.quiet)
+       if(passage.quiet&&b-passage.start<2){
+         const start=visuals.findIndex(v=>v.cue?.position===b)
+         assert(!visuals.slice(start).some(v=>v.events.some(e=>e.part==='keys')))
+       }
+     }
      if(trade){
        assert(!spotlight(b)&&b>=4&&b<80)
        if(!trade.answer)calls++
@@ -39,11 +50,27 @@ for(style=0;style<11;style++){
        if(b===4)variants.add(JSON.stringify(trade.line))
      }
    }
+   assert.equal(directions.length,8)
+   assert.equal(directions.filter(Boolean).length,4)
    assert.equal(returns,2)
    assert(calls>=4&&calls<=7)
  }
  assert.deepEqual(sources,new Set(["bass","drums"]))
  assert(variants.size>1,"Repeated first exchange for style "+style)
+}
+// Run through a real cycle boundary without restarting the scheduler.
+style=10
+bar=slot=0;next=.065;chooseTune(-1,0,true);choose(values.loop)
+const advance=()=>schedule(next+15.99*15/values.tempo)
+for(let b=0;b<96;b++)advance()
+assert(keptPhrase)
+advance()
+assert(!keptPhrase&&!passage&&!trade)
+values.melody=pool[0]
+for(let b=0;b<96;b++){
+ advance()
+ assert.equal(tune,values.melody)
+ assert(!trade&&!passage&&!keptPhrase)
 }
 assert(count>0)
 `)(assert,doc,values,math)

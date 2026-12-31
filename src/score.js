@@ -388,6 +388,27 @@ function shapeBand(events,position,slot){
    return true
  })
 }
+// Keep the low end and main pulse in place. In a quiet passage,
+// drop the chords for two bars and let them re-enter behind the lead.
+function shapePassage(events,passage,bar,slot){
+ const measure=bar-passage.start
+ const strength=[.62,1,.75,.32][measure]
+ return events.filter(e=>{
+   if(passage.quiet){
+     if(e.part==='keys'&&measure<2)return false
+     if(e.part==='hat'&&slot%4&&measure<2)return false
+     if(e.part==='snare'&&e.ghostStroke)return false
+     const depth=e.part==='bass'?.12:e.part==='fill'?.08:e.part==='kick'?.24:.42
+     e.gain*=1-strength*depth
+   }else{
+     // Open a gap for the new phrase, then bring in the backbeat.
+     if(e.part==='keys'&&!measure&&slot<8)return false
+     if(e.part==='snare'||e.part==='hat')e.gain*=1+.12*strength
+     if(e.part==='fill')e.gain*=1+.07*strength
+   }
+   return true
+ })
+}
 function bassLine(style,pass,measure){
  if(style>=3){
    const line=styles[style].bass
