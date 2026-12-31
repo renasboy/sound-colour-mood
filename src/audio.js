@@ -176,6 +176,7 @@ function bandNote(part,n,style){
    // synthesis in the middle of a phrase. Match the brief Funk chops.
    const take=pitchedTake(bank,n,1.61)
    if(take&&name==='electricGuitar')take.trim=part==='fill'?1.16:style===3?.53:.9
+   if(take&&name==='electricBass')take.electric=true
    return take
  }
  return null
@@ -225,7 +226,7 @@ function prepareNote(event,unit){
  const variant=part==='snare'||part==='hat'?Math.floor(Math.random()*4):0
  if(part==='bass'){
    const take=uprightNote(n,style)||bandNote(part,n,style)
-   if(take)return {part,n,length,touch,gain,amount:0,tail:0,...take,delay:event.delay||0}
+   if(take)return {part,n,length,touch,gain,attack:take.electric?event.attack:0,amount:0,tail:0,...take,delay:event.delay||0}
  }
  if(!pitchedPart){
    const buffer=recordedHit(part,stroke,style,slot)
@@ -269,8 +270,9 @@ function playNote(note,time,unit){
  if(note.speed)source.playbackRate.value=note.speed
  const end=time+Math.min(source.buffer.duration/(note.speed||1),length*unit+tail)
  const fade=Math.min(.055+tail*1.5,(end-time)*.65,length*unit*.35+tail)
- env.gain.setValueAtTime(amount?0:gain,time)
- if(amount)env.gain.linearRampToValueAtTime(gain,time+.003+.014*amount)
+ const attack=note.attack||(amount?.003+.014*amount:0)
+ env.gain.setValueAtTime(attack?0:gain,time)
+ if(attack)env.gain.linearRampToValueAtTime(gain,Math.min(time+attack,end-fade))
  env.gain.setValueAtTime(gain,end-fade)
  env.gain.linearRampToValueAtTime(0,end)
  if(touch){

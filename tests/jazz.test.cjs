@@ -21,6 +21,12 @@ const list=styles.flatMap((_,i)=>styleSongs(i))
 assert.equal(new Set(list).size,19)
 assert(!list.includes('quay'))
 styles.forEach((_,i)=>assert(styleSongs(i).length))
+assert.throws(()=>writeSong('tram'),/Duplicate song/)
+const strum=s=>songEvents('linen',0,s).filter(e=>e.part==='keys').map(e=>e.delay)
+assert.deepEqual(strum(0),[0,.008,.016,.024])
+assert.deepEqual(strum(3),strum(0).reverse())
+const horn=songEvents('brass',0,0).find(e=>e.part==='fill')
+assert(horn.length<1.6)
 const themes=new Set()
 for(const [id,song] of Object.entries(songs)){
  style=song.style
@@ -44,6 +50,10 @@ for(const [id,song] of Object.entries(songs)){
        assert(Number.isFinite(e.gain+e.n+e.length)&&e.length>0)
        const note=prepareNote(e,15/song.bpm)
        assert(note.buffer.duration>0)
+       if(e.part==='bass'){
+         const electric=bandBanks.get('electricBass').some(t=>t.buffer===note.buffer)
+         assert.equal(note.attack||0,song.parts&&electric?.007:0)
+       }
        if(style>=9&&e.part==='bass')assert(e.n>=26&&e.n<=37)
        if(e.part==='fill'&&e.voice!=='native'){
          const bank=e.voice==='piano'?pianoBank:bandBanks.get(e.voice)

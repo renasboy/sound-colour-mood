@@ -1,5 +1,9 @@
 # Release history
 
+## 2.15.0
+
+- Shaped lead phrases, shortened wind releases before rests, softened backing during melodies and alternated guitar strokes. Scored electric bass gets a 7 ms fade-in.
+
 ## 2.14.0
 
 - Paired Another like this with Surprise me on the main screen. Added Ember Bay (reggae), Concrete Steps (hip-hop), Brass Knuckles (funk) and White Linen (bossa nova).

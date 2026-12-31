@@ -50,6 +50,7 @@ function chapter(section,harmony,melody,mode='band',voice='native'){
  })
 }
 function writeSong(id,style,name,bpm,description,feel,gate,parts,form){
+ if(Object.hasOwn(songs,id))throw Error('Duplicate song: '+id)
  const bars=form.flat()
  songs[id]={style,name,bpm,description,steps:16,feel,gate,parts,bars}
 }
@@ -64,19 +65,30 @@ function catalogueEvents(song,b,s){
  const part=song.parts[mode==='lift'?2:odd]
  const down=mode==='air',dub=mode==='dub',stop=mode==='stop'&&!odd
  const final=b===song.bars.length-1
- const add=(part,n,length,gain,delay=0)=>events.push({part,n,length,gain,delay})
+ const add=(part,n,length,gain,delay=0)=>events.push({part,n,length,gain,delay,attack:part==='bass'?.007:0})
  const tap=(name,gain)=>add(name,0,.8,gain*(.94+.12*Math.random()),name==='kick'?0:.003)
  const sub=st>=9
  const pitch=n=>sub?lowerBass(n):n
- for(const note of row.line)if(s===note.at){
-   events.push({part:'fill',n:note.n,length:note.length*(note.length<=2?.79:.93),
-     gain:(sub?.118:st===3?.154:.177)*(note.length<3?.86:1),voice})
+ // Let a connected line lean into its high notes and release before rests.
+ function phrase(line,player,reply){
+   for(let j=0;j<line.length;j++){
+     const note=line[j]
+     if(s!==note.at)continue
+     const prev=line[j-1],after=line[j+1]
+     const opening=!prev||prev.at+prev.length<s
+     const joined=after&&s+note.length===after.at
+     const peak=prev&&note.n>prev.n&&joined&&note.n>after.n
+     const wind=player==='trumpet'||player==='clarinet'||(player==='native'&&(st===4||st===7))
+     const short=note.length<=2
+     const level=reply?.163:sub?.118:st===3?.154:.177
+     const accent=peak?1.09:opening?1.04:joined?.94:.87
+     const gate=joined?(short?.83:.97):wind?.76:short?.72:.89
+     events.push({part:'fill',n:note.n,length:note.length*gate,
+       gain:level*accent*(short?.84:1),voice:player})
+   }
  }
- // During an answer, thin the accompaniment so the second voice can speak.
- if(row.reply)for(const note of row.reply.line)if(s===note.at){
-   events.push({part:'fill',n:note.n,length:note.length*.86,
-     gain:(note.length<3?.133:.163),voice:row.reply.voice})
- }
+ phrase(row.line,voice,false)
+ if(row.reply)phrase(row.reply.line,row.reply.voice,true)
  if(final||stop){
    if(s===0||(!final&&s===10)){
      const len=final?8:1.55
@@ -96,7 +108,16 @@ function catalogueEvents(song,b,s){
  if(!dub&&(down?s===0:part.c.includes(x))){
    const length=down?10:song.gate
    const level=row.reply?.112:st===3?.126:sub?.093:st===4?.15:.17
-   voicing.forEach((n,j)=>add('keys',sub?n-12:n,length,level,st===4||st===5?j*.008:0))
+   // Reverse the pick on offbeats. Keep the low string on the beat.
+   const guitar=st===0||st===3||st===5||st===8
+   const spread=st===5?.008:guitar?.003:st===4?.008:0
+   const up=guitar&&s%4>=2
+   const singing=line=>line.some(note=>note.at<=s&&s<note.at+note.length)
+   const backing=(singing(row.line)||row.reply&&singing(row.reply.line))?.86:1
+   voicing.forEach((n,j)=>{
+     const order=up?voicing.length-1-j:j
+     add('keys',sub?n-12:n,length,level*backing*(guitar?1-order*.035:1),order*spread)
+   })
  }
  if(down){
    if(!s&&odd)add('bass',pitch(root),8,.39)

@@ -145,7 +145,7 @@ footer{backdrop-filter:blur(16px)}
 <p>Use ⛶ to hide the controls. Double-tap or press Escape to bring them back.</p>
 <p>Volume and screen wake are remembered on this device. Resetting them leaves favourites unchanged.</p>
 <button id="resetPrefs">Reset preferences</button>
-<p>Sound Colour Mood · 2.14.0</p>
+<p>Sound Colour Mood · 2.15.0</p>
 </details>
 <p id="prefStatus" role="status"></p>
 <div hidden>
@@ -891,6 +891,7 @@ function chapter(section,harmony,melody,mode='band',voice='native'){
  })
 }
 function writeSong(id,style,name,bpm,description,feel,gate,parts,form){
+ if(Object.hasOwn(songs,id))throw Error('Duplicate song: '+id)
  const bars=form.flat()
  songs[id]={style,name,bpm,description,steps:16,feel,gate,parts,bars}
 }
@@ -905,19 +906,30 @@ function catalogueEvents(song,b,s){
  const part=song.parts[mode==='lift'?2:odd]
  const down=mode==='air',dub=mode==='dub',stop=mode==='stop'&&!odd
  const final=b===song.bars.length-1
- const add=(part,n,length,gain,delay=0)=>events.push({part,n,length,gain,delay})
+ const add=(part,n,length,gain,delay=0)=>events.push({part,n,length,gain,delay,attack:part==='bass'?.007:0})
  const tap=(name,gain)=>add(name,0,.8,gain*(.94+.12*Math.random()),name==='kick'?0:.003)
  const sub=st>=9
  const pitch=n=>sub?lowerBass(n):n
- for(const note of row.line)if(s===note.at){
-   events.push({part:'fill',n:note.n,length:note.length*(note.length<=2?.79:.93),
-     gain:(sub?.118:st===3?.154:.177)*(note.length<3?.86:1),voice})
+ // Let a connected line lean into its high notes and release before rests.
+ function phrase(line,player,reply){
+   for(let j=0;j<line.length;j++){
+     const note=line[j]
+     if(s!==note.at)continue
+     const prev=line[j-1],after=line[j+1]
+     const opening=!prev||prev.at+prev.length<s
+     const joined=after&&s+note.length===after.at
+     const peak=prev&&note.n>prev.n&&joined&&note.n>after.n
+     const wind=player==='trumpet'||player==='clarinet'||(player==='native'&&(st===4||st===7))
+     const short=note.length<=2
+     const level=reply?.163:sub?.118:st===3?.154:.177
+     const accent=peak?1.09:opening?1.04:joined?.94:.87
+     const gate=joined?(short?.83:.97):wind?.76:short?.72:.89
+     events.push({part:'fill',n:note.n,length:note.length*gate,
+       gain:level*accent*(short?.84:1),voice:player})
+   }
  }
- // During an answer, thin the accompaniment so the second voice can speak.
- if(row.reply)for(const note of row.reply.line)if(s===note.at){
-   events.push({part:'fill',n:note.n,length:note.length*.86,
-     gain:(note.length<3?.133:.163),voice:row.reply.voice})
- }
+ phrase(row.line,voice,false)
+ if(row.reply)phrase(row.reply.line,row.reply.voice,true)
  if(final||stop){
    if(s===0||(!final&&s===10)){
      const len=final?8:1.55
@@ -937,7 +949,16 @@ function catalogueEvents(song,b,s){
  if(!dub&&(down?s===0:part.c.includes(x))){
    const length=down?10:song.gate
    const level=row.reply?.112:st===3?.126:sub?.093:st===4?.15:.17
-   voicing.forEach((n,j)=>add('keys',sub?n-12:n,length,level,st===4||st===5?j*.008:0))
+   // Reverse the pick on offbeats. Keep the low string on the beat.
+   const guitar=st===0||st===3||st===5||st===8
+   const spread=st===5?.008:guitar?.003:st===4?.008:0
+   const up=guitar&&s%4>=2
+   const singing=line=>line.some(note=>note.at<=s&&s<note.at+note.length)
+   const backing=(singing(row.line)||row.reply&&singing(row.reply.line))?.86:1
+   voicing.forEach((n,j)=>{
+     const order=up?voicing.length-1-j:j
+     add('keys',sub?n-12:n,length,level*backing*(guitar?1-order*.035:1),order*spread)
+   })
  }
  if(down){
    if(!s&&odd)add('bass',pitch(root),8,.39)
@@ -2060,6 +2081,7 @@ function bandNote(part,n,style){
    // synthesis in the middle of a phrase. Match the brief Funk chops.
    const take=pitchedTake(bank,n,1.61)
    if(take&&name==='electricGuitar')take.trim=part==='fill'?1.16:style===3?.53:.9
+   if(take&&name==='electricBass')take.electric=true
    return take
  }
  return null
@@ -2109,7 +2131,7 @@ function prepareNote(event,unit){
  const variant=part==='snare'||part==='hat'?Math.floor(Math.random()*4):0
  if(part==='bass'){
    const take=uprightNote(n,style)||bandNote(part,n,style)
-   if(take)return {part,n,length,touch,gain,amount:0,tail:0,...take,delay:event.delay||0}
+   if(take)return {part,n,length,touch,gain,attack:take.electric?event.attack:0,amount:0,tail:0,...take,delay:event.delay||0}
  }
  if(!pitchedPart){
    const buffer=recordedHit(part,stroke,style,slot)
@@ -2153,8 +2175,9 @@ function playNote(note,time,unit){
  if(note.speed)source.playbackRate.value=note.speed
  const end=time+Math.min(source.buffer.duration/(note.speed||1),length*unit+tail)
  const fade=Math.min(.055+tail*1.5,(end-time)*.65,length*unit*.35+tail)
- env.gain.setValueAtTime(amount?0:gain,time)
- if(amount)env.gain.linearRampToValueAtTime(gain,time+.003+.014*amount)
+ const attack=note.attack||(amount?.003+.014*amount:0)
+ env.gain.setValueAtTime(attack?0:gain,time)
+ if(attack)env.gain.linearRampToValueAtTime(gain,Math.min(time+attack,end-fade))
  env.gain.setValueAtTime(gain,end-fade)
  env.gain.linearRampToValueAtTime(0,end)
  if(touch){

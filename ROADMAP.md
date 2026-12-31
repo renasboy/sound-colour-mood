@@ -107,6 +107,10 @@ Evaluate the three duets for phrase timing, space between replies and balance wh
 
 Compare Ember Bay, Concrete Steps, Brass Knuckles and White Linen with their neighbours using the two header buttons.
 
+## 2.15.0 — Instrument expression
+
+Listen for space between horn phrases, definition in quick guitar chords and a softer electric bass attack. Compare at the same volume before further changes.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.
