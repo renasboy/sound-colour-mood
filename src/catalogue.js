@@ -461,3 +461,83 @@ function duet(section,harmony,mode,first,call,second,answer){
   chapter('Fold','Dm9 G13 Cmaj9 C6','2F4 6A4 aC5|0B4 6A4 aF4|0E4 8D4|0C4 8-')
  ])
 }
+
+// A descending minor turnaround, with a bright middle eight.
+{
+ const h='Dm9 G13 Cmaj9 Fmaj7 Bdim E7b9 Am9 A7'
+ const head='2F4 6A4 aC5 eE5|0D5 6B4 a-|4G4 6B4 8D5 cE5|0C5 8- eA4|0F4 6D4 aB3|0G#4 6B4 8D5 cF5|0E5 aC5 cA4|0- aG4 cC#5'
+ const bridge='Bbmaj7 C9 Fmaj9 F6 Dm9 G9 Cmaj7 E7'
+ writeSong('awning',2,'Under the Awning',104,'',.46,2.4,[
+  groove('0a','4c','0468ce','2a','0r7 8f4 cp3'),
+  groove('08','4c','02468ce','06c','0r3 4d3 8f3 cp3'),
+  groove('08','4c','0468ce','6a','0r3 4f3 8o3 cp3')
+ ],[
+  chapter('Rain check',h,head,'band','piano'),
+  chapter('Open sky',bridge,'0D5 6F5 8A5|0G5 8E5 c-|2C5 6A4 8G4|0F4 a-|4A4 6D5 aF5|0E5 6D5 cB4|0G4 8- cE4|0G#4 6B4 aD5','lift','clarinet'),
+  chapter('Puddles','Dm9 G13 Cmaj9 Fmaj7','0A4 6F4 aD4|0B3 8-|6E4 8G4 cD5|0C5 6-','air','piano'),
+  chapter('Corner','Bdim E7b9 Am9 A7','0D5 6F5 8-|0B4 aG#4|0A4 6C5 aE5|0G5 8-','band','clarinet'),
+  chapter('Rain check',h,head,'lift','piano'),
+  chapter('Home','Dm9 E7 Am9 Am6','2F4 6A4 aD5|0B4 6G#4 cE4|0C4 6E4 aB4|0A4 8-')
+ ])
+}
+{
+ const h='Dmaj7 Fsm7 Gmaj7 Em9 Bm9 A9 Gmaj7 A13'
+ const verse='0- aF#4 cA4|0C#5 8B4 aA4|0G4 cB4|0F#4 8-|3D4 6F#4 aA4|0B4 8G4 cE4|0D4 8- aG4|0A4 6-'
+ const rise='Gmaj7 A13 Fsm7 B7 Em9 A9 Dmaj7 D7'
+ writeSong('velvet',4,'Velvet Sunday',69,'',.27,5.5,[
+  groove('07a','4c','0268ae','0a','0r6 7f2 ao4'),
+  groove('038','4c','02468ace','06','0r3 3f4 8r5 ep2'),
+  groove('06b','4c','0268ace','069','0r5 6f4 bo3 ep2')
+ ],[
+  chapter('Curtains',h,verse,'band','electricPiano'),
+  chapter('Sunroom',rise,'0B4 6D5 aF#5|0E5 6C#5 a-|0A4 8C#5|0D#5 8F#5|0G5 aE5|0C#5 6A4 cG4|0F#4 8-|6A4 aC5','lift','clarinet'),
+  chapter('Hush','Gmaj7 Fsm7 Em9 A9','0B4 8-|6A4 cF#4|0G4 8B4|0A4 8-','air'),
+  chapter('Curtains',h,verse,'band','clarinet'),
+  chapter('Fade','Gmaj7 A13 Dmaj7 Dmaj7','0D5 8B4|0A4 6G4|0F#4 cE4|0D4 8-','band','electricPiano')
+ ])
+}
+{
+ const h='Am7 D9 Am7 D9 Fmaj7 G13 Cmaj9 E7'
+ const hook='0A4 3C5 6- aE5 c-|2F#5 6E5 8D5 c-|0A4 3C5 6- aG5 c-|2F#5 6D5 8-|0E5 6C5 aA4|0B4 6D5 aE5|0G5 8E5 c-|6B4 8D5 cG#4'
+ writeSong('skate',8,'Roller Palace',116,'',.01,.92,[
+  groove('048c','4c','26ae','267ae','0r3 3o1 4f2 6o2 8r3 bo1 cf2 eo2'),
+  groove('048c','4c','0268ae','16abe','0r2 2f2 4o3 7f1 8r3 co2 ep2'),
+  groove('048c','4c','02468ace','26ade','0r2 2o2 4r2 6o2 8f2 ao2 cr2 eo2')
+ ],[
+  chapter('Wheels',h,hook),
+  chapter('Spotlight','Fmaj7 G13 Em7 Am7 Fmaj7 G13 E7 E7','2A4 6C5 aE5|0D5 6-|2G4 6B4 aD5|0C5 6-|2A4 6C5 aF5|0E5 6D5 aB4|0G#4 4B4 8D5 c-|0E5 4-','lift','trumpet'),
+  chapter('Spin','Am7 D9 Am7 E7','0-|0- cA4 e-|0-|0- cB4 eG#4','dub'),
+  chapter('Wheels',h,hook,'lift','trumpet'),
+  chapter('Last lap','Fmaj7 G13 E7 Am7','0A4 2- aC5 c-|0B4 6D5 8-|0E5 2- aB4 c-|0A4 4-','stop')
+ ])
+}
+{
+ const h='Dm7 Dm7 Ebmaj7 Dm7 Bbmaj7 Gm7 A7 Dm7'
+ const cut='0D4 2- 7A3 9- dC4|0D4 4-|3Bb3 5- aG3|0F3 6- eA3|0Bb3 8F4 c-|6D4 9- cBb3|0A3 4- bC#4|0D4 6-'
+ writeSong('wire',9,'Live Wire',166,'',.095,2.6,[
+  groove('039','47c','0268abe','3b','0r8 9f4'),
+  groove('06b','49ce','02368ad','07','0r5 6r4 bf4'),
+  groove('03a','46bcf','025789de','29','0r3 3f5 ar6')
+ ],[
+  chapter('Fuse',h,cut),
+  chapter('Arc',h,'0A4 cF4|0D4 8-|0Eb4 6G4 cBb4|0A4 8-|0F4 6D4|0G4 8Bb4|0E4 cC#4|0D4 6-','lift','electricPiano'),
+  chapter('Short circuit','Dm7 Dm7 Ebmaj7 A7','0-|0-|0-|0- eA3','dub'),
+  chapter('Fuse',h,cut,'lift'),
+  chapter('Trip','Gm7 Bbmaj7 A7 Dm7','0G3 3- aD4|0Bb3 8-|0A3 4- cC#4|0D4 4-')
+ ])
+}
+{
+ const h='Em9 Cmaj7 Am9 B7 Em9 Gmaj7 Cmaj7 B7sus'
+ const tide='0B3 6E4 a- eG4|0E4 8-|4C4 6B3 aA3|0F#3 8-|0B3 6E4 a- eG4|0A4 8F#4|0E4 cD4|0B3 8-'
+ writeSong('drift',10,'Night Current',174,'',0,7.2,[
+  groove('0a','4c','0268ae','0','0r9 ar6'),
+  groove('07a','4c','02468ace','07','0r7 7f3 ar6'),
+  groove('03a','4c','024689ace','28','0r3 3r6 af6')
+ ],[
+  chapter('Channel',h,tide),
+  chapter('Pressure','Am9 Em9 Cmaj7 B7','0E4 6C4 8-|0B3 aG3|0C4 8E4|0D#4 8-','dub'),
+  chapter('Float','Gmaj7 Dmaj7 Am9 B7','0F#4 aD4|0A4 cF#4|0E4 8C4|0B3 8-','air','electricPiano'),
+  chapter('Riptide',h,tide,'lift'),
+  chapter('Return','Am9 B7 Em9 Em9 Am9 B7 Em9 Em9','0C4 6E4|0D#4 8B3|0E4 aF#4|0G4 8-|0A4 6G4|0F#4 aD#4|0E4 8B3|0E3 8-')
+ ])
+}

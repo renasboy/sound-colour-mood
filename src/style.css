@@ -19,7 +19,9 @@ dialog{background:#121829;color:inherit;border:1px solid #ffffff26;border-radius
 dialog::backdrop{background:#03071269}
 .row{position:sticky;top:0;background:#121829;padding:14px 0;z-index:1}
 h2{font:28px Georgia;margin:0}
-#done{color:var(--accent)}
+#done,#save,#resetPrefs{color:var(--accent);font-weight:500}
+#save,#resetPrefs{display:flex;width:fit-content;margin-left:auto}
+#help p svg{vertical-align:middle}
 select,input{font-size:16px;width:58%;min-width:0;min-height:44px;accent-color:var(--accent);margin:0}
 label{margin-bottom:10px}label:has(output){flex-wrap:wrap}#tempo{width:100%}
 select{border-radius:13px;padding:0 8px}
@@ -76,7 +78,7 @@ footer{backdrop-filter:blur(16px)}
 
 #prefStatus:empty{display:none}
 #help>summary{font-weight:500}
-#resetPrefs{font-size:14px}
+
 .immersive{cursor:none}
 .immersive canvas{touch-action:pinch-zoom}
 @media(prefers-reduced-motion:no-preference){
@@ -84,8 +86,8 @@ footer{backdrop-filter:blur(16px)}
  .immersive header,.immersive footer,.immersive #caption,.immersive:after{opacity:0;pointer-events:none}
 }
 .discovery{display:flex;gap:8px}
-header button,footer button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-height:46px}
-header button svg,footer button svg{width:24px;height:24px;flex:none}
+:is(header,footer) button,:is(#done,#save,#resetPrefs){display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-height:46px}
+:is(header,footer) button svg,:is(#done,#save,#resetPrefs) svg{width:24px;height:24px;flex:none}
 #settings,#immerse{flex:0 0 46px;padding:0}
 #playLabel{width:46px;text-align:left}
 #play .pauseIcon,#play.playing .startIcon{display:none}

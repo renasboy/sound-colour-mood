@@ -6,7 +6,7 @@ Press **Play** to hear a small virtual band and see each instrument move the art
 
 Try **White Linen** for nylon guitar and clarinet, or **Brass Knuckles** for clipped trumpet calls and electric piano replies.
 
-Choose a mood, style or song. **Similar** beside **Surprise** changes the title while keeping your mood, style, scene and volume. **Surprise** draws from all 30 titles without replacement, pairing music with a matching mood and scene. Reloading starts a new shuffle. The familiar opening Jazz performance is called Golden Hour.
+Choose a mood, style or song. **Similar** beside **Surprise** changes the title while keeping your mood, style, scene and volume. **Surprise** draws from all 35 titles without replacement, pairing music with a matching mood and scene. Reloading starts a new shuffle. The familiar opening Jazz performance is called Golden Hour.
 
 Settings always show the same music controls. Screen wake appears below Volume on supported browsers. Open How to play below Favourites for help and Reset preferences.
 

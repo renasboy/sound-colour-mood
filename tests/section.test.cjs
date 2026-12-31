@@ -35,3 +35,6 @@ for(const {st,id} of songOrder){
  }
 }
 `)(assert,document,small)
+assert.match(visible,/<summary>Favourites \(/)
+assert.match(visible,/Use Fullscreen <svg width="16" height="16"/)
+for(const id of ['save','done','resetPrefs'])assert(visible.includes('<button id="'+id+'"><svg aria-hidden="true"'))

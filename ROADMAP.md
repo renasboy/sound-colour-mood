@@ -115,6 +115,10 @@ Listen for space between horn phrases, definition in quick guitar chords and a s
 
 Check single-row discovery and stable playback controls on narrow phones. Music is unchanged from 2.15.
 
+## 2.17.0 — Five new songs
+
+Compare the immediate starts in Jungle and Drum & bass with the slower builds in the earlier songs.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.

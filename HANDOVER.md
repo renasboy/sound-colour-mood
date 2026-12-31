@@ -27,6 +27,10 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 
 Section is a live readout of the score section shown in the centre caption. The shared action above Scene creates another jam or names the next written song. The owner wants to keep song selection for testing.
 
+## 2.17 New scores
+
+The catalogue now has 24 public scores plus 11 evolving performances. Live Wire and Night Current intentionally enter with the rhythm section already playing.
+
 ## 2.16 Controls
 
 Keep discovery in one row. Surprise and Similar retain their existing actions and IDs. Settings uses a labelled sliders icon. Keep both Play and Pause in the same fixed space.

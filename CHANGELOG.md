@@ -1,5 +1,9 @@
 # Release history
 
+## 2.17.0
+
+- Added Under the Awning, Velvet Sunday, Roller Palace, Live Wire and Night Current. Matched Settings actions to the player and constrained the inline Fullscreen icon.
+
 ## 2.16.0
 
 - Restored the single-row mobile header with Surprise, Similar and a Settings icon. Larger vector icons and a fixed Play/Pause footprint keep the controls aligned.
