@@ -1,5 +1,9 @@
 # Release history
 
+## 2.20.0
+
+- The 11 evolving performances now build short phrases from recent lead notes and rhythms from compatible melodies. The accompaniment answers, and occasionally returns to the idea later. Written songs are unchanged.
+
 ## 2.19.0
 
 - Added When the Lights Return, a 64-bar jazz piece. Garden fireflies, Skyline lanterns and Cosmos constellations follow the band.

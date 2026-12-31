@@ -457,9 +457,80 @@ function answerPhrase(events,s,tones,key,root,third,reply){
  }
  return out
 }
+// Take a contour from the lead that actually sounded. A different line
+// supplies the timing, but never its pitches. Decide once per phrase.
+function inventMotif(history,clock,candidates,current,random=Math.random){
+ const recent=history.filter(e=>clock-e.bar<=3&&clock>e.bar).slice(-4)
+ if(recent.length<2)return null
+ const rhythms=[]
+ for(const id of candidates){
+   if(!id||id===current)continue
+   for(const measure of melodies[id]){
+     if(measure.length>=2&&measure.length<=recent.length)rhythms.push(measure)
+   }
+ }
+ if(!rhythms.length)return null
+ // Sometimes stitch the pickup of one line to the ending of another.
+ // Leave at least two slots between attacks at the join.
+ let rhythm=rhythms[Math.floor(random()*rhythms.length)]
+ if(random()<.6){
+   const start=rhythm.filter(([s])=>s<8)
+   const end=rhythms[Math.floor(random()*rhythms.length)].filter(([s])=>s>=8)
+   if(start.length&&end.length&&end[0][0]-start.at(-1)[0]>=2&&start.length+end.length<=recent.length){
+     rhythm=start.concat(end)
+   }
+ }
+ const heard=recent.slice(-rhythm.length)
+ const moves=heard.map((e,i)=>i?Math.sign(e.n-heard[i-1].n):0)
+ // A repeated pitch becomes a neighbour and return instead of a stuck note.
+ if(moves.every(x=>!x)){
+   moves[1]=random()<.5?-1:1
+   if(moves.length>2)moves[2]=-moves[1]
+ }
+ return {moves,rhythm,anchor:heard[0].n,mirror:random()<.5}
+}
+
+// Revoice on each downbeat. Use the same chord extensions as the backing
+// and move by one chord tone at a time, turning around at the register edge.
+function voiceMotif(motif,tones,key,style,answer){
+ const low=answer?53:[3,5,9,10].includes(style)?55:62
+ const pitches=[]
+ for(let n=low;n<=low+17;n++){
+   if(tones.some(t=>(n-t-key)%12===0))pitches.push(n)
+ }
+ const target=Math.max(low+4,Math.min(low+13,motif.anchor+(style>=9?12:0)-(answer?7:0)))
+ let index=0
+ for(let i=1;i<pitches.length;i++)if(Math.abs(pitches[i]-target)<Math.abs(pitches[index]-target))index=i
+ const line=[]
+ for(let i=0;i<motif.rhythm.length;i++){
+   const [at,,len]=motif.rhythm[i]
+   const move=motif.moves[i]*(answer&&motif.mirror?-1:1)
+   index+=pitches[index+move]===undefined?-move:move
+   const gap=(motif.rhythm[i+1]?.[0]??16)-at
+   const length=Math.min(gap,len)*(answer?.73:.89)
+   line[at]={part:answer?'keys':'fill',n:pitches[index],length,gain:(answer?.164:.153)*(i===0?1:.9)}
+ }
+ return line
+}
+
+// Keep the groove. The lead yields its space to the accompanying player
+// for the second bar, then the original line resumes.
+function tradeMotif(events,line,s,answer){
+ const out=events.filter(e=>e.part!=='fill'&&(!answer||e.part!=='keys'))
+ if(line[s]){
+   for(const e of out)if(e.part==='keys')e.gain*=.68
+   // The drummer catches the answer without adding another hit.
+   if(answer){
+     const hit=out.find(e=>e.part==='hat'||e.part==='snare')
+     if(hit)hit.gain*=1.14
+   }
+   out.push({...line[s]})
+ }
+ return out
+}
 // A sixteenth-note grid. Swing delays alternate sixteenths in hip-hop,
 // and the second eighth of each beat in jazz.
-function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=false,jam=false,clockBar=bar,melody=0,melodyBar=bar,profile=players.classic,reply=null){
+function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=false,jam=false,clockBar=bar,melody=0,melodyBar=bar,profile=players.classic,reply=null,trade=null){
  const pass=Math.floor(bar/4)%4
  const chart=loop===-3?charts[style]:null
  const degrees=chart?chart.degrees:loops[loop][1]
@@ -514,12 +585,14 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
    if(e.part==='keys')e.gain*=s%4===0?.85:1.06
  }
  const solo=jam&&spotlight(clockBar)
+ if(trade&&!s)trade.line=voiceMotif(trade.motif,tones,key,style,trade.answer)
  const played=solo?jamEvents(events,solo,s,tones,key,root,third):
+   trade?tradeMotif(events,trade.line,s,trade.answer):
    reply?answerPhrase(events,s,tones,key,root,third,reply):events
  if(style>=9)for(const e of played){
    if(e.part==='bass'){e.n=lowerBass(e.n);e.gain*=1.1}
    if(e.part==='keys'||e.part==='fill'){
-     if(e.n>=56||(reply&&e.part==='keys'))e.n-=12
+     if(e.n>=56||((reply||trade?.answer)&&e.part==='keys')||(trade&&e.part==='fill'))e.n-=12
      e.gain*=.68
    }
  }

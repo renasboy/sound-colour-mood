@@ -2,9 +2,33 @@ let listening=0
 let jam=false,alt=false
 let vary=true,drums,reshuffle=false
 const leadHistory=[]
-let bandReply=null
+let bandReply=null,trade=null,idea=null,tradeAt=-1
+function planTrade(){
+ trade=null
+ const offset=bar-tuneStart
+ // Protect the opening, the full reprise and the short solo breaks.
+ if(!vary||selection!==-1||listening!==0||section===5||offset<4){
+   idea=null
+   tradeAt=-1
+   return
+ }
+ if(offset===4){
+   // Change the placement between performances, never during a phrase.
+   tradeAt=bar+(section===0||Math.random()<.5?0:4)
+ }
+ if(bar===tradeAt)idea=inventMotif(leadHistory,bar,pool,tune)
+ if(!idea)return
+ // Occasionally recall the idea late in the section on fresh harmony.
+ if(offset===13&&section%2===1&&Math.random()<.5){
+   tradeAt=bar
+   idea={...idea,mirror:!idea.mirror}
+ }
+ if(bar===tradeAt||bar===tradeAt+1)trade={motif:idea,answer:bar!==tradeAt}
+}
 function choose(requested){
  leadHistory.length=0
+ trade=idea=null
+ tradeAt=-1
  bandReply=null
  chosen=requested
  origin=bar
@@ -318,16 +342,17 @@ function schedule(until){
      const rhythm=$('rhythm').selectedIndex
      alt=rhythm===1||(rhythm===2&&Math.floor(bar/4)%2===1)
      drums=drumBar(style,bar-origin,alt)
-     bandReply=vary&&listening===0&&!(jam&&spotlight(bar))?replyFor(bar,leadHistory):null
+     planTrade()
+     bandReply=vary&&listening===0&&!(jam&&spotlight(bar))?replyFor(bar,leadHistory.slice(-2)):null
    }
    const localBar=bar-origin
-   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart,players[playerId],bandReply)
+   const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart,players[playerId],bandReply,trade)
    const evolving=vary&&selection===-1&&listening===0&&!(jam&&spotlight(bar))
    const mix=evolving?shapeBand(band,section*16+bar-tuneStart,slot):band
    const events=listening===0?mix:band.filter(e=>(e.part==='fill')===(listening===1))
    for(const e of events)if(e.part==='fill'){
      leadHistory.push({bar,n:e.n})
-     if(leadHistory.length>2)leadHistory.shift()
+     if(leadHistory.length>12)leadHistory.shift()
    }
    // Prepare the entire hit before assigning times. A cold cache must
    // never split a chord or leave the artwork on the old clock.

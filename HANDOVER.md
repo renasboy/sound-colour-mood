@@ -27,6 +27,12 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 
 Section is a live readout of the score section shown in the centre caption. The shared action above Scene creates another jam or names the next written song. The owner wants to keep song selection for testing.
 
+## 2.20 Improvisation
+
+The owner wants the band to invent material during a performance. Keep the interface unchanged and protect the written scores. In full-band Auto performances, planTrade schedules exchanges in sections 0–4. inventMotif borrows contour from scheduled notes and timing from the ranked pool. voiceMotif fits each response to the current chord. Melody-locked favourites retain their saved line. No microphone or persistent learning is involved.
+
+Test Golden Hour from Song, then another style. The first call and answer occupy bars 5 and 6. The seeded session test runs five 96-bar cycles per style.
+
 ## 2.19 Section cues
 
 Keep all 36 display titles unique. Night Current is the evolving D&B performance. Breakwater retains the drift ID. Catalogue rows carry an arc that followBand reads on the audio clock. Last Tram Out and the evolving performances retain their earlier visual timing.

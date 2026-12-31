@@ -127,6 +127,15 @@ Listen for the handoff in Relay and the silence before Riptide. Consider longer 
 
 Compare the two peaks of When the Lights Return in Musical Garden, Skyline and Cosmos. Check whether the quieter sections give enough contrast before extending this approach to more songs.
 
+## 2.20.0 — Improvisation
+
+Test the new two-bar exchanges across the 11 evolving titles. Listen for continuity when the original melody returns.
+
+## Proposed next experiments
+
+- 2.21 — Let a bass rhythm or drum accent start a phrase that the lead picks up. Protect each style’s core groove.
+- 2.22 — Remember a distinctive phrase across sections, then bring it back in a different register or with a different instrument. Keep that memory local to one performance.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.
