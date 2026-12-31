@@ -27,6 +27,12 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 
 Section is a live readout of the score section shown in the centre caption. The shared action above Scene creates another jam or names the next written song. The owner wants to keep song selection for testing.
 
+## 2.13 Stable controls and musical conversations
+
+The owner found the changing controls confusing. Keep playback implementation details internal. The Song selector combines 11 named evolving performances with 15 public scores. Golden Hour is the original opening Jazz in G. Only the centre caption shows section names. Another like this cycles within a style. Surprise me draws from all public titles. The hidden melody and pattern values still support previous favourites and the scheduler.
+
+New scores use duet() to give each player an independent line. Compare Across the Platform, Two Chairs on the Porch and Window Seat with Last Tram Out. Preserve the existing favourites while awaiting listening feedback.
+
 ## 2.12 Listening decisions
 
 All current songs were well received. Preserve Last Tram Out and the quiet openings of the two breakbeat songs. The recorded instruments won. The comparison UI is retired and synthesis remains for electronic voices and fallback. Keep Song and Next song during catalogue testing. Surprise me draws from the public song list without replacement and pairs each title with a compatible mood and scene. The shuffle is session-only.

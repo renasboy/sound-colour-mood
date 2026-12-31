@@ -1,5 +1,11 @@
 # Release history
 
+## 2.13.0
+
+- Unified Settings and removed comparison text and playback-specific controls. Moved screen wake under Volume and help under Favourites.
+- Another like this keeps the style and scene. Surprise me includes all 26 public titles.
+- Added three pieces with independent call and response lines for Jazz, Blues and Soul.
+
 ## 2.12.1
 
 - Show the current section below Song. Move the jam or song action above Scene and name the next track. Simplify the tab icon to three audio bars.

@@ -89,13 +89,8 @@ function songControls(){
  const song=songs[songId]
  const options=styleSongs(style)
  if(song?.archived)options.push(songId)
- $('song').innerHTML='<option value="">Original jam</option>'+options.map(id=>'<option value="'+id+'">'+songs[id].name+'</option>').join('')
- $('sectionRow').hidden=!song
- $('again').textContent=song?'Next song · '+songs[nextSongId()].name:'↻　Another like this'
+ $('song').innerHTML='<option value="">'+sessionTitles[style]+'</option>'+options.map(id=>'<option value="'+id+'">'+songs[id].name+'</option>').join('')
  $('song').value=songId
- $('jamOptions').hidden=!!song
- $('songHelp').textContent=song?song.description:'Choose a written song here, or customise the jam under More.'
-
 }
 $('song').onchange=()=>{
  const id=$('song').value
@@ -112,14 +107,13 @@ function showLoop(index,pass=$('arrangement').value==='classic'?-1:0,spot,page=0
  if(songId){
    const song=songs[songId],rows=song.bars.slice(page*4,page*4+4)
    const section=rows[0].section
-   if($('songSection').textContent!==section)$('songSection').textContent=section
    document.querySelector('small').textContent=[$('style').options[style].text,song.name,section].join(' · ')
    $('progress').innerHTML=rows.map(row=>'<span>'+row.symbol.replace('Fsm7b5','F♯ø7').replace(/^Fs/,'F♯')+'</span>').join('')
    return
  }
  heardLoop=index;heardTune=activeTune
  const detail=spot||(listening===2?'Backing only':melodyNames[activeTune])
- const progression=index===-3?charts[style].name:loops[index][0]
+ const progression=sessionTitles[style]
  document.querySelector('small').textContent=[$('style').options[style].text,progression,detail].join(' · ')
  if(index===-3){
    const chart=charts[style],start=page*4%chart.degrees.length

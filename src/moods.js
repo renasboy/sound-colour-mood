@@ -7,8 +7,9 @@ const moods=[
  {name:'Joyful',styles:[8,0,7],scenes:[4,9,5],loops:[7,1,0],speed:1,heat:67},
  {name:'Energised',styles:[9,10,8,3],scenes:[1,4,3],loops:[7,2,4],speed:1,heat:59}
 ]
-const songOrder=styles.flatMap((_,i)=>styleSongs(i))
-const nextSongId=()=>songOrder[(songOrder.indexOf(songId)+1)%songOrder.length]
+const sessionTitles=['Island Time','Slow Motion','Golden Hour','In the Pocket','Sunday Glow','Lagoon','Blue Lantern','Stroll','Mirrorball','Canopy','Night Current']
+const titlesFor=st=>['',...styleSongs(st)]
+const songOrder=styles.flatMap((_,st)=>titlesFor(st).map(id=>({st,id})))
 const pick=list=>list[Math.floor(Math.random()*list.length)]
 const moodSelect=$('mood')
 moodSelect.innerHTML='<option value="-1">Custom</option>'+moods.map((m,i)=>'<option value="'+i+'">'+m.name+'</option>').join('')
@@ -32,7 +33,7 @@ function applyMix(m,avoid){
 }
 function defaultMix(id,st,scene){
  const m=moods[id]
- return {songId:songId?styleSongs(st)[0]:'',playerId:nextPlayer(playerId),mood:id,style:st,scene,key:m?pick([-5,-3,0,2]):-5,
+ return {songId:pick(titlesFor(st)),playerId:nextPlayer(playerId),mood:id,style:st,scene,key:m?pick([-5,-3,0,2]):-5,
    loop:charts[st]?-3:m?pick(m.loops):7,bpm:Math.round(styles[st].bpm*(m?.speed??1)),
    heat:m?.heat??75,rhythm:2,listen:0,melody:-1,
    arrangement:[0,2,3].includes(id)?'vary':'jam',day:!reduce}
@@ -48,38 +49,30 @@ moodSelect.onchange=()=>{
  else applyMix(defaultMix(-1,style,$('scene').selectedIndex))
 }
 $('again').onclick=()=>{
- if(songId){
-   const nextId=nextSongId()
-   const st=songs[nextId].style
-   const mood=Number(moodSelect.value)
-   const mix=defaultMix(moods[mood]?.styles.includes(st)?mood:-1,st,$('scene').selectedIndex)
-   applyMix({...mix,songId:nextId})
-   $('panel').close()
-   if(!playing&&!$('play').disabled)$('play').click()
-   return
- }
  const id=Number(moodSelect.value)
  const m=defaultMix(id,style,$('scene').selectedIndex)
- const choices=moods[id]?.loops||loops.map((_,i)=>i)
- if(!charts[style])m.loop=pick(choices.filter(n=>n!==heardLoop))
+ const choices=titlesFor(style)
+ m.songId=choices[(choices.indexOf(songId)+1)%choices.length]
+ const loopsForMood=moods[id]?.loops||loops.map((_,i)=>i)
+ if(!charts[style])m.loop=pick(loopsForMood.filter(n=>n!==heardLoop))
  m.key=Number($('key').value)
  applyMix(m,heardTune)
  $('panel').close()
  if(!playing&&!$('play').disabled)$('play').click()
 }
-// Keep a session-only deck. Prefer a different style, but play both Jazz
-// titles before refilling. Manual selection can consume the last candidate.
+// A title is identified by its style as well as its optional score ID.
 let unplayed=[]
 function nextSurprise(){
- if(!unplayed.some(id=>id!==songId))unplayed=songOrder.slice()
- const choices=unplayed.filter(id=>id!==songId)
- const different=choices.filter(id=>songs[id].style!==style)
- const id=pick(different.length?different:choices)
- unplayed.splice(unplayed.indexOf(id),1)
- return id
+ const fresh=entry=>entry.st!==style||entry.id!==songId
+ if(!unplayed.some(fresh))unplayed=songOrder.slice()
+ const choices=unplayed.filter(fresh)
+ const different=choices.filter(entry=>entry.st!==style)
+ const chosen=pick(different.length?different:choices)
+ unplayed.splice(unplayed.indexOf(chosen),1)
+ return chosen
 }
 $('surprise').onclick=()=>{
- const id=nextSurprise(),st=songs[id].style
+ const {id,st}=nextSurprise()
  const compatible=moods.map((_,i)=>i).filter(i=>moods[i].styles.includes(st))
  const other=compatible.filter(i=>i!==Number(moodSelect.value))
  const mood=pick(other.length?other:compatible)
@@ -139,9 +132,9 @@ function renderSaved(){
  saved.forEach((m,i)=>{
    const item=document.createElement('div'),load=document.createElement('button'),remove=document.createElement('button')
    item.className='savedItem'
-   load.textContent=$('scene').options[m.scene].text+' · '+$('style').options[m.style].text+' · '+melodyNames[m.melody]+' · '+(m.loop===-3?charts[m.style].name:loops[m.loop][0])
-   if(m.songId)load.textContent=$('scene').options[m.scene].text+' · '+$('style').options[m.style].text+' · '+songs[m.songId].name
-   else load.textContent+=' · '+players[m.playerId??'classic'].name
+   const title=songs[m.songId]?.name||sessionTitles[m.style]
+   load.textContent=[$('scene').options[m.scene].text,$('style').options[m.style].text,title].join(' · ')
+   if(!m.songId)load.textContent+=' · '+melodyNames[m.melody]
    load.onclick=()=>{applyMix(m);$('panel').close()}
    remove.textContent='×'
    remove.setAttribute('aria-label','Remove '+load.textContent)

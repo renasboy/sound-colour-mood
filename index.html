@@ -88,12 +88,9 @@ footer{backdrop-filter:blur(16px)}
  main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
 }
 
-#sectionRow:not([hidden]){display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-#songSection{width:58%;color:var(--accent);font-weight:500;padding-left:9px}
 #again{width:100%;color:var(--accent);margin-bottom:16px;white-space:normal;line-height:1.35;padding-block:8px}
 #prefStatus:empty{display:none}
-#more>summary{font-weight:500}
-#more details{border-bottom:0;margin-bottom:0}
+#help>summary{font-weight:500}
 #resetPrefs{font-size:14px}
 .immersive{cursor:none}
 .immersive canvas{touch-action:pinch-zoom}
@@ -114,42 +111,31 @@ footer{backdrop-filter:blur(16px)}
 <div class="row"><h2 id="heading">Settings</h2><button id="done">Done</button></div>
 <label>Mood<select id="mood"></select></label>
 <label>Style <select id="style"><option>Reggae</option><option>Hip-hop</option><option>Jazz</option><option>Funk</option><option>Soul</option><option>Bossa nova</option><option>Blues</option><option>Swing</option><option>Disco</option><option>Jungle</option><option>Drum & bass</option></select></label>
-<div id="songOptions">
-<label>Song<select id="song" aria-describedby="songHelp"></select></label>
-<div id="sectionRow" hidden>Section <strong id="songSection"></strong></div>
-<p id="songHelp"></p>
-</div>
+<label>Song<select id="song"></select></label>
 <button id="again">↻　Another like this</button>
 <label>Scene<select id="scene"><option>Auto</option><option>Orbit</option><option>Harbour</option><option>Skyline</option><option>Disco</option><option selected>Musical Garden</option><option>Ocean</option><option>Cosmos</option><option>Liquid Paint</option><option>Tropical Island</option><option>Living Sketchbook</option></select></label>
 <label>Volume<input type="range" id="volume" value="30"></label>
-<details><summary>♡ Favourites (<span id="total">0</span>)</summary>
-<button id="save">♡ Save current mix</button>
-<p id="saveStatus" role="status">Saved on this device only. Volume stays unchanged.</p>
-<div id="saved"></div></details>
-<details id="more"><summary>More</summary>
-<div id="jamOptions">
-<label>Melody<select id="melody" aria-describedby="melodyHelp"></select></label>
-<p id="melodyHelp">Auto changes melody every 16 bars. After five sections, the opening melody returns if it still fits the chords. Pick a melody to keep it playing.</p>
-<label>Pattern<select id="loop"></select></label>
-</div>
 <div id="wakeOptions" hidden>
 <label>Keep screen awake while playing<input id="awake" type="checkbox" checked></label>
 <p id="wakeStatus" role="status"></p>
 </div>
-<p>Volume and screen wake are remembered on this device.</p>
-<button id="resetPrefs">Reset preferences</button>
-<p id="prefStatus" role="status"></p>
-
-<details><summary>How to play</summary>
-<p>Sound Colour Mood · 2.12.1<br>Music you can watch. Colours you can hear.</p>
-<p>Original jam uses Melody and Pattern. Section follows the part of a written song you’re hearing. Select a song to play its full score on repeat. Switch styles to hear their songs, or use Next song to visit the whole collection.</p>
-<p>Choose a mood, then tap Done and Play. Surprise me shuffles through the written songs with matching moods and scenes.</p>
-<p>In the jam player, Another like this keeps the mood, style and scene, with a different melody and playing profile. Favourites remember the profile. Listen for occasional replies between the lead, keys, bass and drums. Auto melody lets the artwork follow the band’s intensity. Watch for three rings when the opening melody returns.</p>
+<details><summary>♡ Favourites (<span id="total">0</span>)</summary>
+<button id="save">♡ Save current mix</button>
+<p id="saveStatus" role="status">Saved on this device only. Volume stays unchanged.</p>
+<div id="saved"></div></details>
+<details id="help"><summary>How to play</summary>
+<p>Choose a mood, style or song, then tap Done and Play.</p>
+<p>Another like this plays something different in the same style and keeps your mood and scene. Surprise me picks new music and a matching scene.</p>
+<p>Save a favourite to hear it again on this device. Some songs change a little with each performance.</p>
 <p>Tap the artwork to make it bloom, ripple or sparkle. Swipe or use the arrows to change scenes without changing the music.</p>
 <p>Use ⛶ to hide the controls. Double-tap or press Escape to bring them back.</p>
-<p>The music and artwork run in your browser. Favourites and preferences stay on this device.</p></details>
+<p>Volume and screen wake are remembered on this device. Resetting them leaves favourites unchanged.</p>
+<button id="resetPrefs">Reset preferences</button>
+<p>Sound Colour Mood · 2.13.0</p>
 </details>
+<p id="prefStatus" role="status"></p>
 <div hidden>
+<select id="melody"></select><select id="loop"></select>
 <input type="checkbox" id="day" checked>
 <select id="listen"><option>Full band</option><option>Melody only</option><option>Backing only</option></select>
 <select id="rhythm"><option>A</option><option>B</option><option selected>Switch</option></select>
@@ -913,6 +899,11 @@ function catalogueEvents(song,b,s){
    events.push({part:'fill',n:note.n,length:note.length*(note.length<=2?.79:.93),
      gain:(sub?.118:st===3?.154:.177)*(note.length<3?.86:1),voice})
  }
+ // During an answer, thin the accompaniment so the second voice can speak.
+ if(row.reply)for(const note of row.reply.line)if(s===note.at){
+   events.push({part:'fill',n:note.n,length:note.length*.86,
+     gain:(note.length<3?.133:.163),voice:row.reply.voice})
+ }
  if(final||stop){
    if(s===0||(!final&&s===10)){
      const len=final?8:1.55
@@ -931,7 +922,7 @@ function catalogueEvents(song,b,s){
  }
  if(!dub&&(down?s===0:part.c.includes(x))){
    const length=down?10:song.gate
-   const level=st===3?.126:sub?.093:st===4?.15:.17
+   const level=row.reply?.112:st===3?.126:sub?.093:st===4?.15:.17
    voicing.forEach((n,j)=>add('keys',sub?n-12:n,length,level,st===4||st===5?j*.008:0))
  }
  if(down){
@@ -1135,6 +1126,76 @@ function catalogueEvents(song,b,s){
    chapter('Still','Gmaj7 Dmaj7 Amaj7 Em9 Gmaj7 Dmaj7 Em9 Fs7','0D4 8F#4|0A4 8D5|0C#5 8A4|0B4 8G4|0F#4 8D4|0A3 8F#4|0E4 8B3|0A#3 c-','air'),
    chapter('Second dive',h,hook,'lift'),chapter('Echo',h,high),
    chapter('Ascent','Em9 Gmaj7 Dmaj7 Amaj7 Em9 Fs7 Bm9 Bm9','0B4 8G4|0D4 cB3|0F#4 8A4|0E4 8C#4|0B3 8G3|0A#3 8C#4|0D4 4C#4 8B3|0B3 a-')
+ ])
+}
+
+// Duets have two scored lines. Each can answer in the gaps, take the
+// lead, or overlap the other line at a cadence.
+function duet(section,harmony,mode,first,call,second,answer){
+ const bars=chapter(section,harmony,call,mode,first)
+ const replies=answer.split('|')
+ if(replies.length!==bars.length)throw Error(section+' reply count')
+ bars.forEach((row,i)=>{
+   row.reply={voice:second,line:songLine(replies[i])}
+ })
+ return bars
+}
+{
+ const theme='Dm9 G13 Cmaj9 A7b9 Dm9 G13 Cmaj9 C6'
+ const ask='2F4 4A4 6C5 8E5 b-|0-|0G4 3C5 6E5 8-|0- cC#5|0D5 6F5 8A5 a-|0- cB4|0C5 6G4 8E4 c-|0-'
+ const answer='bA3 cC4 eF4|0B3 4D4 6E4 8B3 c-|8G3 aB3 cD4 eE4|0G4 4Bb4 8A4 b-|aF4 cE4 eD4|0B3 4F4 6A4 8G4 a-|cG3 eC4|0E4 6D4 8C4 c-'
+ const bridge=duet('Piano takes the floor','Fmaj9 Fm7 Em7 A9 Dm7 G9 Em7 A7','lift','piano',
+   '0A4 2C5 4E5 8C5 c-|0Ab4 4F4 8-|2G4 4B4 6D5 8F#5 c-|0E5 6C#5 8-|0D5 4A4 6F4 8D4 c-|0B3 4D4 6F4 8-|0E4 6G4 8B4 aD5 c-|0C#5 6A4 8-',
+   'trumpet','cG5|0F5 6Eb5 8C5 c-|cB4|0C#5 6E5 8G5 c-|cA4|0B4 8D5 cF5|0G5 4- cB4|0E5 8C#5 cA4')
+ writeSong('platform',2,'Across the Platform',132,'',.54,1.55,[
+   groove('08','4c','0468ce','2a','0r3.8 4d3.8 8f3.8 cp3.8'),
+   groove('0a','4c','048ce','06','0r3.8 4f3.8 8o3.8 cp3.8'),
+   groove('08','4c','048c','6c','0r7.6 8f7')
+ ],[
+   duet('The call',theme,'band','trumpet',ask,'piano',answer),
+   bridge,
+   duet('Swapping seats',theme,'stop','piano',ask,'trumpet',
+    'cF4 eA4|0B4 4D5 8G5 c-|8C5 aD5 cE5|0G5 6E5 8C#5 b-|aA4 cC5 eD5|0F5 4D5 8B4 a-|cE5|0D5 6C5 8G4 c-'),
+   duet('In step','Am9 D9 Dm9 G13 Em7 A7 Dm9 G13','band','trumpet',
+    '0E5 8C5 cB4|0A4 8- cF#4|0F4 4A4 8C5 cE5|0D5 8-|0B4 6D5 8E5|0G5 4E5 8C#5 cA4|0D5 8F5|0B4 4D5 8G5 c-',
+    'piano','0C4 4E4 6G4 8A4 c-|2D4 6F#4 8A4 cC5|0D4 8F4 cG4|0B3 4D4 6F4 8G4 cA4|0G4 8E4 cB3|0C#4 4E4 8G4 cE4|0F4 4A4 8C5 cA4|0G4 8F4 cD4'),
+   duet('Return',theme,'band','trumpet',ask,'piano',answer),
+   duet('Doors close','Fmaj7 Fm7 Cmaj9 C6','lift','trumpet','0A4 6C5 8E5 c-|0Ab4 6C5 8-|0G4 6B4 8D5 cE5|0C5 8-','piano','cC4 eE4|0F4 8Ab4 cC5|0E4 8G4 cB4|0E4 8-')
+ ])
+}
+{
+ const h='E9 A9 E9 E9 A9 A9 E9 E9 B9 A9 E9 B9'
+ const guitar='0E4 4G4 6G#4 8B4 c-|0-|4D5 6B4 8G4 cE4|0-|0A4 3C5 4C#5 8E5 c-|0- cA4|0B4 6G#4 8E4 c-|0-|0F#4 4A4 6B4 8D#5 e-|0C#5 4A4 8-|0G4 2G#4 4B4 8E5 c-|0-'
+ const keys='cG#3 eB3|0C#4 6E4 8G4 cA4|0B3 4-|2E3 4G3 6G#3 8B3 cD4|0- cE4|0G4 4E4 6C#4 8A3 b-|cE3 eG3|0G#3 4B3 8D4 cE4|0-|8C#4 aE4 cG4 eA4|0- cG#4|0F#4 4D#4 8B3 cA3'
+ writeSong('porch',6,'Two Chairs on the Porch',78,'',.69,2.4,[
+   groove('08','4c','0268ae','6c','0r5.5 6f1.8 8o4 cl3.5'),
+   groove('08e','4c','02468ace','2a','0r3.8 4t3.8 8f3.8 cp3.8'),
+   groove('08','4c','048c','08','0r7 8f7')
+ ],[
+   duet('Front step',h,'band','native',guitar,'piano',keys),
+   duet('The piano asks',h,'lift','piano',guitar,'native',
+    'cB3 eD4|0E4 4G4 8A4 e-|0-|0B4 6G#4 8E4 c-|cA4|0C5 2C#5 4E5 8C#5 b-|cB4|0G4 4E4 8B3 c-|0-|8E4 aG4 cA4|0- cE4|0F#4 4D#4 8B3 c-'),
+   duet('Lights out','Am7 Am7 Em7 B7','air','native','0C5 8A4|0-|0G4 8E4|0-','piano','8E4 cG4|0C4 6B3 8A3|0-|0F#4 4D#4 8B3 c-'),
+   duet('Back and forth',h,'stop','native',guitar,'piano',keys),
+   duet('Last word','A9 B9 E9 E9','band','native','0C#5 4A4 8-|0- cF#4|0E4 4G4 6G#4 8B4 cD5|0E5 9-','piano','8A3 cC#4|0D#4 6F#4 8B4 b-|0G#3 4B3 8D4 cG#4|0E4 9-')
+ ])
+}
+{
+ const h='Abmaj7 Eb6 Fm9 Cm7 Dbmaj7 Bbm7 Eb9 Ab6'
+ const reed='0C5 6Eb5 8G5 d-|0-|2Ab4 6C5 8Eb5 cG5|0Eb5 6-|0F5 8Db5 cC5|0Bb4 6-|2G4 5Bb4 8Db5 cF5|0Eb5 8-'
+ const rhodes='dEb4|0G4 5Bb4 8C5 cG4|0F4 3-|6G4 9Eb4 cC4|0Ab3 8F4 c-|6Db4 9F4 cAb4|0Bb3 4-|8C4 bEb4 eAb4'
+ writeSong('window',4,'Window Seat',81,'',.08,4.7,[
+   groove('069','4c','02468ace','09','0r6 7f3 bo3'),
+   groove('03a','4c','02468ace','06','0r5 6o2 af3 ep1.8'),
+   groove('08b','4c','02468ace','07c','0r3 4f3 8o3 cp3')
+ ],[
+   duet('A glance',h,'band','clarinet',reed,'electricPiano',rhodes),
+   duet('The reply',h,'lift','electricPiano',reed,'clarinet','cC5|0Bb4 6G4 8Eb4 c-|0C5 2-|6Eb5 9G5 cBb5|0Ab5 8F5 c-|6Bb4 9Db5 cF5|0G5 4-|8C5 bBb4 eAb4'),
+   duet('Passing lights','Fm7 Cm7 Dbmaj7 Eb6 Fm7 Bbm7 Db9 C7','air','clarinet',
+    '0Ab4 8C5|0G4 8-|0F4 4Ab4 8C5|0Bb4 c-|0C5 6Ab4 8F4|0-|0F4 6Ab4 8Cb5|0E5 8-',
+    'electricPiano','0F4 6-|6Eb4 8G4 cBb4|0Db4 8F4|8G4 cC5|0C4 6-|0Db4 4F4 8Ab4 cBb4|0Db4 8F4|8G4 cE4'),
+   duet('Together',h,'lift','clarinet',reed,'electricPiano',rhodes),
+   duet('Streetlight','Dbmaj7 Eb9 Abmaj7 Ab6','band','clarinet','0F5 6Eb5 8C5|0Db5 8-|2C5 6Bb4 8Ab4|0Ab4 8-','electricPiano','0Ab3 8F4|0G4 4Bb4 8Db5 cG4|0Eb4 8C4|0Eb4 8-')
  ])
 }
 // Virtuosity Drums (CC0). Generated by pack-kit.py.
@@ -2271,13 +2332,8 @@ function songControls(){
  const song=songs[songId]
  const options=styleSongs(style)
  if(song?.archived)options.push(songId)
- $('song').innerHTML='<option value="">Original jam</option>'+options.map(id=>'<option value="'+id+'">'+songs[id].name+'</option>').join('')
- $('sectionRow').hidden=!song
- $('again').textContent=song?'Next song · '+songs[nextSongId()].name:'↻　Another like this'
+ $('song').innerHTML='<option value="">'+sessionTitles[style]+'</option>'+options.map(id=>'<option value="'+id+'">'+songs[id].name+'</option>').join('')
  $('song').value=songId
- $('jamOptions').hidden=!!song
- $('songHelp').textContent=song?song.description:'Choose a written song here, or customise the jam under More.'
-
 }
 $('song').onchange=()=>{
  const id=$('song').value
@@ -2294,14 +2350,13 @@ function showLoop(index,pass=$('arrangement').value==='classic'?-1:0,spot,page=0
  if(songId){
    const song=songs[songId],rows=song.bars.slice(page*4,page*4+4)
    const section=rows[0].section
-   if($('songSection').textContent!==section)$('songSection').textContent=section
    document.querySelector('small').textContent=[$('style').options[style].text,song.name,section].join(' · ')
    $('progress').innerHTML=rows.map(row=>'<span>'+row.symbol.replace('Fsm7b5','F♯ø7').replace(/^Fs/,'F♯')+'</span>').join('')
    return
  }
  heardLoop=index;heardTune=activeTune
  const detail=spot||(listening===2?'Backing only':melodyNames[activeTune])
- const progression=index===-3?charts[style].name:loops[index][0]
+ const progression=sessionTitles[style]
  document.querySelector('small').textContent=[$('style').options[style].text,progression,detail].join(' · ')
  if(index===-3){
    const chart=charts[style],start=page*4%chart.degrees.length
@@ -3121,8 +3176,9 @@ const moods=[
  {name:'Joyful',styles:[8,0,7],scenes:[4,9,5],loops:[7,1,0],speed:1,heat:67},
  {name:'Energised',styles:[9,10,8,3],scenes:[1,4,3],loops:[7,2,4],speed:1,heat:59}
 ]
-const songOrder=styles.flatMap((_,i)=>styleSongs(i))
-const nextSongId=()=>songOrder[(songOrder.indexOf(songId)+1)%songOrder.length]
+const sessionTitles=['Island Time','Slow Motion','Golden Hour','In the Pocket','Sunday Glow','Lagoon','Blue Lantern','Stroll','Mirrorball','Canopy','Night Current']
+const titlesFor=st=>['',...styleSongs(st)]
+const songOrder=styles.flatMap((_,st)=>titlesFor(st).map(id=>({st,id})))
 const pick=list=>list[Math.floor(Math.random()*list.length)]
 const moodSelect=$('mood')
 moodSelect.innerHTML='<option value="-1">Custom</option>'+moods.map((m,i)=>'<option value="'+i+'">'+m.name+'</option>').join('')
@@ -3146,7 +3202,7 @@ function applyMix(m,avoid){
 }
 function defaultMix(id,st,scene){
  const m=moods[id]
- return {songId:songId?styleSongs(st)[0]:'',playerId:nextPlayer(playerId),mood:id,style:st,scene,key:m?pick([-5,-3,0,2]):-5,
+ return {songId:pick(titlesFor(st)),playerId:nextPlayer(playerId),mood:id,style:st,scene,key:m?pick([-5,-3,0,2]):-5,
    loop:charts[st]?-3:m?pick(m.loops):7,bpm:Math.round(styles[st].bpm*(m?.speed??1)),
    heat:m?.heat??75,rhythm:2,listen:0,melody:-1,
    arrangement:[0,2,3].includes(id)?'vary':'jam',day:!reduce}
@@ -3162,38 +3218,30 @@ moodSelect.onchange=()=>{
  else applyMix(defaultMix(-1,style,$('scene').selectedIndex))
 }
 $('again').onclick=()=>{
- if(songId){
-   const nextId=nextSongId()
-   const st=songs[nextId].style
-   const mood=Number(moodSelect.value)
-   const mix=defaultMix(moods[mood]?.styles.includes(st)?mood:-1,st,$('scene').selectedIndex)
-   applyMix({...mix,songId:nextId})
-   $('panel').close()
-   if(!playing&&!$('play').disabled)$('play').click()
-   return
- }
  const id=Number(moodSelect.value)
  const m=defaultMix(id,style,$('scene').selectedIndex)
- const choices=moods[id]?.loops||loops.map((_,i)=>i)
- if(!charts[style])m.loop=pick(choices.filter(n=>n!==heardLoop))
+ const choices=titlesFor(style)
+ m.songId=choices[(choices.indexOf(songId)+1)%choices.length]
+ const loopsForMood=moods[id]?.loops||loops.map((_,i)=>i)
+ if(!charts[style])m.loop=pick(loopsForMood.filter(n=>n!==heardLoop))
  m.key=Number($('key').value)
  applyMix(m,heardTune)
  $('panel').close()
  if(!playing&&!$('play').disabled)$('play').click()
 }
-// Keep a session-only deck. Prefer a different style, but play both Jazz
-// titles before refilling. Manual selection can consume the last candidate.
+// A title is identified by its style as well as its optional score ID.
 let unplayed=[]
 function nextSurprise(){
- if(!unplayed.some(id=>id!==songId))unplayed=songOrder.slice()
- const choices=unplayed.filter(id=>id!==songId)
- const different=choices.filter(id=>songs[id].style!==style)
- const id=pick(different.length?different:choices)
- unplayed.splice(unplayed.indexOf(id),1)
- return id
+ const fresh=entry=>entry.st!==style||entry.id!==songId
+ if(!unplayed.some(fresh))unplayed=songOrder.slice()
+ const choices=unplayed.filter(fresh)
+ const different=choices.filter(entry=>entry.st!==style)
+ const chosen=pick(different.length?different:choices)
+ unplayed.splice(unplayed.indexOf(chosen),1)
+ return chosen
 }
 $('surprise').onclick=()=>{
- const id=nextSurprise(),st=songs[id].style
+ const {id,st}=nextSurprise()
  const compatible=moods.map((_,i)=>i).filter(i=>moods[i].styles.includes(st))
  const other=compatible.filter(i=>i!==Number(moodSelect.value))
  const mood=pick(other.length?other:compatible)
@@ -3253,9 +3301,9 @@ function renderSaved(){
  saved.forEach((m,i)=>{
    const item=document.createElement('div'),load=document.createElement('button'),remove=document.createElement('button')
    item.className='savedItem'
-   load.textContent=$('scene').options[m.scene].text+' · '+$('style').options[m.style].text+' · '+melodyNames[m.melody]+' · '+(m.loop===-3?charts[m.style].name:loops[m.loop][0])
-   if(m.songId)load.textContent=$('scene').options[m.scene].text+' · '+$('style').options[m.style].text+' · '+songs[m.songId].name
-   else load.textContent+=' · '+players[m.playerId??'classic'].name
+   const title=songs[m.songId]?.name||sessionTitles[m.style]
+   load.textContent=[$('scene').options[m.scene].text,$('style').options[m.style].text,title].join(' · ')
+   if(!m.songId)load.textContent+=' · '+melodyNames[m.melody]
    load.onclick=()=>{applyMix(m);$('panel').close()}
    remove.textContent='×'
    remove.setAttribute('aria-label','Remove '+load.textContent)

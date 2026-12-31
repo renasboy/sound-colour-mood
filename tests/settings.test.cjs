@@ -10,15 +10,15 @@ assert.doesNotMatch(html,/id="(kit|\w+Sound)"|Synthesised|Hybrid uses/)
 assert.match(html,/id="song"/)
 assert.doesNotMatch(html,/Tour · all eight|id="shuffle"|New mix/)
 const run=new Function('document','localStorage','assert',script.slice(0,script.indexOf('let jam='))+`
-const reduce=false,awake=$('awake'),playing=false,style=2,heardLoop=7,heardTune=5
+const reduce=false,awake=$('awake'),playing=false,heardLoop=7,heardTune=5
 function sceneIndex(){return 5}
 function syncScreen(){}
 function finishBeat(){}
 $('volume').oninput=()=>{}
 $('play').disabled=true
 $('tempo').oninput=()=>{}
-let result
-function select(st,loop,avoid){result={st,loop,avoid}}
+let result,style=2
+function select(st,loop,avoid){style=st;result={st,loop,avoid}}
 `+script.slice(script.indexOf('// Each mood selects'),script.indexOf('const touches=[]'))+`
 assert.equal($('volume').value,18)
 assert.equal(awake.checked,false)
@@ -28,7 +28,7 @@ for(let i=0;i<6;i++){
  assert.equal($('listen').selectedIndex,0)
  assert.equal(Number($('melody').value),-1)
  assert.equal($('arrangement').value,[0,2,3].includes(i)?'vary':'jam')
- assert.equal($('tempo').value,Math.round(styles[result.st].bpm*moods[i].speed))
+ assert.equal($('tempo').value,songs[songId]?.bpm??Math.round(styles[result.st].bpm*moods[i].speed))
 }
 applyMix({...defaultMix(-1,2,5),listen:2,rhythm:1,melody:5,day:false})
 assert.equal($('listen').selectedIndex,2)
@@ -38,6 +38,7 @@ $('again').onclick()
 assert.notEqual(playerId,before)
 const legacy={...defaultMix(-1,2,5),melody:5}
 delete legacy.playerId
+delete legacy.songId
 assert(validMix(legacy))
 assert(!validMix({...legacy,songId:'constructor'}))
 assert(!validMix({...legacy,songId:'yard'}))
@@ -63,19 +64,29 @@ assert.notEqual(result.loop,7)
 assert.equal(result.avoid,5)
 assert.equal($('scene').selectedIndex,5)
 assert.equal($('volume').value,18)
+for(const entry of songOrder){
+ applyMix({...defaultMix(-1,entry.st,5),songId:entry.id})
+ $('again').onclick()
+ assert.equal(style,entry.st)
+ assert.notEqual(songId,entry.id)
+ assert.equal(Number(moodSelect.value),-1)
+ assert.equal($('scene').selectedIndex,5)
+ assert.equal($('volume').value,18)
+}
+assert.equal(songOrder.length,26)
 for(let round=0;round<4;round++){
  const heard=new Set()
- for(let n=0;n<12;n++){
-   const before=songId
+ for(let n=0;n<songOrder.length;n++){
+   const before=style+"/"+songId
    $('surprise').onclick()
-   assert.notEqual(songId,before)
-   assert.equal(songs[songId].style,result.st)
-   assert(!songs[songId].archived)
+   assert.notEqual(style+"/"+songId,before)
+   if(songId)assert.equal(songs[songId].style,result.st)
+   assert(!songs[songId]?.archived)
    assert(moods[Number(moodSelect.value)].styles.includes(result.st))
    assert(moods[Number(moodSelect.value)].scenes.includes($('scene').selectedIndex))
-   heard.add(songId)
+   heard.add(style+"/"+songId)
  }
- assert.equal(heard.size,12)
+ assert.equal(heard.size,songOrder.length)
 }
 $('resetPrefs').onclick()
 assert.equal($('volume').value,30)

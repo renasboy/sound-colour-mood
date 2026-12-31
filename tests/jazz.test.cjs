@@ -18,7 +18,7 @@ loadUpright()
 loadGuitar()
 loadBand()
 const list=styles.flatMap((_,i)=>styleSongs(i))
-assert.equal(new Set(list).size,12)
+assert.equal(new Set(list).size,15)
 assert(!list.includes('quay'))
 styles.forEach((_,i)=>assert(styleSongs(i).length))
 const themes=new Set()
@@ -38,19 +38,33 @@ for(const [id,song] of Object.entries(songs)){
  if(id==='tram'||id==='quay')assert.equal(bars,48)
  for(let b=0;b<bars;b++){
    const row=song.bars[b]
-   for(const e of row.line)assert(e.at>=0&&e.at+e.length<=song.steps)
+   for(const e of [...row.line,...(row.reply?.line||[])])assert(e.at>=0&&e.at+e.length<=song.steps)
    for(let s=0;s<song.steps;s++){
      for(const e of songEvents(id,b,s)){
        assert(Number.isFinite(e.gain+e.n+e.length)&&e.length>0)
        const note=prepareNote(e,15/song.bpm)
        assert(note.buffer.duration>0)
        if(style>=9&&e.part==='bass')assert(e.n>=26&&e.n<=37)
-       if(e.part==='fill'&&row.voice!=='native'){
-         const bank=row.voice==='piano'?pianoBank:bandBanks.get(row.voice)
+       if(e.part==='fill'&&e.voice!=='native'){
+         const bank=e.voice==='piano'?pianoBank:bandBanks.get(e.voice)
          assert(bank.some(t=>t.buffer===note.buffer),id+" "+e.n)
        }
      }
    }
+ }
+ if(['platform','porch','window'].includes(id)){
+   const voices=new Set()
+   let calls=0,replies=0
+   for(const row of song.bars){
+     if(!row.reply)continue
+     voices.add(row.voice);voices.add(row.reply.voice)
+     if(row.line.length&&row.reply.line.length){
+       if(row.line[0].at<row.reply.line[0].at)calls++
+       if(row.line[0].at>row.reply.line[0].at)replies++
+     }
+   }
+   assert.equal(voices.size,2)
+   assert(calls>0&&replies>0)
  }
  schedule(.065+bars*duration+.001)
  console.log(song.name,bars,Math.round(duration*bars))

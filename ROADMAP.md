@@ -99,6 +99,10 @@ The current collection was well received. Continue testing explicit song selecti
 
 Section follows the current written score. Next song previews its destination. For the next listening experiment, consider writing a new song with short instrumental calls, replies and rests. Compare it with Last Tram Out without changing that reference.
 
+## 2.13.0 — Musical conversations
+
+Evaluate the three duets for phrase timing, space between replies and balance when both players overlap. Compare with Last Tram Out. Verify the simplified Settings on mobile before adding further controls.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.

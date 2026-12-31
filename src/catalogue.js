@@ -72,6 +72,11 @@ function catalogueEvents(song,b,s){
    events.push({part:'fill',n:note.n,length:note.length*(note.length<=2?.79:.93),
      gain:(sub?.118:st===3?.154:.177)*(note.length<3?.86:1),voice})
  }
+ // During an answer, thin the accompaniment so the second voice can speak.
+ if(row.reply)for(const note of row.reply.line)if(s===note.at){
+   events.push({part:'fill',n:note.n,length:note.length*.86,
+     gain:(note.length<3?.133:.163),voice:row.reply.voice})
+ }
  if(final||stop){
    if(s===0||(!final&&s===10)){
      const len=final?8:1.55
@@ -90,7 +95,7 @@ function catalogueEvents(song,b,s){
  }
  if(!dub&&(down?s===0:part.c.includes(x))){
    const length=down?10:song.gate
-   const level=st===3?.126:sub?.093:st===4?.15:.17
+   const level=row.reply?.112:st===3?.126:sub?.093:st===4?.15:.17
    voicing.forEach((n,j)=>add('keys',sub?n-12:n,length,level,st===4||st===5?j*.008:0))
  }
  if(down){
@@ -294,5 +299,75 @@ function catalogueEvents(song,b,s){
    chapter('Still','Gmaj7 Dmaj7 Amaj7 Em9 Gmaj7 Dmaj7 Em9 Fs7','0D4 8F#4|0A4 8D5|0C#5 8A4|0B4 8G4|0F#4 8D4|0A3 8F#4|0E4 8B3|0A#3 c-','air'),
    chapter('Second dive',h,hook,'lift'),chapter('Echo',h,high),
    chapter('Ascent','Em9 Gmaj7 Dmaj7 Amaj7 Em9 Fs7 Bm9 Bm9','0B4 8G4|0D4 cB3|0F#4 8A4|0E4 8C#4|0B3 8G3|0A#3 8C#4|0D4 4C#4 8B3|0B3 a-')
+ ])
+}
+
+// Duets have two scored lines. Each can answer in the gaps, take the
+// lead, or overlap the other line at a cadence.
+function duet(section,harmony,mode,first,call,second,answer){
+ const bars=chapter(section,harmony,call,mode,first)
+ const replies=answer.split('|')
+ if(replies.length!==bars.length)throw Error(section+' reply count')
+ bars.forEach((row,i)=>{
+   row.reply={voice:second,line:songLine(replies[i])}
+ })
+ return bars
+}
+{
+ const theme='Dm9 G13 Cmaj9 A7b9 Dm9 G13 Cmaj9 C6'
+ const ask='2F4 4A4 6C5 8E5 b-|0-|0G4 3C5 6E5 8-|0- cC#5|0D5 6F5 8A5 a-|0- cB4|0C5 6G4 8E4 c-|0-'
+ const answer='bA3 cC4 eF4|0B3 4D4 6E4 8B3 c-|8G3 aB3 cD4 eE4|0G4 4Bb4 8A4 b-|aF4 cE4 eD4|0B3 4F4 6A4 8G4 a-|cG3 eC4|0E4 6D4 8C4 c-'
+ const bridge=duet('Piano takes the floor','Fmaj9 Fm7 Em7 A9 Dm7 G9 Em7 A7','lift','piano',
+   '0A4 2C5 4E5 8C5 c-|0Ab4 4F4 8-|2G4 4B4 6D5 8F#5 c-|0E5 6C#5 8-|0D5 4A4 6F4 8D4 c-|0B3 4D4 6F4 8-|0E4 6G4 8B4 aD5 c-|0C#5 6A4 8-',
+   'trumpet','cG5|0F5 6Eb5 8C5 c-|cB4|0C#5 6E5 8G5 c-|cA4|0B4 8D5 cF5|0G5 4- cB4|0E5 8C#5 cA4')
+ writeSong('platform',2,'Across the Platform',132,'',.54,1.55,[
+   groove('08','4c','0468ce','2a','0r3.8 4d3.8 8f3.8 cp3.8'),
+   groove('0a','4c','048ce','06','0r3.8 4f3.8 8o3.8 cp3.8'),
+   groove('08','4c','048c','6c','0r7.6 8f7')
+ ],[
+   duet('The call',theme,'band','trumpet',ask,'piano',answer),
+   bridge,
+   duet('Swapping seats',theme,'stop','piano',ask,'trumpet',
+    'cF4 eA4|0B4 4D5 8G5 c-|8C5 aD5 cE5|0G5 6E5 8C#5 b-|aA4 cC5 eD5|0F5 4D5 8B4 a-|cE5|0D5 6C5 8G4 c-'),
+   duet('In step','Am9 D9 Dm9 G13 Em7 A7 Dm9 G13','band','trumpet',
+    '0E5 8C5 cB4|0A4 8- cF#4|0F4 4A4 8C5 cE5|0D5 8-|0B4 6D5 8E5|0G5 4E5 8C#5 cA4|0D5 8F5|0B4 4D5 8G5 c-',
+    'piano','0C4 4E4 6G4 8A4 c-|2D4 6F#4 8A4 cC5|0D4 8F4 cG4|0B3 4D4 6F4 8G4 cA4|0G4 8E4 cB3|0C#4 4E4 8G4 cE4|0F4 4A4 8C5 cA4|0G4 8F4 cD4'),
+   duet('Return',theme,'band','trumpet',ask,'piano',answer),
+   duet('Doors close','Fmaj7 Fm7 Cmaj9 C6','lift','trumpet','0A4 6C5 8E5 c-|0Ab4 6C5 8-|0G4 6B4 8D5 cE5|0C5 8-','piano','cC4 eE4|0F4 8Ab4 cC5|0E4 8G4 cB4|0E4 8-')
+ ])
+}
+{
+ const h='E9 A9 E9 E9 A9 A9 E9 E9 B9 A9 E9 B9'
+ const guitar='0E4 4G4 6G#4 8B4 c-|0-|4D5 6B4 8G4 cE4|0-|0A4 3C5 4C#5 8E5 c-|0- cA4|0B4 6G#4 8E4 c-|0-|0F#4 4A4 6B4 8D#5 e-|0C#5 4A4 8-|0G4 2G#4 4B4 8E5 c-|0-'
+ const keys='cG#3 eB3|0C#4 6E4 8G4 cA4|0B3 4-|2E3 4G3 6G#3 8B3 cD4|0- cE4|0G4 4E4 6C#4 8A3 b-|cE3 eG3|0G#3 4B3 8D4 cE4|0-|8C#4 aE4 cG4 eA4|0- cG#4|0F#4 4D#4 8B3 cA3'
+ writeSong('porch',6,'Two Chairs on the Porch',78,'',.69,2.4,[
+   groove('08','4c','0268ae','6c','0r5.5 6f1.8 8o4 cl3.5'),
+   groove('08e','4c','02468ace','2a','0r3.8 4t3.8 8f3.8 cp3.8'),
+   groove('08','4c','048c','08','0r7 8f7')
+ ],[
+   duet('Front step',h,'band','native',guitar,'piano',keys),
+   duet('The piano asks',h,'lift','piano',guitar,'native',
+    'cB3 eD4|0E4 4G4 8A4 e-|0-|0B4 6G#4 8E4 c-|cA4|0C5 2C#5 4E5 8C#5 b-|cB4|0G4 4E4 8B3 c-|0-|8E4 aG4 cA4|0- cE4|0F#4 4D#4 8B3 c-'),
+   duet('Lights out','Am7 Am7 Em7 B7','air','native','0C5 8A4|0-|0G4 8E4|0-','piano','8E4 cG4|0C4 6B3 8A3|0-|0F#4 4D#4 8B3 c-'),
+   duet('Back and forth',h,'stop','native',guitar,'piano',keys),
+   duet('Last word','A9 B9 E9 E9','band','native','0C#5 4A4 8-|0- cF#4|0E4 4G4 6G#4 8B4 cD5|0E5 9-','piano','8A3 cC#4|0D#4 6F#4 8B4 b-|0G#3 4B3 8D4 cG#4|0E4 9-')
+ ])
+}
+{
+ const h='Abmaj7 Eb6 Fm9 Cm7 Dbmaj7 Bbm7 Eb9 Ab6'
+ const reed='0C5 6Eb5 8G5 d-|0-|2Ab4 6C5 8Eb5 cG5|0Eb5 6-|0F5 8Db5 cC5|0Bb4 6-|2G4 5Bb4 8Db5 cF5|0Eb5 8-'
+ const rhodes='dEb4|0G4 5Bb4 8C5 cG4|0F4 3-|6G4 9Eb4 cC4|0Ab3 8F4 c-|6Db4 9F4 cAb4|0Bb3 4-|8C4 bEb4 eAb4'
+ writeSong('window',4,'Window Seat',81,'',.08,4.7,[
+   groove('069','4c','02468ace','09','0r6 7f3 bo3'),
+   groove('03a','4c','02468ace','06','0r5 6o2 af3 ep1.8'),
+   groove('08b','4c','02468ace','07c','0r3 4f3 8o3 cp3')
+ ],[
+   duet('A glance',h,'band','clarinet',reed,'electricPiano',rhodes),
+   duet('The reply',h,'lift','electricPiano',reed,'clarinet','cC5|0Bb4 6G4 8Eb4 c-|0C5 2-|6Eb5 9G5 cBb5|0Ab5 8F5 c-|6Bb4 9Db5 cF5|0G5 4-|8C5 bBb4 eAb4'),
+   duet('Passing lights','Fm7 Cm7 Dbmaj7 Eb6 Fm7 Bbm7 Db9 C7','air','clarinet',
+    '0Ab4 8C5|0G4 8-|0F4 4Ab4 8C5|0Bb4 c-|0C5 6Ab4 8F4|0-|0F4 6Ab4 8Cb5|0E5 8-',
+    'electricPiano','0F4 6-|6Eb4 8G4 cBb4|0Db4 8F4|8G4 cC5|0C4 6-|0Db4 4F4 8Ab4 cBb4|0Db4 8F4|8G4 cE4'),
+   duet('Together',h,'lift','clarinet',reed,'electricPiano',rhodes),
+   duet('Streetlight','Dbmaj7 Eb9 Abmaj7 Ab6','band','clarinet','0F5 6Eb5 8C5|0Db5 8-|2C5 6Bb4 8Ab4|0Ab4 8-','electricPiano','0Ab3 8F4|0G4 4Bb4 8Db5 cG4|0Eb4 8C4|0Eb4 8-')
  ])
 }

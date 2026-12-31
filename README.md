@@ -4,21 +4,26 @@
 
 Press **Play** to hear a small virtual band and see each instrument move the artwork. Pick a mood in Settings or try **Surprise me**. Tap the scene to interact with it, then swipe or use the arrows to change worlds while the band keeps playing.
 
-Six moods draw on eleven styles and ten scenes. In Original jam, use **Another like this** for a fresh melody in the same mood, style and scene. It starts playback and returns the melody to Auto. Use **More** for Melody, Pattern, screen wake when supported, help and resetting preferences. A favourite remembers the mix. The musicians can still play it differently next time.
+Choose a mood, style or song. **Another like this** changes the title while keeping your mood, style, scene and volume. **Surprise me** draws from all 26 titles without replacement, pairing music with a matching mood and scene. Reloading starts a new shuffle. The familiar opening Jazz performance is called Golden Hour.
 
-## Play a written song
+Settings always show the same music controls. Screen wake appears below Volume on supported browsers. Open How to play below Favourites for help and Reset preferences.
 
-Choose a style and then a title under Song. Each written piece has its own score and loops after the ending. **Section** shows the part currently playing. **Next song** names the next title and goes through the full collection in the order below. Switching styles while a song is selected opens the first song in the new style. Return to **Original jam** for the generator, Melody, Pattern and Another like this.
+## Listening guide
+
+Each style includes a changing performance alongside the pieces below. The centre caption follows the music as it plays.
 
 | Style | Song | Listen for |
 |---|---|---|
 | Reggae | Lantern Yard | One-drop rhythm, trumpet answer and a dub break |
 | Hip-hop | Underpass | Low piano chops and a heavy backbeat |
+| Jazz | Across the Platform | Trumpet and piano swap a question and answer |
 | Jazz | Last Tram Out | Trumpet calls and stop-time breaks |
 | Jazz | The Brass Balcony | Piano and trumpet trading a B-flat theme |
 | Funk | Loose Hinge | A clipped E9 riff and horn punches |
+| Soul | Window Seat | Clarinet and electric piano overlap at phrase endings |
 | Soul | Unsent Letters | Descending bass, clarinet and electric piano |
 | Bossa nova | Salt on the Steps | A slower nylon guitar tune that slips into minor |
+| Blues | Two Chairs on the Porch | A guitar turnaround answered on piano |
 | Blues | Hot Solder | Twelve-bar guitar and piano exchanges |
 | Swing | Hat Check | A fast head with a clarinet bridge |
 | Disco | Chrome Carousel | Octave bass and a brass refrain |
@@ -29,7 +34,7 @@ Older favourites can still play Rain on the Quay. Songs use the existing instrum
 
 ## Hear a different performance
 
-**Another like this** also changes the band's playing profile. It shapes attack, note length, accompaniment, hi-hats and stereo width. The profile stays with the mix through scene and melody changes. Favourites list the profile and restore it along with the saved melody and progression. They do not replay exact drum hits or the Auto rotation.
+A favourite restores the title, scene and playing profile. Drum touches and later phrases can vary on each listen.
 
 In a full-band performance, listen for a brief keyboard answer to the lead, followed by bass and a drum accent. The players leave space for these exchanges only when the lead has just given them a phrase to answer.
 
@@ -75,7 +80,7 @@ The 52 new recordings are CC0. To regenerate the banks, run pack-band.py with lo
 
 ## Watch a musical cycle
 
-Leave **Melody** on **Auto · 16 bars**. New mixes use the full band and alternate rhythms every four bars. The scenes follow the rhythm section over 96 bars. Three rings appear during the first four bars and return at bar 81 if the same melody comes back. With Jazz at 112 BPM and a fixed progression, look for them again around 2:51. Reduced motion disables these effects.
+The artwork follows the band. Look for an accent at the opening and when a theme returns. Reduced motion disables these effects.
 
 ## Run or publish
 

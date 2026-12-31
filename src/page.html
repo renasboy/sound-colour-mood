@@ -20,42 +20,31 @@
 <div class="row"><h2 id="heading">Settings</h2><button id="done">Done</button></div>
 <label>Mood<select id="mood"></select></label>
 <label>Style <select id="style"><option>Reggae</option><option>Hip-hop</option><option>Jazz</option><option>Funk</option><option>Soul</option><option>Bossa nova</option><option>Blues</option><option>Swing</option><option>Disco</option><option>Jungle</option><option>Drum & bass</option></select></label>
-<div id="songOptions">
-<label>Song<select id="song" aria-describedby="songHelp"></select></label>
-<div id="sectionRow" hidden>Section <strong id="songSection"></strong></div>
-<p id="songHelp"></p>
-</div>
+<label>Song<select id="song"></select></label>
 <button id="again">↻　Another like this</button>
 <label>Scene<select id="scene"><option>Auto</option><option>Orbit</option><option>Harbour</option><option>Skyline</option><option>Disco</option><option selected>Musical Garden</option><option>Ocean</option><option>Cosmos</option><option>Liquid Paint</option><option>Tropical Island</option><option>Living Sketchbook</option></select></label>
 <label>Volume<input type="range" id="volume" value="30"></label>
-<details><summary>♡ Favourites (<span id="total">0</span>)</summary>
-<button id="save">♡ Save current mix</button>
-<p id="saveStatus" role="status">Saved on this device only. Volume stays unchanged.</p>
-<div id="saved"></div></details>
-<details id="more"><summary>More</summary>
-<div id="jamOptions">
-<label>Melody<select id="melody" aria-describedby="melodyHelp"></select></label>
-<p id="melodyHelp">Auto changes melody every 16 bars. After five sections, the opening melody returns if it still fits the chords. Pick a melody to keep it playing.</p>
-<label>Pattern<select id="loop"></select></label>
-</div>
 <div id="wakeOptions" hidden>
 <label>Keep screen awake while playing<input id="awake" type="checkbox" checked></label>
 <p id="wakeStatus" role="status"></p>
 </div>
-<p>Volume and screen wake are remembered on this device.</p>
-<button id="resetPrefs">Reset preferences</button>
-<p id="prefStatus" role="status"></p>
-
-<details><summary>How to play</summary>
-<p>Sound Colour Mood · 2.12.1<br>Music you can watch. Colours you can hear.</p>
-<p>Original jam uses Melody and Pattern. Section follows the part of a written song you’re hearing. Select a song to play its full score on repeat. Switch styles to hear their songs, or use Next song to visit the whole collection.</p>
-<p>Choose a mood, then tap Done and Play. Surprise me shuffles through the written songs with matching moods and scenes.</p>
-<p>In the jam player, Another like this keeps the mood, style and scene, with a different melody and playing profile. Favourites remember the profile. Listen for occasional replies between the lead, keys, bass and drums. Auto melody lets the artwork follow the band’s intensity. Watch for three rings when the opening melody returns.</p>
+<details><summary>♡ Favourites (<span id="total">0</span>)</summary>
+<button id="save">♡ Save current mix</button>
+<p id="saveStatus" role="status">Saved on this device only. Volume stays unchanged.</p>
+<div id="saved"></div></details>
+<details id="help"><summary>How to play</summary>
+<p>Choose a mood, style or song, then tap Done and Play.</p>
+<p>Another like this plays something different in the same style and keeps your mood and scene. Surprise me picks new music and a matching scene.</p>
+<p>Save a favourite to hear it again on this device. Some songs change a little with each performance.</p>
 <p>Tap the artwork to make it bloom, ripple or sparkle. Swipe or use the arrows to change scenes without changing the music.</p>
 <p>Use ⛶ to hide the controls. Double-tap or press Escape to bring them back.</p>
-<p>The music and artwork run in your browser. Favourites and preferences stay on this device.</p></details>
+<p>Volume and screen wake are remembered on this device. Resetting them leaves favourites unchanged.</p>
+<button id="resetPrefs">Reset preferences</button>
+<p>Sound Colour Mood · 2.13.0</p>
 </details>
+<p id="prefStatus" role="status"></p>
 <div hidden>
+<select id="melody"></select><select id="loop"></select>
 <input type="checkbox" id="day" checked>
 <select id="listen"><option>Full band</option><option>Melody only</option><option>Backing only</option></select>
 <select id="rhythm"><option>A</option><option>B</option><option selected>Switch</option></select>

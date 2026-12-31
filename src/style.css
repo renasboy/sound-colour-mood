@@ -79,12 +79,9 @@ footer{backdrop-filter:blur(16px)}
  main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
 }
 
-#sectionRow:not([hidden]){display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-#songSection{width:58%;color:var(--accent);font-weight:500;padding-left:9px}
 #again{width:100%;color:var(--accent);margin-bottom:16px;white-space:normal;line-height:1.35;padding-block:8px}
 #prefStatus:empty{display:none}
-#more>summary{font-weight:500}
-#more details{border-bottom:0;margin-bottom:0}
+#help>summary{font-weight:500}
 #resetPrefs{font-size:14px}
 .immersive{cursor:none}
 .immersive canvas{touch-action:pinch-zoom}
