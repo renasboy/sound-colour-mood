@@ -1,5 +1,9 @@
 # Release history
 
+## 2.16.0
+
+- Restored the single-row mobile header with Surprise, Similar and a Settings icon. Larger vector icons and a fixed Play/Pause footprint keep the controls aligned.
+
 ## 2.15.0
 
 - Shaped lead phrases, shortened wind releases before rests, softened backing during melodies and alternated guitar strokes. Scored electric bass gets a 7 ms fade-in.

@@ -18,7 +18,8 @@ $('play').onclick=async()=>{
    if(playing){clearInterval(timer);await ctx.suspend();playing=false}
    else{await ctx.resume();playing=true;schedule();timer=setInterval(schedule,25)}
    if(playing)stage.classList.toggle('started',true)
-   button.textContent=playing?'Ⅱ　Pause':'▶　Play'
+   button.classList.toggle('playing',playing)
+   $('playLabel').textContent=playing?'Pause':'Play'
  }catch(e){if(stage.classList.contains('immersive'))immerse(false);$('error').textContent=e.message}
  finally{button.disabled=false;syncScreen()}
 }

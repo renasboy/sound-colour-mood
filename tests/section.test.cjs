@@ -3,7 +3,11 @@ const read=n=>require('node:fs').readFileSync('src/'+n+'.js','utf8')
 const page=require('node:fs').readFileSync('src/page.html','utf8')
 const visible=page.split('<div hidden>')[0]
 assert.doesNotMatch(visible,/Next song|Original jam|sectionRow|songHelp|<summary>More|Melody|Pattern/)
-assert.match(visible,/Another like this/)
+assert.doesNotMatch(visible,/Another like this|Surprise me/)
+assert.match(visible,/Surprise<\/button>.*Similar<\/button>/)
+assert.match(visible,/id="settings"[^>]+aria-label="Settings"/)
+assert.match(visible,/id="playLabel">Play</)
+assert.doesNotMatch(read('controls'),/button\.textContent=playing/)
 let pos=-1
 for(const id of ['id="surprise"','id="again"','id="settings"','id="song"','id="scene"','id="volume"','id="awake"','Favourites','How to play']){
  const at=visible.indexOf(id)

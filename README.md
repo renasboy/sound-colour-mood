@@ -2,11 +2,11 @@
 
 *Music you can watch. Colours you can hear.*
 
-Press **Play** to hear a small virtual band and see each instrument move the artwork. Pick a mood in Settings or try **Surprise me**. Tap the scene to interact with it, then swipe or use the arrows to change worlds while the band keeps playing.
+Press **Play** to hear a small virtual band and see each instrument move the artwork. Pick a mood using the Settings sliders icon or try **Surprise**. Tap the scene to interact with it, then swipe or use the arrows to change worlds while the band keeps playing.
 
 Try **White Linen** for nylon guitar and clarinet, or **Brass Knuckles** for clipped trumpet calls and electric piano replies.
 
-Choose a mood, style or song. **Another like this** beside **Surprise me** changes the title while keeping your mood, style, scene and volume. **Surprise me** draws from all 30 titles without replacement, pairing music with a matching mood and scene. Reloading starts a new shuffle. The familiar opening Jazz performance is called Golden Hour.
+Choose a mood, style or song. **Similar** beside **Surprise** changes the title while keeping your mood, style, scene and volume. **Surprise** draws from all 30 titles without replacement, pairing music with a matching mood and scene. Reloading starts a new shuffle. The familiar opening Jazz performance is called Golden Hour.
 
 Settings always show the same music controls. Screen wake appears below Volume on supported browsers. Open How to play below Favourites for help and Reset preferences.
 

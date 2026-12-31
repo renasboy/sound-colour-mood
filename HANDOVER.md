@@ -27,6 +27,10 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 
 Section is a live readout of the score section shown in the centre caption. The shared action above Scene creates another jam or names the next written song. The owner wants to keep song selection for testing.
 
+## 2.16 Controls
+
+Keep discovery in one row. Surprise and Similar retain their existing actions and IDs. Settings uses a labelled sliders icon. Keep both Play and Pause in the same fixed space.
+
 ## 2.15 Expression
 
 Phrasing lives in catalogueEvents. Only recorded electric bass uses the new onset ramp on catalogue scores. Keep the two early scores and the evolving performances as references. Compare White Linen and Brass Knuckles against 2.14 at matched volume.
