@@ -52,6 +52,8 @@ Older favourites can still play Rain on the Quay. Songs use the existing instrum
 
 Try **Golden Hour** in Jazz. After four bars the lead reshapes a few notes it just played using rhythm from other melodies. The accompaniment answers over the next chord. Listen for the same idea returning later with a different ending. The first title in each style can improvise this way. Written songs keep their scores.
 
+Watch **Musical Garden** as the flowers pass a glowing seed across the screen, or switch to **Disco** to follow the spotlight between players. In **Cosmos**, a returning phrase draws the same star pattern with a second ring.
+
 Stay with the first title for a few minutes. The lead can borrow a bass rhythm or echo the drummer. An early phrase comes back with the players swapping roles. Listen for a few quieter bars when the chords drop out, then for a more pronounced backbeat elsewhere in the performance.
 
 A favourite restores the title, scene and playing profile. Drum touches and later phrases can vary on each listen.

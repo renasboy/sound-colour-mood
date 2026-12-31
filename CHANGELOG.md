@@ -1,5 +1,9 @@
 # Release history
 
+## 2.24.0
+
+- Visual exchanges follow improvised phrases across all ten scenes. Returning phrases trace their original route. Musical Garden passes a seed between flowers and Disco moves the spotlight between players.
+
 ## 2.23.0
 
 - The band can thin out or lift the groove for four bars, borrowing a compatible melodic phrase before returning to the main line.

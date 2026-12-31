@@ -65,6 +65,10 @@ function followBand(now){
  const step=Math.min(11,Math.floor(bar/8)),f=bar/8-step
  const levels=dynamics.hat
  intensity=(levels[step]*(1-f)+levels[step+1]*f-.71)/.29
+ if(heardCue.change){
+   const blend=Math.sin(Math.PI*(bar%4)/4)**2
+   intensity+=(heardCue.change-intensity)*blend*.68
+ }
  const phrase=bar-position+position%16
  if(opening&&phrase<4)signature=Math.sin(Math.PI*phrase/4)**2
 }
@@ -77,10 +81,27 @@ function receive(now){
    }
    if(!slot)showLoop(loop,pass,spot,page,activeTune)
    if(!slot)Array.from($('progress').children).forEach((el,i)=>el.classList.toggle('on',i===c))
-   for(const e of events)effects.push({...e,time:time+(e.delay||0),c,angle:slot*tau/(cue?.steps||16)+c*.53})
+   const exchange=reduce?null:heardCue?.exchange
+   for(const e of events){
+     const effect={...e,time:time+(e.delay||0),c,angle:slot*tau/(cue?.steps||16)+c*.53}
+     if(exchange&&e.part===(exchange.keys?'keys':'fill')){
+       const index=exchange.slots.indexOf(slot)
+       if(index>=0)effect.echo={...exchange,index}
+     }
+     effects.push(effect)
+   }
  }
  while(effects.length&&effects[0].time<now-2)effects.shift()
  followBand(now)
+}
+// A phrase keeps its colour and route when it returns on a different
+// instrument. Its answer traces the opposite bank, note by note.
+function echoPoint(note){
+ const {id,index,answer,slots}=note
+ const step=(index+.5)/slots.length
+ const lane=.13+.33*step
+ return {x:answer?1-lane:lane,y:.4+.064*Math.sin(id*1.7+index*2.1),
+   color:['#ffda78','#79f6dc','#ff9ad8','#adbaff'][(id+Math.floor(id/4))%4]}
 }
 function dot(x,y,r,color){
  g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,tau);g.fill()
@@ -318,6 +339,21 @@ function landscape(scene,t,now,palette){
    g.globalCompositeOperation='source-over'
    // Each dancer follows one player, including during instrument breaks.
    const dancers=[bass,snare,kick,lead,chord]
+   const exchange=reduce?null:heardCue?.exchange
+   if(exchange){
+     const focus=exchange.keys?4:3
+     const phase=Math.min(1,Math.max(0,(now-heardCue.time)/heardCue.seconds))
+     const source=exchange.source==='bass'?0:exchange.source==='drums'?2:focus
+     const from=exchange.answer?(exchange.keys?3:4):source
+     const travel=Math.min(1,phase*4)
+     const x=(from+(focus-from)*travel-2)*w*.19
+     g.globalAlpha=(.23+.16*dancers[focus])*Math.sin(Math.PI*phase)**.5
+     g.fillStyle=echoPoint({...exchange,index:0}).color
+     g.beginPath();g.moveTo(-x*.45,-height)
+     g.lineTo(x-w*.105,height*.53);g.lineTo(x+w*.105,height*.53);g.fill()
+     g.beginPath();g.ellipse(x,height*.53,w*.105,h*.03,0,0,tau);g.fill()
+     g.globalAlpha=1
+   }
    const star=reduce?undefined:({'Bass solo':0,'Drum solo':2,'Melody solo':3,'Keys solo':4})[solo]
    if(star!==undefined){
      g.globalAlpha=.42;g.fillStyle='#0a0624';g.fillRect(-width,-height,w,h)
@@ -450,6 +486,47 @@ function world(scene,t,now,palette){
      }
      g.fill()
      if(active>.1)halo(tip,y,radius*1.6,'#ffeaa34a')
+   }
+   if(!reduce)for(const e of effects){
+     if(!e.echo)continue
+     const f=(now-e.time)/1.12
+     if(f<0||f>=1)continue
+     const p=echoPoint(e.echo),i=Math.round(p.x*(count-1))
+     const x=(i+.5)*w/count+scale*(.36+.14*intensity)*sin(t*.65+i)
+     const y=h*(.525+.135*sin(17*i+1))-(bass+power('keys',i+1))*scale*.2
+     const r=scale*(.65+f*.75)
+     g.globalAlpha=(1-f)**1.35
+     dot(x,y,r,p.color+'70')
+     g.strokeStyle=p.color;g.lineWidth=2
+     g.beginPath();g.arc(x,y,r,0,tau);g.stroke()
+     if(e.echo.source==='recall'){g.beginPath();g.arc(x,y,r*.76,0,tau);g.stroke()}
+     // Pollen curls towards the flowers that will answer.
+     for(let k=0;k<8;k++){
+       const a=tau*k/8+f*2,d=scale*(.25+f*.95)
+       dot(x+cos(a)*d+(e.echo.answer?-1:1)*scale*f,y+sin(a)*d-scale*f*f*2,
+         scale*.075*(1-f),k%2?p.color:'#fffacc')
+     }
+     g.globalAlpha=1
+   }
+   // The final beat carries a seed from the last caller to the first reply.
+   const hand=reduce?null:heardCue?.exchange
+   if(hand&&!hand.answer){
+     const u=((now-heardCue.time)/heardCue.seconds-.75)*4
+     if(u>=0&&u<=1){
+       const from=echoPoint({...hand,index:hand.slots.length-1})
+       const to=echoPoint({...hand,answer:true,index:0})
+       const a=Math.round(from.x*(count-1)),b=Math.round(to.x*(count-1))
+       const tip=i=>(i+.5)*w/count+scale*(.36+.14*intensity)*sin(t*.65+i)
+       const top=i=>h*(.525+.135*sin(17*i+1))-(bass+power('keys',i+1))*scale*.2
+       const x=tip(a),y=top(a),dx=tip(b)-x,dy=top(b)-y
+       for(let j=0;j<7;j++){
+         const v=u-j*.035
+         if(v<0)break
+         g.globalAlpha=1-j/7
+         dot(x+dx*v,y+dy*v-size*.19*sin(Math.PI*v),scale*(.14-j*.014),j?from.color:'#fff7bf')
+       }
+       g.globalAlpha=1
+     }
    }
    // Backlit grass anchors the stems and bends with bass notes.
    for(let i=0;i<72;i++){

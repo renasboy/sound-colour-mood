@@ -143,9 +143,9 @@ An early phrase returns later with the accompaniment leading and the original pl
 
 The band can thin out or lift the groove for four bars, borrowing a compatible melodic phrase before returning to the main line.
 
-## Proposed 2.24 — Visual responses to improvisation
+## 2.24.0 — Visual responses to improvisation
 
-Let the artwork follow the instrument that leads each exchange. Test subtle visual callbacks when a remembered phrase returns.
+Compare the handoff in Musical Garden with the spotlight in Disco. Check the visibility of recalled phrases on small screens.
 
 ## Next priorities
 

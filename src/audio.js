@@ -89,7 +89,13 @@ const cache=new Map(), visuals=[]
 let heardCue=null
 function arrangementCue(unit){
  if(!vary||selection!==-1||listening!==0)return null
- return {position:section*16+bar-tuneStart,seconds:unit*16,
+ // Snapshot the exchange now. The scheduler may already be playing the
+ // next bar internally when the canvas receives this one.
+ const exchange=trade?{
+   id:trade.motif.clock??tradeAt,answer:trade.answer,keys:trade.keys,
+   source:trade.motif.source,slots:trade.motif.rhythm.map(note=>note[0])
+ }:null
+ return {exchange,change:passage?(passage.quiet?-1:1):0,position:section*16+bar-tuneStart,seconds:unit*16,
    opening:tune===theme&&(section===0||section===5),melody:tune}
 }
 // Room amount and extra release in seconds. Faster grooves leave less tail.

@@ -42,6 +42,63 @@ function touchAt(x,y){
  touches.push({x:x/w,y:y/h,time:now,scene:sceneIndex()})
  if(touches.length>14)touches.shift()
 }
+// Use the same short-lived note effects as the scene. No separate timer
+// or particle queue, so pause, seeking a new mix and reduced motion agree.
+function paintExchange(scene,now){
+ if(reduce||scene===4||scene===5)return
+ const size=Math.min(w,h)
+ g.save()
+ g.lineCap='round'
+ let previous=null
+ for(const e of effects){
+   if(!e.echo)continue
+   const f=(now-e.time)/1.25
+   if(f<0||f>=1)continue
+   const p=echoPoint(e.echo),x=p.x*w
+   const water=scene===2||scene===6||scene===9
+   const y=water?h*(p.y+.26):p.y*h
+   const color=scene===10?'#50385d':p.color
+   const r=size*(.018+.056*f)
+   g.globalAlpha=(1-f)**1.5
+   g.strokeStyle=color;g.lineWidth=Math.max(1.5,size*.004)
+   if(water){
+     for(const k of [.6,1]){
+       g.beginPath();g.ellipse(x,y,r*k*1.6,r*k*.42,0,0,tau);g.stroke()
+     }
+     dot(x,y-r*.7*Math.sin(Math.PI*f),size*.009,'#fffada')
+   }else if(scene===3){
+     // Small bursts clear of the train line.
+     for(let j=0;j<10;j++){
+       const a=tau*j/10+e.echo.id
+       const dx=r*Math.cos(a),dy=r*Math.sin(a)
+       g.beginPath();g.moveTo(x+dx*.6,y+dy*.6);g.lineTo(x+dx,y+dy);g.stroke()
+     }
+   }else if(scene===8){
+     g.fillStyle=color+'8c'
+     g.beginPath()
+     for(let j=0;j<24;j++){
+       const a=tau*j/24,d=r*(1+.21*Math.cos(5*a+f*6))
+       g.lineTo(x+d*Math.cos(a),y+d*Math.sin(a))
+     }
+     g.closePath();g.fill();g.stroke()
+   }else{
+     if(previous&&previous.id===e.echo.id&&previous.answer===e.echo.answer){
+       g.beginPath();g.moveTo(previous.x,previous.y);g.lineTo(x,y);g.stroke()
+     }
+     if(scene===10){
+       g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r,y);g.lineTo(x,y+r);g.lineTo(x-r,y);g.closePath();g.stroke()
+     }else{
+       g.beginPath();g.arc(x,y,r,0,tau);g.stroke()
+     }
+     dot(x,y,size*.009,color)
+     previous={x,y,id:e.echo.id,answer:e.echo.answer}
+   }
+   if(e.echo.source==='recall'){
+     g.beginPath();g.ellipse(x,y,r*1.4,r*(water?.54:1.4),0,0,tau);g.stroke()
+   }
+ }
+ g.restore()
+}
 function finishFrame(ms){
  const scene=sceneIndex()
  g.save()
@@ -63,6 +120,7 @@ function finishFrame(ms){
      for(let i=0;i<70;i++)dot(w*(.5+.49*Math.sin(73*i)),h*(.2+.19*Math.cos(21*i)),.7+i%3*.3,'#fff7ca')
    }
  }
+ if(heardCue?.exchange||effects.some(e=>e.echo))paintExchange(scene,ctx.currentTime)
  // The three rings echo the page mark. Their spacing follows the lead
  // identity so the same figure comes back with the opening melody.
  if(signature>0){

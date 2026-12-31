@@ -29,6 +29,34 @@ for(bar=0;bar<192;bar++){
  receive(time+8*unit)
  assert.deepEqual([intensity,signature],same)
 }
+// A scheduled phrase must retain its identity even after the audio
+// scheduler advances to the response, or a later section.
+bar=4;tuneStart=0;section=0;tradeAt=4
+trade={motif:{rhythm:[[2,0,2],[8,0,4]]},answer:false,keys:false}
+const call=arrangementCue(unit)
+trade={motif:{...trade.motif,source:'recall',clock:4},answer:false,keys:true}
+bar=68;tradeAt=68
+const recalled=arrangementCue(unit)
+trade=null
+assert.deepEqual(call.exchange.slots,[2,8])
+assert.equal(call.exchange.id,recalled.exchange.id)
+assert.equal(call.exchange.keys,false)
+assert.equal(recalled.exchange.keys,true)
+visuals.push({time:450,events:[],slot:0,cue:call},
+ {time:450.2,events:[{part:'keys'},{part:'fill'}],slot:2})
+receive(450.19)
+assert(!effects.some(e=>e.echo))
+receive(450.2)
+assert.equal(effects.filter(e=>e.echo).length,1)
+const first=echoPoint(effects.at(-1).echo)
+assert.deepEqual(first,echoPoint({...recalled.exchange,index:0}))
+assert.equal(first.x+echoPoint({...call.exchange,answer:true,index:0}).x,1)
+reduce=true
+visuals.push({time:454,events:[],slot:0,cue:recalled},
+ {time:454.2,events:[{part:'keys'}],slot:2})
+receive(454.2)
+assert(!effects.some(e=>e.echo))
+reduce=false
 section=5;bar=tuneStart=80;tune=1;theme=2
 assert(!arrangementCue(unit).opening)
 theme=tune

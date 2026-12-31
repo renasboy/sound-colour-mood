@@ -27,6 +27,10 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 
 Section is a live readout of the score section shown in the centre caption. The shared action above Scene creates another jam or names the next written song. The owner wants to keep song selection for testing.
 
+## 2.24 Visual exchanges
+
+Snapshot exchanges in arrangementCue. Annotate only the audible player in receive, never the entire chord. The original trade clock fixes the colour on recall. Use the existing effects queue and audio clock. Keep reduced motion and written scores free of these cues.
+
 ## 2.23 Changes of direction
 
 Two four-bar passages per cycle use separate space from the exchanges and solos. Protect locked melodies, written songs and the final reprise. The first direction responds to recent lead density. The second contrasts with it.
