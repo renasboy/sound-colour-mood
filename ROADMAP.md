@@ -131,13 +131,13 @@ Compare the two peaks of When the Lights Return in Musical Garden, Skyline and C
 
 Test the new two-bar exchanges across the 11 evolving titles. Listen for continuity when the original melody returns.
 
-## Proposed next experiments
-
-- 2.22 — Remember a distinctive phrase across sections, then bring it back in a different register or with a different instrument. Keep that memory local to one performance.
-
 ## 2.21.0 — Rhythm leads
 
 The lead borrows timing from the previous bass or drum bar and fits the answer to the current chord.
+
+## 2.22.0 — Musical memory
+
+An early phrase returns later with the accompaniment leading and the original player answering.
 
 ## Next priorities
 

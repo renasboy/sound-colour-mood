@@ -151,7 +151,7 @@ footer{backdrop-filter:blur(16px)}
 <p>Use Fullscreen <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg> to hide the controls. Double-tap or press Escape to bring them back.</p>
 <p>Volume and screen wake are remembered on this device. Resetting them leaves favourites unchanged.</p>
 <button id="resetPrefs"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Reset preferences</button>
-<p>Sound Colour Mood · 2.21.0</p>
+<p>Sound Colour Mood · 2.22.0</p>
 </details>
 <p id="prefStatus" role="status"></p>
 <div hidden>
@@ -664,6 +664,12 @@ function rhythmMotif(hits,source,anchor){
    if(hit.ghostStroke||hit.at-(picked.at(-1)?.at??-2)<2)continue
    if(source==='bass'?hit.part==='bass':hit.part==='kick'||hit.part==='snare')picked.push(hit)
  }
+ // A one-drop can put kick and snare on the same beat. Let the hats
+ // supply the missing subdivision instead of inventing a second kick.
+ if(source==='drums'&&picked.length===1){
+   const hat=hits.find(e=>e.part==='hat'&&Math.abs(e.at-picked[0].at)>=3)
+   if(hat){picked.push(hat);picked.sort((a,b)=>a.at-b.at)}
+ }
  if(picked.length<2)return null
  const notes=picked.length<=4?picked:[picked[0],picked[2],picked.at(-2),picked.at(-1)]
  const rhythm=notes.map(({at})=>[at,0,3])
@@ -771,14 +777,15 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
    if(e.part==='keys')e.gain*=s%4===0?.85:1.06
  }
  const solo=jam&&spotlight(clockBar)
- if(trade&&!s)trade.line=voiceMotif(trade.motif,tones,key,style,trade.answer)
+ const keysTurn=trade?.keys??trade?.answer
+ if(trade&&!s)trade.line=voiceMotif(trade.motif,tones,key,style,keysTurn)
  const played=solo?jamEvents(events,solo,s,tones,key,root,third):
-   trade?tradeMotif(events,trade.line,s,trade.answer):
+   trade?tradeMotif(events,trade.line,s,keysTurn):
    reply?answerPhrase(events,s,tones,key,root,third,reply):events
  if(style>=9)for(const e of played){
    if(e.part==='bass'){e.n=lowerBass(e.n);e.gain*=1.1}
    if(e.part==='keys'||e.part==='fill'){
-     if(e.n>=56||((reply||trade?.answer)&&e.part==='keys')||(trade&&e.part==='fill'))e.n-=12
+     if(e.n>=56||((reply||keysTurn)&&e.part==='keys')||(trade&&e.part==='fill'))e.n-=12
      e.gain*=.68
    }
  }
@@ -2158,11 +2165,22 @@ let listening=0
 let jam=false,alt=false
 let vary=true,drums,reshuffle=false
 const leadHistory=[],rhythmHistory=[]
-let bassFirst=true
+let bassFirst=true,keptPhrase=null
+// Remember the contour after voicing, including any turns at the edge
+// of the instrument range. Prefer a singable shape over repeated pitches.
+function rememberCall(line,clock,rhythm){
+ const notes=line.filter(Boolean)
+ const moves=notes.map((e,i)=>i?Math.sign(e.n-notes[i-1].n):0)
+ const score=notes.length+new Set(moves.filter(Boolean)).size*2
+ if(keptPhrase&&keptPhrase.score>=score)return
+ keptPhrase={score,clock,moves,anchor:notes[0].n,mirror:false,
+   rhythm}
+}
 let bandReply=null,trade=null,idea=null,tradeAt=-1
 function planTrade(){
  trade=null
  const offset=bar-tuneStart
+ if(section===0&&!offset)keptPhrase=null
  // Protect the opening, the full reprise and the short solo breaks.
  if(!vary||selection!==-1||listening!==0||section===5||offset<4){
    idea=null
@@ -2171,14 +2189,18 @@ function planTrade(){
  }
  if(offset===4){
    // Change the placement between performances, never during a phrase.
-   tradeAt=bar+(section===0||Math.random()<.5?0:4)
+   tradeAt=bar+(jam&&spotlight(bar-1)?4:section===0||Math.random()<.5?0:4)
  }
  if(bar===tradeAt){
-   if(section===1)bassFirst=Math.random()<.5
-   const source=(section===1)===bassFirst?'bass':'drums'
-   const fromRhythm=section===1||section===2
-   idea=(fromRhythm&&rhythmMotif(rhythmHistory,source,leadHistory.at(-1)?.n??65))
-     ||inventMotif(leadHistory,bar,pool,tune)
+   if(section===4&&keptPhrase){
+     idea={...keptPhrase,source:'recall'}
+   }else{
+     if(section===1)bassFirst=Math.random()<.5
+     const source=(section===1)===bassFirst?'bass':'drums'
+     const fromRhythm=section===1||section===2
+     idea=(fromRhythm&&rhythmMotif(rhythmHistory,source,leadHistory.at(-1)?.n??65))
+       ||inventMotif(leadHistory,bar,pool,tune)
+   }
  }
  if(!idea)return
  // Occasionally recall the idea late in the section on fresh harmony.
@@ -2186,11 +2208,13 @@ function planTrade(){
    tradeAt=bar
    idea={...idea,mirror:!idea.mirror}
  }
- if(bar===tradeAt||bar===tradeAt+1)trade={motif:idea,answer:bar!==tradeAt}
+ if(bar===tradeAt||bar===tradeAt+1)trade={motif:idea,answer:bar!==tradeAt,
+   // Bring the phrase back on the accompanying instrument, then the lead.
+   keys:idea.source==='recall'?bar===tradeAt:bar!==tradeAt}
 }
 function choose(requested){
  rhythmHistory.length=leadHistory.length=0
- trade=idea=null
+ keptPhrase=trade=idea=null
  tradeAt=-1
  bandReply=null
  chosen=requested
@@ -2511,11 +2535,12 @@ function schedule(until){
    }
    const localBar=bar-origin
    const band=pattern(style,localBar,slot,Number($('key').value),currentLoop,drums,vary,alt,jam,bar,tune,bar-tuneStart,players[playerId],bandReply,trade)
+   if(!slot&&trade&&!trade.answer&&section<3)rememberCall(trade.line,bar,trade.motif.rhythm)
    const evolving=vary&&selection===-1&&listening===0&&!(jam&&spotlight(bar))
    const mix=evolving?shapeBand(band,section*16+bar-tuneStart,slot):band
    const events=listening===0?mix:band.filter(e=>(e.part==='fill')===(listening===1))
    if(evolving&&section>=1&&section<=2){
-     for(const e of events)if(e.part==='bass'||e.part==='kick'||e.part==='snare'){
+     for(const e of events)if(e.part==='bass'||e.part==='kick'||e.part==='snare'||e.part==='hat'){
        rhythmHistory.push({at:slot,part:e.part,n:e.n,ghostStroke:e.ghostStroke})
      }
    }

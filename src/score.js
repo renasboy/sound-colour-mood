@@ -498,6 +498,12 @@ function rhythmMotif(hits,source,anchor){
    if(hit.ghostStroke||hit.at-(picked.at(-1)?.at??-2)<2)continue
    if(source==='bass'?hit.part==='bass':hit.part==='kick'||hit.part==='snare')picked.push(hit)
  }
+ // A one-drop can put kick and snare on the same beat. Let the hats
+ // supply the missing subdivision instead of inventing a second kick.
+ if(source==='drums'&&picked.length===1){
+   const hat=hits.find(e=>e.part==='hat'&&Math.abs(e.at-picked[0].at)>=3)
+   if(hat){picked.push(hat);picked.sort((a,b)=>a.at-b.at)}
+ }
  if(picked.length<2)return null
  const notes=picked.length<=4?picked:[picked[0],picked[2],picked.at(-2),picked.at(-1)]
  const rhythm=notes.map(({at})=>[at,0,3])
@@ -605,14 +611,15 @@ function pattern(style,bar,s,key,loop=0,drums=drumBar(style,bar),vary=true,alt=f
    if(e.part==='keys')e.gain*=s%4===0?.85:1.06
  }
  const solo=jam&&spotlight(clockBar)
- if(trade&&!s)trade.line=voiceMotif(trade.motif,tones,key,style,trade.answer)
+ const keysTurn=trade?.keys??trade?.answer
+ if(trade&&!s)trade.line=voiceMotif(trade.motif,tones,key,style,keysTurn)
  const played=solo?jamEvents(events,solo,s,tones,key,root,third):
-   trade?tradeMotif(events,trade.line,s,trade.answer):
+   trade?tradeMotif(events,trade.line,s,keysTurn):
    reply?answerPhrase(events,s,tones,key,root,third,reply):events
  if(style>=9)for(const e of played){
    if(e.part==='bass'){e.n=lowerBass(e.n);e.gain*=1.1}
    if(e.part==='keys'||e.part==='fill'){
-     if(e.n>=56||((reply||trade?.answer)&&e.part==='keys')||(trade&&e.part==='fill'))e.n-=12
+     if(e.n>=56||((reply||keysTurn)&&e.part==='keys')||(trade&&e.part==='fill'))e.n-=12
      e.gain*=.68
    }
  }

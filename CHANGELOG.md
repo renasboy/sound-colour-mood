@@ -1,5 +1,9 @@
 # Release history
 
+## 2.22.0
+
+- An early phrase returns later with the accompaniment leading and the original player answering.
+
 ## 2.21.0
 
 - The lead borrows timing from the previous bass or drum bar and fits the answer to the current chord.

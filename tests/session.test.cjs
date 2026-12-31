@@ -19,17 +19,27 @@ for(style=0;style<11;style++){
  for(let run=0;run<5;run++){
    bar=slot=0;chooseTune(-1,0,true);choose(values.loop);next=.065
    visuals.length=0
-   let calls=0
+   let calls=0,returns=0
    for(let b=0;b<96;b++){
      schedule(next+15.99*15/values.tempo)
      assert.equal(bar,b+1)
      if(trade){
        assert(!spotlight(b)&&b>=4&&b<80)
        if(!trade.answer)calls++
-       if(trade.motif.source)sources.add(trade.motif.source)
+       if(trade.motif.source==='recall'){
+         returns++
+         assert(b-trade.motif.clock>=24)
+         assert(trade.line.every(e=>e.part===(trade.answer?'fill':'keys')))
+         const start=visuals.findIndex(v=>v.cue?.position===trade.motif.clock)
+         const end=visuals.findIndex(v=>v.cue?.position===trade.motif.clock+1)
+         const original=visuals.slice(start,end).filter(v=>v.events.some(e=>e.part==='fill'))
+         assert.deepEqual(original.map(v=>v.slot),trade.motif.rhythm.map(x=>x[0]))
+         assert.deepEqual(trade.motif.rhythm.map(x=>x[0]),trade.line.flatMap((_,i)=>[i]))
+       }else if(trade.motif.source)sources.add(trade.motif.source)
        if(b===4)variants.add(JSON.stringify(trade.line))
      }
    }
+   assert.equal(returns,2)
    assert(calls>=4&&calls<=7)
  }
  assert.deepEqual(sources,new Set(["bass","drums"]))
