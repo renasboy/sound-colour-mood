@@ -91,6 +91,10 @@ The 2.9 arrangements sounded too similar. Compare the first eight bars of each n
 
 The owner loved Last Tram Out. Compare the new scores individually and keep the strongest. Listen for memorable phrases, how long the song holds interest, instrument balance and how naturally the ending loops. Keep room for unusual song forms in future releases.
 
+## 2.12.0 — Listening and discovery
+
+The current collection was well received. Continue testing explicit song selection alongside Surprise me while expanding and curating the catalogue. Revisit whether to simplify navigation after listening feedback.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.

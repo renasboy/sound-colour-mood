@@ -51,8 +51,7 @@ function chapter(section,harmony,melody,mode='band',voice='native'){
 }
 function writeSong(id,style,name,bpm,description,feel,gate,parts,form){
  const bars=form.flat()
- const voices=new Set(bars.map(x=>x.voice))
- songs[id]={style,name,bpm,description,steps:16,feel,gate,parts,bars,voices}
+ songs[id]={style,name,bpm,description,steps:16,feel,gate,parts,bars}
 }
 function styleSongs(st){
  return Object.keys(songs).filter(id=>songs[id].style===st&&!songs[id].archived)

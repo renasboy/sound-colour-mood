@@ -2,7 +2,6 @@ const assert=require('node:assert/strict')
 const read=n=>require('node:fs').readFileSync('src/'+n+'.js','utf8')
 const instruments=['electricPiano','electricGuitar','trumpet','clarinet','electricBass']
 const controls={warmth:{value:75}}
-for(const name of instruments)controls[name+'Sound']={value:'sampled',options:[{},{}]}
 const document={getElementById:id=>controls[id]}
 new Function('assert','document',['score',...instruments,'synth','audio'].map(read).join('\n')+`
 let count=0
@@ -49,12 +48,12 @@ for(style=0;style<11;style++){
    }
    const note=()=>prepareNote({part,n,length:2,gain:.21,delay:.007},.125)
    const first=note()
-   const control=$(name+'Sound')
-   control.value='synth'
+   const ready=bandBanks.get(name)
+   bandBanks.delete(name)
    const old=note()
    assert.notEqual(first.buffer,old.buffer)
    for(const k of ['length','tail','amount','touch','delay'])assert.equal(first[k],old[k])
-   control.value='sampled'
+   bandBanks.set(name,ready)
    assert.equal(note().buffer,first.buffer)
  }
 }
@@ -63,7 +62,7 @@ const create=ctx.createBuffer
 ctx.createBuffer=(c,n,r)=>{if(n===13760)throw Error('unavailable');return create(c,n,r)}
 loadBand()
 assert.equal(bandBanks.size,4)
-assert($('trumpetSound').disabled)
+assert(!bandBanks.has('trumpet'))
 assert(!bandNote('fill',67,7))
 assert(bandNote('fill',67,4))
 `)(assert,document)

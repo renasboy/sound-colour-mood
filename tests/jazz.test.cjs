@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const html=require('node:fs').readFileSync('index.html','utf8')
 const script=html.split('<script>')[1].split('// Screen wake lock')[0]
-const controls={tempo:92,warmth:75,pianoSound:'full',guitarSound:'full',electricBassSound:'sampled',electricPianoSound:'sampled',electricGuitarSound:'sampled',bassSound:'sampled',kit:'sampled',trumpetSound:'sampled',clarinetSound:'sampled'}
+const controls={tempo:92,warmth:75}
 const document={getElementById:id=>({value:controls[id]||'sampled'})}
 const param={setValueAtTime(){},linearRampToValueAtTime(){}}
 const node=()=>({gain:param,frequency:param,playbackRate:{value:1},connect(to){return to},

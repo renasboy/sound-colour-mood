@@ -4,7 +4,7 @@
 
 Press **Play** to hear a small virtual band and see each instrument move the artwork. Pick a mood in Settings or try **Surprise me**. Tap the scene to interact with it, then swipe or use the arrows to change worlds while the band keeps playing.
 
-Six moods draw on eleven styles and ten scenes. Use **Another like this** for a fresh melody in the same mood, style and scene. It starts playback and returns the melody to Auto. Use **More** for Melody, Pattern, screen wake when supported, help and resetting preferences. A favourite remembers the mix. The musicians can still play it differently next time.
+Six moods draw on eleven styles and ten scenes. In Original jam, use **Another like this** for a fresh melody in the same mood, style and scene. It starts playback and returns the melody to Auto. Use **More** for Melody, Pattern, screen wake when supported, help and resetting preferences. A favourite remembers the mix. The musicians can still play it differently next time.
 
 ## Play a written song
 
@@ -33,33 +33,27 @@ Older favourites can still play Rain on the Quay. Songs use the existing instrum
 
 In a full-band performance, listen for a brief keyboard answer to the lead, followed by bass and a drum accent. The players leave space for these exchanges only when the lead has just given them a phrase to answer.
 
-## Compare drum kits
+## Instrument sources
 
-In Settings → More → Drums, switch between Synthesised and Recorded while Jazz plays. The groove keeps going. Recorded starts each visit with acoustic drums in all styles. Hybrid uses recordings for Jazz, Swing, Blues, Bossa nova, Soul and Funk and synthesis for the other styles. This comparison setting lasts for the page session.
+Recorded sounds play automatically where available. Electronic voices and automatic fallback use synthesis.
+
+### Drums
 
 The 14 individual hits come from [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums/tree/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc) by Versilian Studios and Karoryfer Samples, performed by Austin McMahon ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The build includes the trimmed and levelled mono recordings. Only run pack-kit.py to regenerate them from the upstream library.
 
-## Compare upright bass
-
-In Jazz, Swing or Bossa nova, use Settings → More → Upright bass to switch between Recorded and Synthesised without restarting the song. Other styles retain their original bass.
+### Upright bass
 
 Eight quiet pizzicato takes from [Sneakybass](https://github.com/sfzinstruments/karoryfer.sneakybass/tree/cc1a67e5c913678b85eaad1a3b5cb180d3be3e2d) by Drogomir Smolken, Karoryfer Samples ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)), are embedded in the page. The optional pack-bass.py rebuild trims, filters and levels them. Playback follows the measured tuning of each take.
 
-## Compare piano sounds
-
-In Jazz, open Settings → More → Piano. Start with Synthesised, switch to Recorded chords only, then try Recorded to hear piano on the melody too. Blues and Swing keep their distinct lead sounds in both recorded modes. All other styles are unchanged.
+### Piano
 
 The 15 soft piano notes come from [FreePats Upright Piano KW](https://github.com/freepats/upright-piano-KW/tree/570f6c60ed2eff67accad3b85d5b452e57a3ad28) ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The optional pack-piano.py rebuild trims and levels the recordings and measures pitch for transposition. The player generates the musical phrases locally.
 
-## Compare nylon guitar
-
-Select Bossa nova and open Settings → More → Nylon guitar. Recorded plays both chords and melody. Recorded chords only keeps the synthesised melody. Synthesised restores the 2.6.0 guitar.
+### Nylon guitar
 
 The 13 fingerpicked notes come from [Meta Open Sound](https://github.com/facebookincubator/Meta-open-sound/tree/a35af6ccc89efbb119778d41d12db03ecafb3889/systems/instruments/meta-nylon-guitar) ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The optional pack-guitar.py rebuild measures pitch, trims starts and levels the notes. No external files are required at playback.
 
-## Compare the 2.8 instruments
-
-Under Settings → More, change one instrument between Recorded and Synthesised. The selectors show only instruments used by the current style. Each choice follows the instrument across styles until reload.
+### Electric instruments, brass and woodwinds
 
 | Style | New recordings |
 |---|---|
@@ -70,7 +64,7 @@ Under Settings → More, change one instrument between Recorded and Synthesised.
 | Blues | Electric guitar melody and electric bass |
 | Swing | Trumpet melody |
 
-Jazz, Bossa nova, Jungle and Drum & bass keep their 2.7 voices. The band still generates the performance locally. Each recording is a single note. If a bank fails to load, its 2.7 voice stays available.
+The table describes the jam player. Written songs can also call on these instruments for solos.
 
 The 52 new recordings are CC0. To regenerate the banks, run pack-band.py with local copies of these repositories in order. Only the optional packing script needs Python, NumPy and ffmpeg. It trims, levels, fades and measures the pitch of each selected note.
 

@@ -23,6 +23,10 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 - Warmth shapes the keys and lead with filtering, room sound and tails. Preserve the centred bass and kick. The owner liked the 1.1 sound. The owner liked the 1.2 acoustic instruments and the repetition in Drum and Bass. Favourites are references. Continue improving every style, including electronic ones. Use the full product name or the rings alone. Avoid initials. Keep scene arrows stationary across title changes. Avoid adding another effects panel.
 - The disco dancers got a laugh. Keep that playfulness. Skyline windows should light independently. Visual events follow the audible clock, even though notes are scheduled ahead.
 
+## 2.12 Listening decisions
+
+All current songs were well received. Preserve Last Tram Out and the quiet openings of the two breakbeat songs. The recorded instruments won. The comparison UI is retired and synthesis remains for electronic voices and fallback. Keep Song and Next song during catalogue testing. Surprise me draws from the public song list without replacement and pairs each title with a compatible mood and scene. The shuffle is session-only.
+
 ## 2.11 Songbook
 
 Last Tram Out is the owner's strongest favourite. Preserve the 2.10 performance (1d544f6) along with the original Jazz jam. Rain on the Quay was disliked, so keep it accessible to saved favourites only. The owner wants more independent songs and welcomes experiments. No listening verdict yet on the eleven new scores.

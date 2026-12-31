@@ -124,40 +124,6 @@ footer{backdrop-filter:blur(16px)}
 <div id="saved"></div></details>
 <button id="again">↻　Another like this</button>
 <details id="more"><summary>More</summary>
-<label>Drums<select id="kit" aria-describedby="kitHelp"><option value="sampled">Recorded</option><option value="hybrid">Hybrid</option><option value="synth">Synthesised</option></select></label>
-<p id="kitHelp">Hybrid uses recorded drums for Jazz, Funk, Soul, Bossa nova, Blues and Swing. Switch kits while playing to compare the same groove.</p>
-<div id="uprightOptions">
-<label>Upright bass<select id="bassSound" aria-describedby="bassHelp"><option value="sampled">Recorded</option><option value="synth">Synthesised</option></select></label>
-<p id="bassHelp">Compare bass sounds in Jazz, Bossa nova and Swing. Other styles keep their own bass.</p>
-</div>
-<div id="pianoOptions">
-<label>Piano<select id="pianoSound" aria-describedby="pianoHelp"><option value="full">Recorded</option><option value="chords">Recorded chords only</option><option value="synth">Synthesised</option></select></label>
-<p id="pianoHelp">Choose recorded chords and piano solos, recorded chords only, or synthesised piano.</p>
-</div>
-<div id="guitarOptions" hidden>
-<label>Nylon guitar<select id="guitarSound" aria-describedby="guitarHelp"><option value="full">Recorded</option><option value="chords">Recorded chords only</option><option value="synth">Synthesised</option></select></label>
-<p id="guitarHelp">Compare the Bossa nova chords first, then switch to Recorded to hear the melody on nylon strings too.</p>
-</div>
-<div id="electricPianoOptions" hidden>
-<label>Electric piano<select id="electricPianoSound" aria-describedby="electricPianoRole"><option value="sampled">Recorded</option><option value="synth">Synthesised</option></select></label>
-<p id="electricPianoRole"></p>
-</div>
-<div id="electricGuitarOptions" hidden>
-<label>Electric guitar<select id="electricGuitarSound" aria-describedby="electricGuitarRole"><option value="sampled">Recorded</option><option value="synth">Synthesised</option></select></label>
-<p id="electricGuitarRole"></p>
-</div>
-<div id="trumpetOptions" hidden>
-<label>Trumpet<select id="trumpetSound" aria-describedby="trumpetRole"><option value="sampled">Recorded</option><option value="synth">Synthesised</option></select></label>
-<p id="trumpetRole"></p>
-</div>
-<div id="clarinetOptions" hidden>
-<label>Clarinet<select id="clarinetSound" aria-describedby="clarinetRole"><option value="sampled">Recorded</option><option value="synth">Synthesised</option></select></label>
-<p id="clarinetRole"></p>
-</div>
-<div id="electricBassOptions" hidden>
-<label>Electric bass<select id="electricBassSound" aria-describedby="electricBassRole"><option value="sampled">Recorded</option><option value="synth">Synthesised</option></select></label>
-<p id="electricBassRole"></p>
-</div>
 <div id="jamOptions">
 <label>Melody<select id="melody" aria-describedby="melodyHelp"></select></label>
 <p id="melodyHelp">Auto changes melody every 16 bars. After five sections, the opening melody returns if it still fits the chords. Pick a melody to keep it playing.</p>
@@ -172,9 +138,9 @@ footer{backdrop-filter:blur(16px)}
 <p id="prefStatus" role="status"></p>
 
 <details><summary>How to play</summary>
-<p>Sound Colour Mood · 2.11.0<br>Music you can watch. Colours you can hear.</p>
+<p>Sound Colour Mood · 2.12.0<br>Music you can watch. Colours you can hear.</p>
 <p>Original jam uses Melody and Pattern. Select a song to play its full score on repeat. Switch styles to hear their songs, or use Next song to visit the whole collection.</p>
-<p>Choose a mood, then tap Done and Play. Surprise me starts a new mix right away.</p>
+<p>Choose a mood, then tap Done and Play. Surprise me shuffles through the written songs with matching moods and scenes.</p>
 <p>In the jam player, Another like this keeps the mood, style and scene, with a different melody and playing profile. Favourites remember the profile. Listen for occasional replies between the lead, keys, bass and drums. Auto melody lets the artwork follow the band’s intensity. Watch for three rings when the opening melody returns.</p>
 <p>Tap the artwork to make it bloom, ripple or sparkle. Swipe or use the arrows to change scenes without changing the music.</p>
 <p>Use ⛶ to hide the controls. Double-tap or press Escape to bring them back.</p>
@@ -923,8 +889,7 @@ function chapter(section,harmony,melody,mode='band',voice='native'){
 }
 function writeSong(id,style,name,bpm,description,feel,gate,parts,form){
  const bars=form.flat()
- const voices=new Set(bars.map(x=>x.voice))
- songs[id]={style,name,bpm,description,steps:16,feel,gate,parts,bars,voices}
+ songs[id]={style,name,bpm,description,steps:16,feel,gate,parts,bars}
 }
 function styleSongs(st){
  return Object.keys(songs).filter(id=>songs[id].style===st&&!songs[id].archived)
@@ -1888,13 +1853,10 @@ function loadUpright(){
    uprightBank=uprightPCM.map(([hz,encoded])=>({hz,buffer:pcmBuffer(encoded,12000,16384)}))
  }catch{
    uprightBank=null
-   $('bassSound').disabled=true
-   $('bassSound').value='synth'
-   $('bassHelp').textContent='Recorded bass unavailable. Playing synthesised bass.'
  }
 }
 function uprightNote(n,style){
- if(!uprightBank||!(style===2||style===5||style===7)||$('bassSound').value!=='sampled')return null
+ if(!uprightBank||!(style===2||style===5||style===7))return null
  return pitchedTake(uprightBank,n)
 }
 let pianoBank=null
@@ -1903,16 +1865,11 @@ function loadPiano(){
    pianoBank=pianoPCM.map(([hz,encoded])=>({hz,buffer:pcmBuffer(encoded,16000,16384)}))
  }catch{
    pianoBank=null
-   $('pianoSound').disabled=true
-   $('pianoSound').value='synth'
-   $('pianoHelp').textContent='Recorded piano unavailable. Playing synthesised piano.'
  }
 }
 function recordedPiano(part,n,style){
  if(!pianoBank||!(style===2||style===6||style===7))return null
- const mode=$('pianoSound').value
- if(mode!=='full'&&mode!=='chords')return null
- if(part!=='keys'&&!(part==='fill'&&style===2&&mode==='full'))return null
+ if(part!=='keys'&&!(part==='fill'&&style===2))return null
  return pitchedTake(pianoBank,n)
 }
 let guitarBank=null
@@ -1921,20 +1878,14 @@ function loadGuitar(){
    guitarBank=guitarPCM.map(([hz,encoded])=>({hz,buffer:pcmBuffer(encoded,16000,16384)}))
  }catch{
    guitarBank=null
-   $('guitarSound').disabled=true
-   $('guitarSound').value='synth'
-   $('guitarHelp').textContent='Recorded guitar unavailable. Playing synthesised guitar.'
  }
 }
 function recordedGuitar(part,n,style){
  if(!guitarBank||style!==5)return null
- const mode=$('guitarSound').value
- if(mode!=='full'&&mode!=='chords')return null
- if(part!=='keys'&&!(part==='fill'&&mode==='full'))return null
+ if(part!=='keys'&&part!=='fill')return null
  return pitchedTake(guitarBank,n)
 }
-// Roles are shared by the style controls and the scheduler. Only replace
-// the listed parts, leaving the other voices and the electronic subs intact.
+// Use recorded parts where available. Leave the electronic subs intact.
 const bandParts={
  electricPiano:{1:'both',4:'keys'},
  electricGuitar:{0:'keys',3:'both',6:'fill',8:'both'},
@@ -1951,10 +1902,6 @@ function loadBand(){
      bandBanks.set(name,bank.map(([hz,data])=>({hz,buffer:pcmBuffer(data,16000,16384)})))
    }catch{
      bandBanks.delete(name)
-     const control=$(name+'Sound')
-     control.value='synth'
-     control.disabled=true
-     control.options[1].textContent='Synthesised (fallback)'
    }
  }
 }
@@ -1962,7 +1909,6 @@ function bandNote(part,n,style){
  for(const [name,bank] of bandBanks){
    const role=bandParts[name][style]
    if(role!==part&&!(role==='both'&&(part==='keys'||part==='fill')))continue
-   if($(name+'Sound').value!=='sampled')return null
    // Cover occasional high fills and bass octaves without switching to
    // synthesis in the middle of a phrase. Match the brief Funk chops.
    const take=pitchedTake(bank,n,1.61)
@@ -1988,13 +1934,10 @@ function loadKit(){
    acousticKit=ready
  }catch{
    acousticKit=null
-   $('kit').disabled=true
-   $('kit').value='synth'
-   $('kitHelp').textContent='Recorded drums unavailable. Playing synthesised drums.'
  }
 }
-function recordedHit(part,stroke,style,slot,mode){
- if(!acousticKit||!(mode==='sampled'||mode==='hybrid'&&style>=2&&style<=7))return null
+function recordedHit(part,stroke,style,slot){
+ if(!acousticKit)return null
  let name=part
  if(part==='snare')name=stroke==='ghost'?'ghost':style===5?'stick':'snare'
  if(part==='hat'){
@@ -2022,7 +1965,7 @@ function prepareNote(event,unit){
    if(take)return {part,n,length,touch,gain,amount:0,tail:0,...take,delay:event.delay||0}
  }
  if(!pitchedPart){
-   const buffer=recordedHit(part,stroke,style,slot,$('kit').value)
+   const buffer=recordedHit(part,stroke,style,slot)
    // Keep the natural decay independent of the grid, including ride tails.
    if(buffer)return {part,n,length:buffer.duration/unit,touch,gain,amount:0,tail:0,buffer,delay:event.delay||0}
  }
@@ -2330,12 +2273,7 @@ function songControls(){
  $('song').value=songId
  $('jamOptions').hidden=!!song
  $('songHelp').textContent=song?song.description:'Choose a written song here, or customise the jam under More.'
- for(const name of Object.keys(bandParts)){
-   let part=bandParts[name][style]
-   if(song?.lead===name||song?.voices?.has(name))part=part==='keys'?'both':'fill'
-   $(name+'Options').hidden=!part
-   if(part)$(name+'Role').textContent=part==='both'?'Chords and melody':part==='keys'?'Chords':part==='bass'?'Bass line':'Melody'
- }
+
 }
 $('song').onchange=()=>{
  const id=$('song').value
@@ -2389,9 +2327,6 @@ $('style').onchange=()=>{
 function select(i,presetLoop,avoid){
  const old=$('loop').value
  style=i
- $('guitarOptions').hidden=i!==5
- $('uprightOptions').hidden=![2,5,7].includes(i)
- $('pianoOptions').hidden=![2,6,7].includes(i)
  if(songs[songId]?.style!==i)songId=''
  songControls()
  caption()
@@ -3180,6 +3115,7 @@ const moods=[
  {name:'Joyful',styles:[8,0,7],scenes:[4,9,5],loops:[7,1,0],speed:1,heat:67},
  {name:'Energised',styles:[9,10,8,3],scenes:[1,4,3],loops:[7,2,4],speed:1,heat:59}
 ]
+const songOrder=styles.flatMap((_,i)=>styleSongs(i))
 const pick=list=>list[Math.floor(Math.random()*list.length)]
 const moodSelect=$('mood')
 moodSelect.innerHTML='<option value="-1">Custom</option>'+moods.map((m,i)=>'<option value="'+i+'">'+m.name+'</option>').join('')
@@ -3220,8 +3156,7 @@ moodSelect.onchange=()=>{
 }
 $('again').onclick=()=>{
  if(songId){
-   const order=styles.flatMap((_,i)=>styleSongs(i))
-   const nextId=order[(order.indexOf(songId)+1)%order.length]
+   const nextId=songOrder[(songOrder.indexOf(songId)+1)%songOrder.length]
    const st=songs[nextId].style
    const mood=Number(moodSelect.value)
    const mix=defaultMix(moods[mood]?.styles.includes(st)?mood:-1,st,$('scene').selectedIndex)
@@ -3239,9 +3174,24 @@ $('again').onclick=()=>{
  $('panel').close()
  if(!playing&&!$('play').disabled)$('play').click()
 }
+// Keep a session-only deck. Prefer a different style, but play both Jazz
+// titles before refilling. Manual selection can consume the last candidate.
+let unplayed=[]
+function nextSurprise(){
+ if(!unplayed.some(id=>id!==songId))unplayed=songOrder.slice()
+ const choices=unplayed.filter(id=>id!==songId)
+ const different=choices.filter(id=>songs[id].style!==style)
+ const id=pick(different.length?different:choices)
+ unplayed.splice(unplayed.indexOf(id),1)
+ return id
+}
 $('surprise').onclick=()=>{
- const ids=moods.map((_,i)=>i).filter(i=>i!==Number(moodSelect.value))
- newExperience(pick(ids))
+ const id=nextSurprise(),st=songs[id].style
+ const compatible=moods.map((_,i)=>i).filter(i=>moods[i].styles.includes(st))
+ const other=compatible.filter(i=>i!==Number(moodSelect.value))
+ const mood=pick(other.length?other:compatible)
+ const scene=pick(moods[mood].scenes.filter(i=>i!==sceneIndex()))
+ applyMix({...defaultMix(mood,st,scene),songId:id})
  if(!playing&&!$('play').disabled)$('play').click()
 }
 const preferenceKey='scm.preferences.v1'

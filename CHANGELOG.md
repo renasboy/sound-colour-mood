@@ -1,5 +1,10 @@
 # Release history
 
+## 2.12.0
+
+- Surprise me shuffles all 12 published songs with matching moods and scenes, including both Jazz titles.
+- Removed the instrument comparison settings. Recordings play automatically with synthesis retained for electronic voices and fallback. Song selection remains available for testing.
+
 ## 2.11.0
 
 - Added eleven original scores across eleven styles. Last Tram Out remains available and Rain on the Quay is preserved for existing favourites.

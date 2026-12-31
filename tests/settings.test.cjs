@@ -6,6 +6,8 @@ for(const [,id] of html.matchAll(/id="(\w+)"/g))controls[id]={value:0,selectedIn
 const document={getElementById:id=>controls[id]}
 const memory=new Map()
 const localStorage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}
+assert.doesNotMatch(html,/id="(kit|\w+Sound)"|Synthesised|Hybrid uses/)
+assert.match(html,/id="song"/)
 assert.doesNotMatch(html,/Tour · all eight|id="shuffle"|New mix/)
 const run=new Function('document','localStorage','assert',script.slice(0,script.indexOf('let jam='))+`
 const reduce=false,awake=$('awake'),playing=false,style=2,heardLoop=7,heardTune=5
@@ -61,6 +63,20 @@ assert.notEqual(result.loop,7)
 assert.equal(result.avoid,5)
 assert.equal($('scene').selectedIndex,5)
 assert.equal($('volume').value,18)
+for(let round=0;round<4;round++){
+ const heard=new Set()
+ for(let n=0;n<12;n++){
+   const before=songId
+   $('surprise').onclick()
+   assert.notEqual(songId,before)
+   assert.equal(songs[songId].style,result.st)
+   assert(!songs[songId].archived)
+   assert(moods[Number(moodSelect.value)].styles.includes(result.st))
+   assert(moods[Number(moodSelect.value)].scenes.includes($('scene').selectedIndex))
+   heard.add(songId)
+ }
+ assert.equal(heard.size,12)
+}
 $('resetPrefs').onclick()
 assert.equal($('volume').value,30)
 assert.equal(awake.checked,true)

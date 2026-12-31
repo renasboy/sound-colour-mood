@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const read=n=>require('node:fs').readFileSync('src/'+n+'.js','utf8')
-const controls={pianoSound:{value:'full'},pianoHelp:{},warmth:{value:75}}
+const controls={warmth:{value:75}}
 const document={getElementById:id=>controls[id]}
 new Function('assert','document',['score','piano','synth','audio'].map(read).join('\n')+`
 let count=0
@@ -18,33 +18,31 @@ for(const {buffer} of pianoBank){
  assert(body>.33&&body<.5)
  assert.equal(a.at(-1),0)
 }
-for(const mode of ['full','chords','synth']){
- $('pianoSound').value=mode
  for(style=0;style<11;style++)for(const part of ['keys','fill','bass']){
    for(let n=43;n<=91;n++){
      const take=recordedPiano(part,n,style)
-     const keys=part==='keys'&&[2,6,7].includes(style)&&mode!=='synth'
-     const melody=part==='fill'&&style===2&&mode==='full'
+     const keys=part==='keys'&&[2,6,7].includes(style)
+     const melody=part==='fill'&&style===2
      assert.equal(!!take,keys||melody)
      if(!take)continue
      const root=pianoBank.find(x=>x.buffer===take.buffer)
      assert(Math.abs(root.hz*take.speed-440*2**((n-69)/12))<1e-6)
    }
  }
-}
 assert.equal(count,15)
 style=2
 const note=part=>prepareNote({part,n:67,length:2,gain:.21,delay:.007},.125)
+const ready=pianoBank
+pianoBank=null
 const old=note('keys'),lead=note('fill')
-$('pianoSound').value='chords'
-assert.equal(note('fill').buffer,lead.buffer)
+pianoBank=ready
+assert.notEqual(note('fill').buffer,lead.buffer)
 const chord=note('keys')
 assert.notEqual(chord.buffer,old.buffer)
 for(const k of ['length','gain','tail','amount','touch','delay'])assert.equal(chord[k],old[k])
-$('pianoSound').value='full'
 assert.equal(note('fill').buffer,chord.buffer)
 ctx.createBuffer=()=>{throw Error('unavailable')}
 loadPiano()
 assert.equal(note('keys').buffer,old.buffer)
-assert($('pianoSound').disabled)
+assert.equal(pianoBank,null)
 `)(assert,document)

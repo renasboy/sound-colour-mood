@@ -116,13 +116,10 @@ function loadUpright(){
    uprightBank=uprightPCM.map(([hz,encoded])=>({hz,buffer:pcmBuffer(encoded,12000,16384)}))
  }catch{
    uprightBank=null
-   $('bassSound').disabled=true
-   $('bassSound').value='synth'
-   $('bassHelp').textContent='Recorded bass unavailable. Playing synthesised bass.'
  }
 }
 function uprightNote(n,style){
- if(!uprightBank||!(style===2||style===5||style===7)||$('bassSound').value!=='sampled')return null
+ if(!uprightBank||!(style===2||style===5||style===7))return null
  return pitchedTake(uprightBank,n)
 }
 let pianoBank=null
@@ -131,16 +128,11 @@ function loadPiano(){
    pianoBank=pianoPCM.map(([hz,encoded])=>({hz,buffer:pcmBuffer(encoded,16000,16384)}))
  }catch{
    pianoBank=null
-   $('pianoSound').disabled=true
-   $('pianoSound').value='synth'
-   $('pianoHelp').textContent='Recorded piano unavailable. Playing synthesised piano.'
  }
 }
 function recordedPiano(part,n,style){
  if(!pianoBank||!(style===2||style===6||style===7))return null
- const mode=$('pianoSound').value
- if(mode!=='full'&&mode!=='chords')return null
- if(part!=='keys'&&!(part==='fill'&&style===2&&mode==='full'))return null
+ if(part!=='keys'&&!(part==='fill'&&style===2))return null
  return pitchedTake(pianoBank,n)
 }
 let guitarBank=null
@@ -149,20 +141,14 @@ function loadGuitar(){
    guitarBank=guitarPCM.map(([hz,encoded])=>({hz,buffer:pcmBuffer(encoded,16000,16384)}))
  }catch{
    guitarBank=null
-   $('guitarSound').disabled=true
-   $('guitarSound').value='synth'
-   $('guitarHelp').textContent='Recorded guitar unavailable. Playing synthesised guitar.'
  }
 }
 function recordedGuitar(part,n,style){
  if(!guitarBank||style!==5)return null
- const mode=$('guitarSound').value
- if(mode!=='full'&&mode!=='chords')return null
- if(part!=='keys'&&!(part==='fill'&&mode==='full'))return null
+ if(part!=='keys'&&part!=='fill')return null
  return pitchedTake(guitarBank,n)
 }
-// Roles are shared by the style controls and the scheduler. Only replace
-// the listed parts, leaving the other voices and the electronic subs intact.
+// Use recorded parts where available. Leave the electronic subs intact.
 const bandParts={
  electricPiano:{1:'both',4:'keys'},
  electricGuitar:{0:'keys',3:'both',6:'fill',8:'both'},
@@ -179,10 +165,6 @@ function loadBand(){
      bandBanks.set(name,bank.map(([hz,data])=>({hz,buffer:pcmBuffer(data,16000,16384)})))
    }catch{
      bandBanks.delete(name)
-     const control=$(name+'Sound')
-     control.value='synth'
-     control.disabled=true
-     control.options[1].textContent='Synthesised (fallback)'
    }
  }
 }
@@ -190,7 +172,6 @@ function bandNote(part,n,style){
  for(const [name,bank] of bandBanks){
    const role=bandParts[name][style]
    if(role!==part&&!(role==='both'&&(part==='keys'||part==='fill')))continue
-   if($(name+'Sound').value!=='sampled')return null
    // Cover occasional high fills and bass octaves without switching to
    // synthesis in the middle of a phrase. Match the brief Funk chops.
    const take=pitchedTake(bank,n,1.61)
@@ -216,13 +197,10 @@ function loadKit(){
    acousticKit=ready
  }catch{
    acousticKit=null
-   $('kit').disabled=true
-   $('kit').value='synth'
-   $('kitHelp').textContent='Recorded drums unavailable. Playing synthesised drums.'
  }
 }
-function recordedHit(part,stroke,style,slot,mode){
- if(!acousticKit||!(mode==='sampled'||mode==='hybrid'&&style>=2&&style<=7))return null
+function recordedHit(part,stroke,style,slot){
+ if(!acousticKit)return null
  let name=part
  if(part==='snare')name=stroke==='ghost'?'ghost':style===5?'stick':'snare'
  if(part==='hat'){
@@ -250,7 +228,7 @@ function prepareNote(event,unit){
    if(take)return {part,n,length,touch,gain,amount:0,tail:0,...take,delay:event.delay||0}
  }
  if(!pitchedPart){
-   const buffer=recordedHit(part,stroke,style,slot,$('kit').value)
+   const buffer=recordedHit(part,stroke,style,slot)
    // Keep the natural decay independent of the grid, including ride tails.
    if(buffer)return {part,n,length:buffer.duration/unit,touch,gain,amount:0,tail:0,buffer,delay:event.delay||0}
  }

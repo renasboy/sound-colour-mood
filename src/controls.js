@@ -94,12 +94,7 @@ function songControls(){
  $('song').value=songId
  $('jamOptions').hidden=!!song
  $('songHelp').textContent=song?song.description:'Choose a written song here, or customise the jam under More.'
- for(const name of Object.keys(bandParts)){
-   let part=bandParts[name][style]
-   if(song?.lead===name||song?.voices?.has(name))part=part==='keys'?'both':'fill'
-   $(name+'Options').hidden=!part
-   if(part)$(name+'Role').textContent=part==='both'?'Chords and melody':part==='keys'?'Chords':part==='bass'?'Bass line':'Melody'
- }
+
 }
 $('song').onchange=()=>{
  const id=$('song').value
@@ -153,9 +148,6 @@ $('style').onchange=()=>{
 function select(i,presetLoop,avoid){
  const old=$('loop').value
  style=i
- $('guitarOptions').hidden=i!==5
- $('uprightOptions').hidden=![2,5,7].includes(i)
- $('pianoOptions').hidden=![2,6,7].includes(i)
  if(songs[songId]?.style!==i)songId=''
  songControls()
  caption()

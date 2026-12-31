@@ -7,6 +7,7 @@ const moods=[
  {name:'Joyful',styles:[8,0,7],scenes:[4,9,5],loops:[7,1,0],speed:1,heat:67},
  {name:'Energised',styles:[9,10,8,3],scenes:[1,4,3],loops:[7,2,4],speed:1,heat:59}
 ]
+const songOrder=styles.flatMap((_,i)=>styleSongs(i))
 const pick=list=>list[Math.floor(Math.random()*list.length)]
 const moodSelect=$('mood')
 moodSelect.innerHTML='<option value="-1">Custom</option>'+moods.map((m,i)=>'<option value="'+i+'">'+m.name+'</option>').join('')
@@ -47,8 +48,7 @@ moodSelect.onchange=()=>{
 }
 $('again').onclick=()=>{
  if(songId){
-   const order=styles.flatMap((_,i)=>styleSongs(i))
-   const nextId=order[(order.indexOf(songId)+1)%order.length]
+   const nextId=songOrder[(songOrder.indexOf(songId)+1)%songOrder.length]
    const st=songs[nextId].style
    const mood=Number(moodSelect.value)
    const mix=defaultMix(moods[mood]?.styles.includes(st)?mood:-1,st,$('scene').selectedIndex)
@@ -66,9 +66,24 @@ $('again').onclick=()=>{
  $('panel').close()
  if(!playing&&!$('play').disabled)$('play').click()
 }
+// Keep a session-only deck. Prefer a different style, but play both Jazz
+// titles before refilling. Manual selection can consume the last candidate.
+let unplayed=[]
+function nextSurprise(){
+ if(!unplayed.some(id=>id!==songId))unplayed=songOrder.slice()
+ const choices=unplayed.filter(id=>id!==songId)
+ const different=choices.filter(id=>songs[id].style!==style)
+ const id=pick(different.length?different:choices)
+ unplayed.splice(unplayed.indexOf(id),1)
+ return id
+}
 $('surprise').onclick=()=>{
- const ids=moods.map((_,i)=>i).filter(i=>i!==Number(moodSelect.value))
- newExperience(pick(ids))
+ const id=nextSurprise(),st=songs[id].style
+ const compatible=moods.map((_,i)=>i).filter(i=>moods[i].styles.includes(st))
+ const other=compatible.filter(i=>i!==Number(moodSelect.value))
+ const mood=pick(other.length?other:compatible)
+ const scene=pick(moods[mood].scenes.filter(i=>i!==sceneIndex()))
+ applyMix({...defaultMix(mood,st,scene),songId:id})
  if(!playing&&!$('play').disabled)$('play').click()
 }
 const preferenceKey='scm.preferences.v1'

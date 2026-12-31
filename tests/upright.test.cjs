@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const read=n=>require('node:fs').readFileSync('src/'+n+'.js','utf8')
-const controls={bassSound:{value:'sampled'},bassHelp:{},warmth:{}}
+const controls={warmth:{}}
 const document={getElementById:id=>controls[id]}
 new Function('assert','document',['score','upright','synth','audio'].map(read).join('\n')+`
 let count=0
@@ -40,7 +40,8 @@ const bass=()=>prepareNote({part:'bass',n:31,length:3.8,gain:.51},.125)
 const first=bass()
 assert(first.speed>0)
 assert.equal(count,8)
-$('bassSound').value='synth'
+const ready=uprightBank
+uprightBank=null
 const classic=bass()
 assert(!classic.speed)
 assert.notEqual(first.buffer,classic.buffer)
@@ -64,10 +65,10 @@ for(const note of [first,classic]){
  assert.equal(output,bus)
 }
 assert.notDeepEqual(sources[0].buffer.data,sources[1].buffer.data)
-$('bassSound').value='sampled'
+uprightBank=ready
 assert.equal(bass().buffer,first.buffer)
 ctx.createBuffer=()=>{throw Error('unavailable')}
 loadUpright()
 assert.equal(bass().buffer,classic.buffer)
-assert($('bassSound').disabled)
+assert.equal(uprightBank,null)
 `)(assert,document)
