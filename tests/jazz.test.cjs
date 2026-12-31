@@ -27,6 +27,20 @@ assert.deepEqual(strum(0),[0,.008,.016,.024])
 assert.deepEqual(strum(3),strum(0).reverse())
 const horn=songEvents('brass',0,0).find(e=>e.part==='fill')
 assert(horn.length<1.6)
+const breaks={awning:'Trading twos',velvet:'After a breath',skate:'Pairs',wire:'Relay',drift:'Sonar'}
+for(const [id,section] of Object.entries(breaks)){
+ const rows=songs[id].bars
+ const start=rows.findIndex(row=>row.section===section)
+ assert(start>0&&start%4===0)
+ const parts=i=>Array.from({length:16},(_,s)=>songEvents(id,start+i,s)).flat()
+ if(id==='wire'){
+   assert(parts(0).some(e=>e.part==='bass'))
+   assert.deepEqual(new Set(parts(1).map(e=>e.part)),new Set(['kick','snare','hat']))
+ }else{
+   const leads=[0,1,2,3].flatMap(parts).filter(e=>e.part==='fill')
+   assert.equal(new Set(leads.map(e=>e.voice)).size,2)
+ }
+}
 const themes=new Set()
 for(const [id,song] of Object.entries(songs)){
  style=song.style

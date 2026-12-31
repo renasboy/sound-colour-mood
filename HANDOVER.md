@@ -27,6 +27,10 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 
 Section is a live readout of the score section shown in the centre caption. The shared action above Scene creates another jam or names the next written song. The owner wants to keep song selection for testing.
 
+## 2.18 Band exchanges
+
+Use exchange() for a short passage with custom accompaniment. Each backing row replaces the repeating groove for one bar. An empty bass string is a deliberate rest. The previous 30 titles keep their arrangements.
+
 ## 2.17 New scores
 
 The catalogue now has 24 public scores plus 11 evolving performances. Live Wire and Night Current intentionally enter with the rhythm section already playing.

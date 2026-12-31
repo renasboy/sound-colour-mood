@@ -38,7 +38,7 @@ function songLine(raw){
 // One row per rhythm part: kick, snare, cymbal, chords and bass.
 // Bass letters are root, fifth, octave, minor/major third and pickup.
 function groove(k,s,h,c,b){
- return {k,s,h,c,b:b.split(' ').map(x=>[parseInt(x[0],16),x[1],Number(x.slice(2))])}
+ return {k,s,h,c,b:b.split(' ').filter(Boolean).map(x=>[parseInt(x[0],16),x[1],Number(x.slice(2))])}
 }
 function chapter(section,harmony,melody,mode='band',voice='native'){
  const lines=melody.split('|')
@@ -62,7 +62,7 @@ function catalogueEvents(song,b,s){
  const st=song.style,odd=i%2,events=[]
  const [root,...voicing]=songChords[row.symbol]
  const next=songChords[song.bars[(b+1)%song.bars.length].symbol][0]
- const part=song.parts[mode==='lift'?2:odd]
+ const part=row.backing||song.parts[mode==='lift'?2:odd]
  const down=mode==='air',dub=mode==='dub',stop=mode==='stop'&&!odd
  const final=b===song.bars.length-1
  const add=(part,n,length,gain,delay=0)=>events.push({part,n,length,gain,delay,attack:part==='bass'?.007:0})
@@ -462,6 +462,12 @@ function duet(section,harmony,mode,first,call,second,answer){
  ])
 }
 
+// A short, scored exchange can temporarily replace the repeating groove.
+// Empty parts are intentional rests. Bar and visual cue timing stay intact.
+function exchange(rows,backing){
+ if(rows.length!==backing.length)throw Error('Missing exchange bar')
+ return rows.map((row,i)=>({...row,backing:backing[i]}))
+}
 // A descending minor turnaround, with a bright middle eight.
 {
  const h='Dm9 G13 Cmaj9 Fmaj7 Bdim E7b9 Am9 A7'
@@ -476,6 +482,14 @@ function duet(section,harmony,mode,first,call,second,answer){
   chapter('Open sky',bridge,'0D5 6F5 8A5|0G5 8E5 c-|2C5 6A4 8G4|0F4 a-|4A4 6D5 aF5|0E5 6D5 cB4|0G4 8- cE4|0G#4 6B4 aD5','lift','clarinet'),
   chapter('Puddles','Dm9 G13 Cmaj9 Fmaj7','0A4 6F4 aD4|0B3 8-|6E4 8G4 cD5|0C5 6-','air','piano'),
   chapter('Corner','Bdim E7b9 Am9 A7','0D5 6F5 8-|0B4 aG#4|0A4 6C5 aE5|0G5 8-','band','clarinet'),
+  exchange(duet('Trading twos','Dm9 G13 Cmaj9 A7 Dm9 G13 Em7 A7','band',
+   'piano','0D4 4F4 6A4 aC5|0B4 6G4 8-|0-|0- eE4|0F4 6E4 8D4 a-|0-|0G4 6B4 aD5|0C#5 6-',
+   'clarinet','0-|aB4 cD5|0E5 6G5 aE5|0C#5 8A4 c-|aF4 cA4|0B4 6D5 aF5 c-|0-|8A4 aG4 cE4 e-'),[
+   groove('0','','048c','','0r7 8f6'),groove('08','4','0468c','','0r4 4f4 8o4'),
+   groove('0','c','048ce','6','0r7 8f6'),groove('08','4','0468c','0','0r4 4f4 8o4 cp3'),
+   groove('0','','048c','','0r7 8f6'),groove('08','4','0468ce','2','0r4 4d4 8f4 cp3'),
+   groove('0','4','048c','','0r7 8f6'),groove('08','6c','04a','','0r6 8f4')
+  ]),
   chapter('Rain check',h,head,'lift','piano'),
   chapter('Home','Dm9 E7 Am9 Am6','2F4 6A4 aD5|0B4 6G#4 cE4|0C4 6E4 aB4|0A4 8-')
  ])
@@ -492,6 +506,9 @@ function duet(section,harmony,mode,first,call,second,answer){
   chapter('Curtains',h,verse,'band','electricPiano'),
   chapter('Sunroom',rise,'0B4 6D5 aF#5|0E5 6C#5 a-|0A4 8C#5|0D#5 8F#5|0G5 aE5|0C#5 6A4 cG4|0F#4 8-|6A4 aC5','lift','clarinet'),
   chapter('Hush','Gmaj7 Fsm7 Em9 A9','0B4 8-|6A4 cF#4|0G4 8B4|0A4 8-','air'),
+  duet('After a breath','Gmaj7 Fsm7 Em9 A13','band','clarinet',
+   '2B4 6D5 9-|0- cA4|0B4 6G4 8-|0- aC#5 cE5 e-','electricPiano',
+   'bD4 dF#4|0A4 6C#5 8-|aE4 cG4 eB4|0A4 6-'),
   chapter('Curtains',h,verse,'band','clarinet'),
   chapter('Fade','Gmaj7 A13 Dmaj7 Dmaj7','0D5 8B4|0A4 6G4|0F#4 cE4|0D4 8-','band','electricPiano')
  ])
@@ -507,6 +524,14 @@ function duet(section,harmony,mode,first,call,second,answer){
   chapter('Wheels',h,hook),
   chapter('Spotlight','Fmaj7 G13 Em7 Am7 Fmaj7 G13 E7 E7','2A4 6C5 aE5|0D5 6-|2G4 6B4 aD5|0C5 6-|2A4 6C5 aF5|0E5 6D5 aB4|0G#4 4B4 8D5 c-|0E5 4-','lift','trumpet'),
   chapter('Spin','Am7 D9 Am7 E7','0-|0- cA4 e-|0-|0- cB4 eG#4','dub'),
+  exchange(duet('Pairs','Am7 D9 Fmaj7 E7','band','native',
+   '0A4 3C5 6-|0- aF#4 cA4 e-|0A4 3C5 6E5 8-|0-','trumpet',
+   '8E5 bG5 e-|0F#5 3E5 6-|aC5 cA4 e-|0B4 3D5 6E5 8-'),[
+   groove('048c','4c','26ae','ae','0r2 2o2 4f2 6o2 8r3 co3'),
+   groove('048c','4c','26ae','26','0r3 4o2 6f2 8r3 co3'),
+   groove('048c','4c','26ae','ae','0r2 2f2 4o3 8r3 co3'),
+   groove('048','4c','26','','0r3 4f3 8o2 bl1 do1 ep2')
+  ]),
   chapter('Wheels',h,hook,'lift','trumpet'),
   chapter('Last lap','Fmaj7 G13 E7 Am7','0A4 2- aC5 c-|0B4 6D5 8-|0E5 2- aB4 c-|0A4 4-','stop')
  ])
@@ -522,6 +547,12 @@ function duet(section,harmony,mode,first,call,second,answer){
   chapter('Fuse',h,cut),
   chapter('Arc',h,'0A4 cF4|0D4 8-|0Eb4 6G4 cBb4|0A4 8-|0F4 6D4|0G4 8Bb4|0E4 cC#4|0D4 6-','lift','electricPiano'),
   chapter('Short circuit','Dm7 Dm7 Ebmaj7 A7','0-|0-|0-|0- eA3','dub'),
+  exchange(chapter('Relay','Dm7 Dm7 Ebmaj7 A7','0-|0-|0-|0- cA3 eC#4'),[
+   groove('0','','08','','0r3 3f2 6r4 al2 dr2'),
+   groove('039','47acf','0268be','',''),
+   groove('06','4','028','','0r4 6f2 8r4'),
+   groove('03a','4679ce','028b','','0r3')
+  ]),
   chapter('Fuse',h,cut,'lift'),
   chapter('Trip','Gm7 Bbmaj7 A7 Dm7','0G3 3- aD4|0Bb3 8-|0A3 4- cC#4|0D4 4-')
  ])
@@ -537,6 +568,14 @@ function duet(section,harmony,mode,first,call,second,answer){
   chapter('Channel',h,tide),
   chapter('Pressure','Am9 Em9 Cmaj7 B7','0E4 6C4 8-|0B3 aG3|0C4 8E4|0D#4 8-','dub'),
   chapter('Float','Gmaj7 Dmaj7 Am9 B7','0F#4 aD4|0A4 cF#4|0E4 8C4|0B3 8-','air','electricPiano'),
+  exchange(duet('Sonar','Em9 Cmaj7 Am9 B7','band','electricPiano',
+   '0E4 6G4 8-|0- aB3 cE4|0- 8C4 cE4|0D#4 6-','native',
+   'aB3 eG3|0E3 6-|0A3 6-|8B3 aF#3 c-'),[
+   groove('0a','4c','26ae','','0r8'),
+   groove('0a','4c','26ae','','8r8'),
+   groove('0a','4c','26ae','','8r8'),
+   groove('0a','4','26','','0r6')
+  ]),
   chapter('Riptide',h,tide,'lift'),
   chapter('Return','Am9 B7 Em9 Em9 Am9 B7 Em9 Em9','0C4 6E4|0D#4 8B3|0E4 aF#4|0G4 8-|0A4 6G4|0F#4 aD#4|0E4 8B3|0E3 8-')
  ])

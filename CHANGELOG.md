@@ -1,5 +1,9 @@
 # Release history
 
+## 2.18.0
+
+- Added short instrumental exchanges to the five 2.17 titles. Live Wire features a drum break. Under the Awning trades piano and clarinet phrases.
+
 ## 2.17.0
 
 - Added Under the Awning, Velvet Sunday, Roller Palace, Live Wire and Night Current. Matched Settings actions to the player and constrained the inline Fullscreen icon.

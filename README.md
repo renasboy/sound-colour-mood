@@ -6,6 +6,8 @@ Press **Play** to hear a small virtual band and see each instrument move the art
 
 Try **White Linen** for nylon guitar and clarinet, or **Brass Knuckles** for clipped trumpet calls and electric piano replies.
 
+Listen for piano and clarinet trading phrases in **Under the Awning** or the drums taking over in **Live Wire**.
+
 Choose a mood, style or song. **Similar** beside **Surprise** changes the title while keeping your mood, style, scene and volume. **Surprise** draws from all 35 titles without replacement, pairing music with a matching mood and scene. Reloading starts a new shuffle. The familiar opening Jazz performance is called Golden Hour.
 
 Settings always show the same music controls. Screen wake appears below Volume on supported browsers. Open How to play below Favourites for help and Reset preferences.
@@ -16,20 +18,29 @@ Each style includes a changing performance alongside the pieces below. The centr
 
 | Style | Song | Listen for |
 |---|---|---|
+| Reggae | Ember Bay | A one-drop groove and a trumpet beacon |
 | Reggae | Lantern Yard | One-drop rhythm, trumpet answer and a dub break |
+| Hip-hop | Concrete Steps | Low piano and stop-time cuts |
 | Hip-hop | Underpass | Low piano chops and a heavy backbeat |
+| Jazz | Under the Awning | Piano and clarinet trading twos |
 | Jazz | Across the Platform | Trumpet and piano swap a question and answer |
 | Jazz | Last Tram Out | Trumpet calls and stop-time breaks |
 | Jazz | The Brass Balcony | Piano and trumpet trading a B-flat theme |
+| Funk | Brass Knuckles | Horn riff with electric piano replies |
 | Funk | Loose Hinge | A clipped E9 riff and horn punches |
+| Soul | Velvet Sunday | Clarinet leaves space for electric piano |
 | Soul | Window Seat | Clarinet and electric piano overlap at phrase endings |
 | Soul | Unsent Letters | Descending bass, clarinet and electric piano |
+| Bossa nova | White Linen | Nylon guitar and a clarinet reprise |
 | Bossa nova | Salt on the Steps | A slower nylon guitar tune that slips into minor |
 | Blues | Two Chairs on the Porch | A guitar turnaround answered on piano |
 | Blues | Hot Solder | Twelve-bar guitar and piano exchanges |
 | Swing | Hat Check | A fast head with a clarinet bridge |
+| Disco | Roller Palace | Guitar and brass over a four-on-the-floor kick |
 | Disco | Chrome Carousel | Octave bass and a brass refrain |
+| Jungle | Live Wire | Bass hands off to a drum break |
 | Jungle | Switchyard | Broken drums and a low F minor call |
+| Drum & bass | Night Current | Sub bass drops out between answering phrases |
 | Drum & bass | Below the Buoys | Sustained sub notes with a high answering line |
 
 Older favourites can still play Rain on the Quay. Songs use the existing instrument banks. No additional downloads are required.

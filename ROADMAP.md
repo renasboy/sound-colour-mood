@@ -119,6 +119,10 @@ Check single-row discovery and stable playback controls on narrow phones. Music 
 
 Compare the immediate starts in Jungle and Drum & bass with the slower builds in the earlier songs.
 
+## 2.18.0 — Band exchanges
+
+Listen for the handoff in Relay and the silence before Riptide. Consider longer song forms next.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.
