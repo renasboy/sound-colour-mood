@@ -1,7 +1,8 @@
 let listening=0
 let jam=false,alt=false
 let vary=true,drums,reshuffle=false
-const leadHistory=[]
+const leadHistory=[],rhythmHistory=[]
+let bassFirst=true
 let bandReply=null,trade=null,idea=null,tradeAt=-1
 function planTrade(){
  trade=null
@@ -16,7 +17,13 @@ function planTrade(){
    // Change the placement between performances, never during a phrase.
    tradeAt=bar+(section===0||Math.random()<.5?0:4)
  }
- if(bar===tradeAt)idea=inventMotif(leadHistory,bar,pool,tune)
+ if(bar===tradeAt){
+   if(section===1)bassFirst=Math.random()<.5
+   const source=(section===1)===bassFirst?'bass':'drums'
+   const fromRhythm=section===1||section===2
+   idea=(fromRhythm&&rhythmMotif(rhythmHistory,source,leadHistory.at(-1)?.n??65))
+     ||inventMotif(leadHistory,bar,pool,tune)
+ }
  if(!idea)return
  // Occasionally recall the idea late in the section on fresh harmony.
  if(offset===13&&section%2===1&&Math.random()<.5){
@@ -26,7 +33,7 @@ function planTrade(){
  if(bar===tradeAt||bar===tradeAt+1)trade={motif:idea,answer:bar!==tradeAt}
 }
 function choose(requested){
- leadHistory.length=0
+ rhythmHistory.length=leadHistory.length=0
  trade=idea=null
  tradeAt=-1
  bandReply=null
@@ -343,6 +350,7 @@ function schedule(until){
      alt=rhythm===1||(rhythm===2&&Math.floor(bar/4)%2===1)
      drums=drumBar(style,bar-origin,alt)
      planTrade()
+     rhythmHistory.length=0
      bandReply=vary&&listening===0&&!(jam&&spotlight(bar))?replyFor(bar,leadHistory.slice(-2)):null
    }
    const localBar=bar-origin
@@ -350,6 +358,11 @@ function schedule(until){
    const evolving=vary&&selection===-1&&listening===0&&!(jam&&spotlight(bar))
    const mix=evolving?shapeBand(band,section*16+bar-tuneStart,slot):band
    const events=listening===0?mix:band.filter(e=>(e.part==='fill')===(listening===1))
+   if(evolving&&section>=1&&section<=2){
+     for(const e of events)if(e.part==='bass'||e.part==='kick'||e.part==='snare'){
+       rhythmHistory.push({at:slot,part:e.part,n:e.n,ghostStroke:e.ghostStroke})
+     }
+   }
    for(const e of events)if(e.part==='fill'){
      leadHistory.push({bar,n:e.n})
      if(leadHistory.length>12)leadHistory.shift()

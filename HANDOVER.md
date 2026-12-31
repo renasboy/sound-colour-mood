@@ -27,6 +27,10 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 
 Section is a live readout of the score section shown in the centre caption. The shared action above Scene creates another jam or names the next written song. The owner wants to keep song selection for testing.
 
+## 2.21 Rhythm leads
+
+Sections 1 and 2 alternate who initiates an exchange. Keep only the previous bar of rhythm events and fall back to melodic invention on sparse bars.
+
 ## 2.20 Improvisation
 
 The owner wants the band to invent material during a performance. Keep the interface unchanged and protect the written scores. In full-band Auto performances, planTrade schedules exchanges in sections 0–4. inventMotif borrows contour from scheduled notes and timing from the ranked pool. voiceMotif fits each response to the current chord. Melody-locked favourites retain their saved line. No microphone or persistent learning is involved.

@@ -151,7 +151,7 @@ footer{backdrop-filter:blur(16px)}
 <p>Use Fullscreen <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg> to hide the controls. Double-tap or press Escape to bring them back.</p>
 <p>Volume and screen wake are remembered on this device. Resetting them leaves favourites unchanged.</p>
 <button id="resetPrefs"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Reset preferences</button>
-<p>Sound Colour Mood · 2.20.0</p>
+<p>Sound Colour Mood · 2.21.0</p>
 </details>
 <p id="prefStatus" role="status"></p>
 <div hidden>
@@ -654,6 +654,26 @@ function inventMotif(history,clock,candidates,current,random=Math.random){
    if(moves.length>2)moves[2]=-moves[1]
  }
  return {moves,rhythm,anchor:heard[0].n,mirror:random()<.5}
+}
+
+// Borrow attacks from one actual bar. Leave ghost strokes and very
+// close hits to the drummer. Dense grooves contribute up to four notes.
+function rhythmMotif(hits,source,anchor){
+ const picked=[]
+ for(const hit of hits){
+   if(hit.ghostStroke||hit.at-(picked.at(-1)?.at??-2)<2)continue
+   if(source==='bass'?hit.part==='bass':hit.part==='kick'||hit.part==='snare')picked.push(hit)
+ }
+ if(picked.length<2)return null
+ const notes=picked.length<=4?picked:[picked[0],picked[2],picked.at(-2),picked.at(-1)]
+ const rhythm=notes.map(({at})=>[at,0,3])
+ const moves=notes.map((hit,i)=>{
+   if(!i)return 0
+   if(source==='drums')return hit.part==='kick'?-1:1
+   return Math.sign(hit.n-notes[i-1].n)
+ })
+ if(!moves.some(Boolean))moves[1]=1
+ return {rhythm,moves,anchor,source,mirror:true}
 }
 
 // Revoice on each downbeat. Use the same chord extensions as the backing
@@ -2137,7 +2157,8 @@ function sample(part,n,style,voice=0,stroke='normal',limit=Infinity){
 let listening=0
 let jam=false,alt=false
 let vary=true,drums,reshuffle=false
-const leadHistory=[]
+const leadHistory=[],rhythmHistory=[]
+let bassFirst=true
 let bandReply=null,trade=null,idea=null,tradeAt=-1
 function planTrade(){
  trade=null
@@ -2152,7 +2173,13 @@ function planTrade(){
    // Change the placement between performances, never during a phrase.
    tradeAt=bar+(section===0||Math.random()<.5?0:4)
  }
- if(bar===tradeAt)idea=inventMotif(leadHistory,bar,pool,tune)
+ if(bar===tradeAt){
+   if(section===1)bassFirst=Math.random()<.5
+   const source=(section===1)===bassFirst?'bass':'drums'
+   const fromRhythm=section===1||section===2
+   idea=(fromRhythm&&rhythmMotif(rhythmHistory,source,leadHistory.at(-1)?.n??65))
+     ||inventMotif(leadHistory,bar,pool,tune)
+ }
  if(!idea)return
  // Occasionally recall the idea late in the section on fresh harmony.
  if(offset===13&&section%2===1&&Math.random()<.5){
@@ -2162,7 +2189,7 @@ function planTrade(){
  if(bar===tradeAt||bar===tradeAt+1)trade={motif:idea,answer:bar!==tradeAt}
 }
 function choose(requested){
- leadHistory.length=0
+ rhythmHistory.length=leadHistory.length=0
  trade=idea=null
  tradeAt=-1
  bandReply=null
@@ -2479,6 +2506,7 @@ function schedule(until){
      alt=rhythm===1||(rhythm===2&&Math.floor(bar/4)%2===1)
      drums=drumBar(style,bar-origin,alt)
      planTrade()
+     rhythmHistory.length=0
      bandReply=vary&&listening===0&&!(jam&&spotlight(bar))?replyFor(bar,leadHistory.slice(-2)):null
    }
    const localBar=bar-origin
@@ -2486,6 +2514,11 @@ function schedule(until){
    const evolving=vary&&selection===-1&&listening===0&&!(jam&&spotlight(bar))
    const mix=evolving?shapeBand(band,section*16+bar-tuneStart,slot):band
    const events=listening===0?mix:band.filter(e=>(e.part==='fill')===(listening===1))
+   if(evolving&&section>=1&&section<=2){
+     for(const e of events)if(e.part==='bass'||e.part==='kick'||e.part==='snare'){
+       rhythmHistory.push({at:slot,part:e.part,n:e.n,ghostStroke:e.ghostStroke})
+     }
+   }
    for(const e of events)if(e.part==='fill'){
      leadHistory.push({bar,n:e.n})
      if(leadHistory.length>12)leadHistory.shift()

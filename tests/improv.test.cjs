@@ -1,6 +1,10 @@
 const assert=require('node:assert/strict')
 const read=name=>require('node:fs').readFileSync('src/'+name+'.js','utf8')
 new Function('assert','document',read('score')+read('audio')+`
+const hits=[{at:0,part:"bass",n:36},{at:2,part:"snare",ghostStroke:true},{at:4,part:"kick"},{at:5,part:"snare"},{at:7,part:"bass",n:43},{at:12,part:"snare"}]
+assert.deepEqual(rhythmMotif(hits,"bass",65).moves,[0,1])
+assert.deepEqual(rhythmMotif(hits,"drums",65).rhythm.map(x=>x[0]),[4,12])
+assert.equal(rhythmMotif([],"bass",65),null)
 const history=[63,67,65,68].map(n=>({bar:3,n}))
 assert.equal(inventMotif(history,9,[1,2],1),null)
 assert.equal(inventMotif(history,4,[1],1),null)

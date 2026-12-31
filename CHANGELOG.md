@@ -1,5 +1,9 @@
 # Release history
 
+## 2.21.0
+
+- The lead borrows timing from the previous bass or drum bar and fits the answer to the current chord.
+
 ## 2.20.0
 
 - The 11 evolving performances now build short phrases from recent lead notes and rhythms from compatible melodies. The accompaniment answers, and occasionally returns to the idea later. Written songs are unchanged.

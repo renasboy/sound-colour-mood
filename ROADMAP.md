@@ -133,8 +133,11 @@ Test the new two-bar exchanges across the 11 evolving titles. Listen for continu
 
 ## Proposed next experiments
 
-- 2.21 — Let a bass rhythm or drum accent start a phrase that the lead picks up. Protect each style’s core groove.
 - 2.22 — Remember a distinctive phrase across sections, then bring it back in a different register or with a different instrument. Keep that memory local to one performance.
+
+## 2.21.0 — Rhythm leads
+
+The lead borrows timing from the previous bass or drum bar and fits the answer to the current chord.
 
 ## Next priorities
 

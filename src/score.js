@@ -490,6 +490,26 @@ function inventMotif(history,clock,candidates,current,random=Math.random){
  return {moves,rhythm,anchor:heard[0].n,mirror:random()<.5}
 }
 
+// Borrow attacks from one actual bar. Leave ghost strokes and very
+// close hits to the drummer. Dense grooves contribute up to four notes.
+function rhythmMotif(hits,source,anchor){
+ const picked=[]
+ for(const hit of hits){
+   if(hit.ghostStroke||hit.at-(picked.at(-1)?.at??-2)<2)continue
+   if(source==='bass'?hit.part==='bass':hit.part==='kick'||hit.part==='snare')picked.push(hit)
+ }
+ if(picked.length<2)return null
+ const notes=picked.length<=4?picked:[picked[0],picked[2],picked.at(-2),picked.at(-1)]
+ const rhythm=notes.map(({at})=>[at,0,3])
+ const moves=notes.map((hit,i)=>{
+   if(!i)return 0
+   if(source==='drums')return hit.part==='kick'?-1:1
+   return Math.sign(hit.n-notes[i-1].n)
+ })
+ if(!moves.some(Boolean))moves[1]=1
+ return {rhythm,moves,anchor,source,mirror:true}
+}
+
 // Revoice on each downbeat. Use the same chord extensions as the backing
 // and move by one chord tone at a time, turning around at the register edge.
 function voiceMotif(motif,tones,key,style,answer){

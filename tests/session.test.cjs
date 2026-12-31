@@ -15,6 +15,7 @@ for(style=0;style<11;style++){
  values.tempo=styles[style].bpm
  pool=rankTunes(style,values.tempo,2,values.loop)
  const variants=new Set()
+ const sources=new Set()
  for(let run=0;run<5;run++){
    bar=slot=0;chooseTune(-1,0,true);choose(values.loop);next=.065
    visuals.length=0
@@ -25,11 +26,13 @@ for(style=0;style<11;style++){
      if(trade){
        assert(!spotlight(b)&&b>=4&&b<80)
        if(!trade.answer)calls++
+       if(trade.motif.source)sources.add(trade.motif.source)
        if(b===4)variants.add(JSON.stringify(trade.line))
      }
    }
    assert(calls>=4&&calls<=7)
  }
+ assert.deepEqual(sources,new Set(["bass","drums"]))
  assert(variants.size>1,"Repeated first exchange for style "+style)
 }
 assert(count>0)
