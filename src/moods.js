@@ -57,7 +57,6 @@ $('again').onclick=()=>{
  if(!charts[style])m.loop=pick(loopsForMood.filter(n=>n!==heardLoop))
  m.key=Number($('key').value)
  applyMix(m,heardTune)
- $('panel').close()
  if(!playing&&!$('play').disabled)$('play').click()
 }
 // A title is identified by its style as well as its optional score ID.

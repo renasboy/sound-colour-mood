@@ -79,7 +79,6 @@ footer{backdrop-filter:blur(16px)}
  main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
 }
 
-#again{width:100%;color:var(--accent);margin-bottom:16px;white-space:normal;line-height:1.35;padding-block:8px}
 #prefStatus:empty{display:none}
 #help>summary{font-weight:500}
 #resetPrefs{font-size:14px}
@@ -88,4 +87,20 @@ footer{backdrop-filter:blur(16px)}
 @media(prefers-reduced-motion:no-preference){
  header,footer,#caption,main:after{transition:opacity .32s,visibility .32s}
  .immersive header,.immersive footer,.immersive #caption,.immersive:after{opacity:0;pointer-events:none}
+}
+.discovery{display:flex;gap:8px}
+.discovery button{white-space:nowrap}
+@media(max-width:680px){
+ .brand span{max-width:48px}
+ header{gap:6px}
+ .discovery button,#surprise,#settings{font-size:13px;padding-inline:8px}
+}
+@media(max-width:560px){
+ header{display:grid;grid-template-columns:1fr auto}
+ .discovery{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:1fr 1.15fr}
+ .discovery button,#surprise{padding-inline:3px;white-space:normal}
+ #caption{top:max(15%,calc(max(14px,env(safe-area-inset-top)) + 104px))}
+}
+@media(max-width:560px) and (max-height:460px){
+ #caption{top:106px}
 }

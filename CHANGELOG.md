@@ -1,5 +1,9 @@
 # Release history
 
+## 2.14.0
+
+- Paired Another like this with Surprise me on the main screen. Added Ember Bay (reggae), Concrete Steps (hip-hop), Brass Knuckles (funk) and White Linen (bossa nova).
+
 ## 2.13.0
 
 - Unified Settings and removed comparison text and playback-specific controls. Moved screen wake under Volume and help under Favourites.

@@ -371,3 +371,72 @@ function duet(section,harmony,mode,first,call,second,answer){
    duet('Streetlight','Dbmaj7 Eb9 Abmaj7 Ab6','band','clarinet','0F5 6Eb5 8C5|0Db5 8-|2C5 6Bb4 8Ab4|0Ab4 8-','electricPiano','0Ab3 8F4|0G4 4Bb4 8Db5 cG4|0Eb4 8C4|0Eb4 8-')
  ])
 }
+
+// A one-drop with a long space before the first bass answer.
+{
+ const verse='G G C G Em D C G'
+ const tune='6B4 aA4 cG4|6- cD4|0E4 6G4 a-|4D4 8-|2G4 6B4 aD5|0A4 8- cF#4|0G4 6E4 cD4|0G4 8-'
+ writeSong('lantern',0,'Ember Bay',73,'',.04,1.05,[
+  groove('8','8','02468ace','26ae','3r4 9f2 co3'),
+  groove('8e','8','0268ae','26ae','0r6 ar2 df2'),
+  groove('08','8','02468ace','267ae','0r3 6f2 8o4 er2')
+ ],[
+  chapter('Shore',verse,tune),
+  chapter('Low tide','Em Em C D','0-|0- eB4|0G4 6-|0-','dub'),
+  duet('Beacon','C G C D','lift','trumpet','0E5 6D5 8-|0-|2C5 6B4 a-|0-','piano','0-|4D4 6G4 aB4 c-|0-|2A4 6F#4 aD4'),
+  chapter('Shore',verse,tune,'band','trumpet'),
+  chapter('Current','Em D C C','0B4 aG4|0A4 6-|4G4 8E4|0-','lift'),
+  chapter('Harbour','C D G G','2E4 6G4|2F#4 6A4|0B4 6A4 cG4|0-')
+ ])
+}
+// Half-time hook in a low register, cut short by the rhythm section.
+{
+ const loop='Cm Cm Dbmaj7 Cm Cm Ab G7 Cm'
+ const hook='0C4 3- 7G4 9- eEb4|0C4 4-|6Db4 8- bF4 d-|0Eb4 4C4 6-|0C4 3- 7G4 9- eBb4|0Ab4 5- bEb4|0D4 4- aB3|0C4 6-'
+ writeSong('steps',1,'Concrete Steps',87,'',.115,2.1,[
+  groove('037a','48c','02468ace','07','0r6 7o2 ar5'),
+  groove('06bd','4c','024689acef','0b','0r5 6f4 br2 do2'),
+  groove('029e','4bc','023468ace','29e','0r8 9o3 er2')
+ ],[
+  chapter('Block',loop,hook,'band','piano'),
+  chapter('Cut','Cm Cm Dbmaj7 Cm','0C5 2-|0-|0Db5 2-|0-','stop','piano'),
+  chapter('Tunnel','Fm7 Cm Fm7 G7','3Ab4 7G4 bF4|0Eb4 6-|3C5 7Ab4 bG4|0D4 4-','lift','electricPiano'),
+  chapter('Block',loop,hook,'band','piano'),
+  chapter('Drums','Cm Cm Cm G7','0-|0-|0-|0- cB3','dub'),
+  chapter('Exit','Ab Fm7 G7 Cm','0C4 6Eb4|0F4 6-|7D4 bB3|0C4 4-','stop','piano')
+ ])
+}
+{
+ const riff='0E4 2- 5G4 7A4 9- cB4 e-|3D5 5B4 7- aA4 c-|0E4 2- 5G4 7A4 9- cB4 e-|0D5 3- 6E5 8-'
+ const vamp='E9 E9 E9 E9'
+ const answer='0-|8G4 aE4 c-|0-|9A4 bG4 dE4'
+ writeSong('brass',3,'Brass Knuckles',108,'',.022,.78,[
+  groove('03a','4c','02468ace','27be','0r3 3o2 7l2 af2 er1'),
+  groove('069e','4bc','024678ae','16ad','0r4 6f2 9l2 co2'),
+  groove('038b','4c','02468acef','257ad','0r2 3o2 6l1 8f2 br3')
+ ],[
+  chapter('Downbeat',vamp,riff,'band','trumpet'),
+  duet('Trade',vamp,'band','trumpet',riff,'electricPiano',answer),
+  chapter('Climb','A9 A9 B9 B9','0C#5 3- aE5 c-|6G5 8- cE5|0D#5 3- aF#5 c-|6A5 8- cF#5','lift','trumpet'),
+  chapter('Cuts',vamp,'0E5 2-|0-|0D5 2-|0- bB4 dD5','stop','trumpet'),
+  chapter('Pocket',vamp,'0-|0- aB4 dG4|0E4 3-|0-','dub'),
+  duet('Trade',vamp,'lift','trumpet',riff,'electricPiano',answer),
+  chapter('Detour','G9 A9 G9 B9','2B4 5D5 7-|2C#5 5E5 7-|2B4 5D5 7-|2D#5 5F#5 7-','band','trumpet'),
+  chapter('Downbeat',vamp,riff,'stop','trumpet')
+ ])
+}
+{
+ const h='Fmaj9 Fm9 Em7 A7b9 Dm9 G13 Cmaj9 C7'
+ const line='0A4 aC5 eG4|0Ab4 8G4 cF4|0E4 aG4|0Bb4 6A4 cE4|0F4 6E4 aD4|0B3 6D4 aE4|0G4 c-|6E4 aG4 eBb4'
+ writeSong('linen',5,'White Linen',84,'',0,3.8,[
+  groove('068e','6c','02468ace','036a','0r6 8f6'),
+  groove('068e','48e','02468ace','148b','0r6 8f5 ep2'),
+  groove('068e','6ce','02468ace','0369c','0r5 6o2 8f6')
+ ],[
+  chapter('Veranda',h,line),
+  chapter('Shade','Bbmaj7 Ebmaj7 Am7 D9 Gm7 C9 Fmaj7 C7','0D5 6C5 aA4|0G4 8-|6E4 aG4|0F#4 8A4|0Bb4 6D5|0E5 6D5 aC5|0A4 a-|0- cG4','lift','clarinet'),
+  chapter('Still air','Fmaj7 Fm7 Em7 A7','0A4 cG4|0Ab4 cF4|0G4 cE4|0C#4 8-','air'),
+  chapter('Veranda',h,line,'band','clarinet'),
+  chapter('Fold','Dm9 G13 Cmaj9 C6','2F4 6A4 aC5|0B4 6A4 aF4|0E4 8D4|0C4 8-')
+ ])
+}

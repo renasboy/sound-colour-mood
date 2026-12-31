@@ -5,7 +5,7 @@ const visible=page.split('<div hidden>')[0]
 assert.doesNotMatch(visible,/Next song|Original jam|sectionRow|songHelp|<summary>More|Melody|Pattern/)
 assert.match(visible,/Another like this/)
 let pos=-1
-for(const id of ['id="song"','id="again"','id="scene"','id="volume"','id="awake"','Favourites','How to play']){
+for(const id of ['id="surprise"','id="again"','id="settings"','id="song"','id="scene"','id="volume"','id="awake"','Favourites','How to play']){
  const at=visible.indexOf(id)
  assert(at>pos,id)
  pos=at

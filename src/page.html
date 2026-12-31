@@ -10,7 +10,7 @@
 @@CSS@@</style>
 <main tabindex="-1">
 <canvas aria-hidden="true"></canvas>
-<header><div class="brand"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 40 40" fill="none" stroke-width="2"><circle cx="13" cy="21" r="11" stroke="#77ebe8"/><circle cx="26" cy="21" r="11" stroke="#f59bc7"/><circle cx="20" cy="12" r="11" stroke="#c7a6ff"/></svg><span>Sound Colour Mood</span></div><button id="surprise">✦ Surprise me</button><button id="settings" aria-haspopup="dialog">☷　Settings</button></header>
+<header><div class="brand"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 40 40" fill="none" stroke-width="2"><circle cx="13" cy="21" r="11" stroke="#77ebe8"/><circle cx="26" cy="21" r="11" stroke="#f59bc7"/><circle cx="20" cy="12" r="11" stroke="#c7a6ff"/></svg><span>Sound Colour Mood</span></div><div class="discovery"><button id="surprise">✦ Surprise me</button><button id="again">↻ Another like this</button></div><button id="settings" aria-haspopup="dialog">☷　Settings</button></header>
 <div id="caption"><div class="sceneNav"><button id="prev" aria-label="Previous scene">‹</button><h1 id="world" aria-live="polite"></h1><button id="nextScene" aria-label="Next scene">›</button></div><small></small><div class="signature">Music you can watch. Colours you can hear.</div></div>
 <footer><div id="invite">Play or pick a mood in Settings</div><div id="progress" aria-label="Chord progression"></div><button id="play">▶　Play</button><button id="immerse" title="Fullscreen" aria-label="Fullscreen">⛶</button></footer>
 <div id="hint" role="status"></div>
@@ -21,7 +21,6 @@
 <label>Mood<select id="mood"></select></label>
 <label>Style <select id="style"><option>Reggae</option><option>Hip-hop</option><option>Jazz</option><option>Funk</option><option>Soul</option><option>Bossa nova</option><option>Blues</option><option>Swing</option><option>Disco</option><option>Jungle</option><option>Drum & bass</option></select></label>
 <label>Song<select id="song"></select></label>
-<button id="again">↻　Another like this</button>
 <label>Scene<select id="scene"><option>Auto</option><option>Orbit</option><option>Harbour</option><option>Skyline</option><option>Disco</option><option selected>Musical Garden</option><option>Ocean</option><option>Cosmos</option><option>Liquid Paint</option><option>Tropical Island</option><option>Living Sketchbook</option></select></label>
 <label>Volume<input type="range" id="volume" value="30"></label>
 <div id="wakeOptions" hidden>
@@ -40,7 +39,7 @@
 <p>Use ⛶ to hide the controls. Double-tap or press Escape to bring them back.</p>
 <p>Volume and screen wake are remembered on this device. Resetting them leaves favourites unchanged.</p>
 <button id="resetPrefs">Reset preferences</button>
-<p>Sound Colour Mood · 2.13.0</p>
+<p>Sound Colour Mood · 2.14.0</p>
 </details>
 <p id="prefStatus" role="status"></p>
 <div hidden>

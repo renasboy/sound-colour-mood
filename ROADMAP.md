@@ -103,6 +103,10 @@ Section follows the current written score. Next song previews its destination. F
 
 Evaluate the three duets for phrase timing, space between replies and balance when both players overlap. Compare with Last Tram Out. Verify the simplified Settings on mobile before adding further controls.
 
+## 2.14.0 — Discovery
+
+Compare Ember Bay, Concrete Steps, Brass Knuckles and White Linen with their neighbours using the two header buttons.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.

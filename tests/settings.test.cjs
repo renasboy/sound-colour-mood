@@ -73,7 +73,7 @@ for(const entry of songOrder){
  assert.equal($('scene').selectedIndex,5)
  assert.equal($('volume').value,18)
 }
-assert.equal(songOrder.length,26)
+assert.equal(songOrder.length,30)
 for(let round=0;round<4;round++){
  const heard=new Set()
  for(let n=0;n<songOrder.length;n++){

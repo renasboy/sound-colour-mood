@@ -27,6 +27,10 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 
 Section is a live readout of the score section shown in the centre caption. The shared action above Scene creates another jam or names the next written song. The owner wants to keep song selection for testing.
 
+## 2.14 Discovery and songs
+
+Keep both discovery actions together outside Settings. The 30 titles include 19 public scores. Use stable, unique IDs for saved favourites.
+
 ## 2.13 Stable controls and musical conversations
 
 The owner found the changing controls confusing. Keep playback implementation details internal. The Song selector combines 11 named evolving performances with 15 public scores. Golden Hour is the original opening Jazz in G. Only the centre caption shows section names. Another like this cycles within a style. Surprise me draws from all public titles. The hidden melody and pattern values still support previous favourites and the scheduler.
