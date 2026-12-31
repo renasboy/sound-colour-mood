@@ -95,6 +95,10 @@ The owner loved Last Tram Out. Compare the new scores individually and keep the 
 
 The current collection was well received. Continue testing explicit song selection alongside Surprise me while expanding and curating the catalogue. Revisit whether to simplify navigation after listening feedback.
 
+## 2.12.1 — Song navigation
+
+Section follows the current written score. Next song previews its destination. For the next listening experiment, consider writing a new song with short instrumental calls, replies and rests. Compare it with Last Tram Out without changing that reference.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.

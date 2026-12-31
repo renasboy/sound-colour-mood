@@ -8,7 +8,7 @@ Six moods draw on eleven styles and ten scenes. In Original jam, use **Another l
 
 ## Play a written song
 
-Choose a style and then a title under Song. Each written piece has its own score and loops after the ending. **Next song** goes through the full collection in the order below. Switching styles while a song is selected opens the first song in the new style. Return to **Original jam** for the generator, Melody, Pattern and Another like this.
+Choose a style and then a title under Song. Each written piece has its own score and loops after the ending. **Section** shows the part currently playing. **Next song** names the next title and goes through the full collection in the order below. Switching styles while a song is selected opens the first song in the new style. Return to **Original jam** for the generator, Melody, Pattern and Another like this.
 
 | Style | Song | Listen for |
 |---|---|---|

@@ -1,5 +1,9 @@
 # Release history
 
+## 2.12.1
+
+- Show the current section below Song. Move the jam or song action above Scene and name the next track. Simplify the tab icon to three audio bars.
+
 ## 2.12.0
 
 - Surprise me shuffles all 12 published songs with matching moods and scenes, including both Jazz titles.

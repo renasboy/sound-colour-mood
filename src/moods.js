@@ -8,6 +8,7 @@ const moods=[
  {name:'Energised',styles:[9,10,8,3],scenes:[1,4,3],loops:[7,2,4],speed:1,heat:59}
 ]
 const songOrder=styles.flatMap((_,i)=>styleSongs(i))
+const nextSongId=()=>songOrder[(songOrder.indexOf(songId)+1)%songOrder.length]
 const pick=list=>list[Math.floor(Math.random()*list.length)]
 const moodSelect=$('mood')
 moodSelect.innerHTML='<option value="-1">Custom</option>'+moods.map((m,i)=>'<option value="'+i+'">'+m.name+'</option>').join('')
@@ -48,7 +49,7 @@ moodSelect.onchange=()=>{
 }
 $('again').onclick=()=>{
  if(songId){
-   const nextId=songOrder[(songOrder.indexOf(songId)+1)%songOrder.length]
+   const nextId=nextSongId()
    const st=songs[nextId].style
    const mood=Number(moodSelect.value)
    const mix=defaultMix(moods[mood]?.styles.includes(st)?mood:-1,st,$('scene').selectedIndex)

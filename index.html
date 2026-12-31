@@ -5,7 +5,7 @@
 <title>Sound Colour Mood</title>
 <meta name="theme-color" content="#0b1020">
 <meta name="description" content="Pick a mood or let the band surprise you. Explore eleven musical styles and ten animated worlds that move with the music.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23101624%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%225%22%20r%3D%224%22%20fill%3D%22%23c7a6ff%22%2F%3E%3Ccircle%20cx%3D%225%22%20cy%3D%2210%22%20r%3D%224%22%20fill%3D%22%2377ebe8%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2210%22%20r%3D%224%22%20fill%3D%22%23f59bc7%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23101624%22%2F%3E%3Cg%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20stroke%3D%22%2377ebe8%22%20d%3D%22M4%206v5%22%2F%3E%3Cpath%20stroke%3D%22%23c7a6ff%22%20d%3D%22M8%203v10%22%2F%3E%3Cpath%20stroke%3D%22%23f59bc7%22%20d%3D%22M12%205v4%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1020;color:#fffbef;font:15px system-ui;--accent:#ffce74}
@@ -88,7 +88,9 @@ footer{backdrop-filter:blur(16px)}
  main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
 }
 
-#again{width:100%;color:var(--accent)}
+#sectionRow:not([hidden]){display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#songSection{width:58%;color:var(--accent);font-weight:500;padding-left:9px}
+#again{width:100%;color:var(--accent);margin-bottom:16px;white-space:normal;line-height:1.35;padding-block:8px}
 #prefStatus:empty{display:none}
 #more>summary{font-weight:500}
 #more details{border-bottom:0;margin-bottom:0}
@@ -114,15 +116,16 @@ footer{backdrop-filter:blur(16px)}
 <label>Style <select id="style"><option>Reggae</option><option>Hip-hop</option><option>Jazz</option><option>Funk</option><option>Soul</option><option>Bossa nova</option><option>Blues</option><option>Swing</option><option>Disco</option><option>Jungle</option><option>Drum & bass</option></select></label>
 <div id="songOptions">
 <label>Song<select id="song" aria-describedby="songHelp"></select></label>
+<div id="sectionRow" hidden>Section <strong id="songSection"></strong></div>
 <p id="songHelp"></p>
 </div>
+<button id="again">↻　Another like this</button>
 <label>Scene<select id="scene"><option>Auto</option><option>Orbit</option><option>Harbour</option><option>Skyline</option><option>Disco</option><option selected>Musical Garden</option><option>Ocean</option><option>Cosmos</option><option>Liquid Paint</option><option>Tropical Island</option><option>Living Sketchbook</option></select></label>
 <label>Volume<input type="range" id="volume" value="30"></label>
 <details><summary>♡ Favourites (<span id="total">0</span>)</summary>
 <button id="save">♡ Save current mix</button>
 <p id="saveStatus" role="status">Saved on this device only. Volume stays unchanged.</p>
 <div id="saved"></div></details>
-<button id="again">↻　Another like this</button>
 <details id="more"><summary>More</summary>
 <div id="jamOptions">
 <label>Melody<select id="melody" aria-describedby="melodyHelp"></select></label>
@@ -138,8 +141,8 @@ footer{backdrop-filter:blur(16px)}
 <p id="prefStatus" role="status"></p>
 
 <details><summary>How to play</summary>
-<p>Sound Colour Mood · 2.12.0<br>Music you can watch. Colours you can hear.</p>
-<p>Original jam uses Melody and Pattern. Select a song to play its full score on repeat. Switch styles to hear their songs, or use Next song to visit the whole collection.</p>
+<p>Sound Colour Mood · 2.12.1<br>Music you can watch. Colours you can hear.</p>
+<p>Original jam uses Melody and Pattern. Section follows the part of a written song you’re hearing. Select a song to play its full score on repeat. Switch styles to hear their songs, or use Next song to visit the whole collection.</p>
 <p>Choose a mood, then tap Done and Play. Surprise me shuffles through the written songs with matching moods and scenes.</p>
 <p>In the jam player, Another like this keeps the mood, style and scene, with a different melody and playing profile. Favourites remember the profile. Listen for occasional replies between the lead, keys, bass and drums. Auto melody lets the artwork follow the band’s intensity. Watch for three rings when the opening melody returns.</p>
 <p>Tap the artwork to make it bloom, ripple or sparkle. Swipe or use the arrows to change scenes without changing the music.</p>
@@ -2269,7 +2272,8 @@ function songControls(){
  const options=styleSongs(style)
  if(song?.archived)options.push(songId)
  $('song').innerHTML='<option value="">Original jam</option>'+options.map(id=>'<option value="'+id+'">'+songs[id].name+'</option>').join('')
- $('again').textContent=song?'▶　Next song':'↻　Another like this'
+ $('sectionRow').hidden=!song
+ $('again').textContent=song?'Next song · '+songs[nextSongId()].name:'↻　Another like this'
  $('song').value=songId
  $('jamOptions').hidden=!!song
  $('songHelp').textContent=song?song.description:'Choose a written song here, or customise the jam under More.'
@@ -2289,7 +2293,9 @@ let heardLoop=7,heardTune=5
 function showLoop(index,pass=$('arrangement').value==='classic'?-1:0,spot,page=0,activeTune=tune){
  if(songId){
    const song=songs[songId],rows=song.bars.slice(page*4,page*4+4)
-   document.querySelector('small').textContent=[$('style').options[style].text,song.name,rows[0].section].join(' · ')
+   const section=rows[0].section
+   if($('songSection').textContent!==section)$('songSection').textContent=section
+   document.querySelector('small').textContent=[$('style').options[style].text,song.name,section].join(' · ')
    $('progress').innerHTML=rows.map(row=>'<span>'+row.symbol.replace('Fsm7b5','F♯ø7').replace(/^Fs/,'F♯')+'</span>').join('')
    return
  }
@@ -3116,6 +3122,7 @@ const moods=[
  {name:'Energised',styles:[9,10,8,3],scenes:[1,4,3],loops:[7,2,4],speed:1,heat:59}
 ]
 const songOrder=styles.flatMap((_,i)=>styleSongs(i))
+const nextSongId=()=>songOrder[(songOrder.indexOf(songId)+1)%songOrder.length]
 const pick=list=>list[Math.floor(Math.random()*list.length)]
 const moodSelect=$('mood')
 moodSelect.innerHTML='<option value="-1">Custom</option>'+moods.map((m,i)=>'<option value="'+i+'">'+m.name+'</option>').join('')
@@ -3156,7 +3163,7 @@ moodSelect.onchange=()=>{
 }
 $('again').onclick=()=>{
  if(songId){
-   const nextId=songOrder[(songOrder.indexOf(songId)+1)%songOrder.length]
+   const nextId=nextSongId()
    const st=songs[nextId].style
    const mood=Number(moodSelect.value)
    const mix=defaultMix(moods[mood]?.styles.includes(st)?mood:-1,st,$('scene').selectedIndex)
