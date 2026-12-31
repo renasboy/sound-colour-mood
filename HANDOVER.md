@@ -27,6 +27,10 @@ The owner has a domain and hosting. Leave out Pages setup, sharing prompts, time
 
 Section is a live readout of the score section shown in the centre caption. The shared action above Scene creates another jam or names the next written song. The owner wants to keep song selection for testing.
 
+## 2.19 Section cues
+
+Keep all 36 display titles unique. Night Current is the evolving D&B performance. Breakwater retains the drift ID. Catalogue rows carry an arc that followBand reads on the audio clock. Last Tram Out and the evolving performances retain their earlier visual timing.
+
 ## 2.18 Band exchanges
 
 Use exchange() for a short passage with custom accompaniment. Each backing row replaces the repeating groove for one bar. An empty bass string is a deliberate rest. The previous 30 titles keep their arrangements.

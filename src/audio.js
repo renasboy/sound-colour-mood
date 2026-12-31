@@ -296,7 +296,7 @@ function scheduleSong(song,unit){
  const feel=song.feel??(song.steps===16?.37:0)
  const time=next+unit*(style===1||style===9?slot%2:slot%4===2?1:0)*feel
  for(const note of notes)playNote(note,time+note.delay,unit)
- const cue={steps:song.steps,position:b,seconds:unit*song.steps,opening:b===0||b===32,melody:song.steps===12?3:8}
+ const cue={arc:song.bars[b].arc,steps:song.steps,position:b,seconds:unit*song.steps,opening:b===0||b===32,melody:song.steps===12?3:8}
  if(!slot||events.length)visuals.push({time,events,slot,c:b%4,page:Math.floor(b/4),cue})
  next+=unit
  if(++slot===song.steps){slot=0;bar++}

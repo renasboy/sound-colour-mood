@@ -4,11 +4,13 @@
 
 Press **Play** to hear a small virtual band and see each instrument move the artwork. Pick a mood using the Settings sliders icon or try **Surprise**. Tap the scene to interact with it, then swipe or use the arrows to change worlds while the band keeps playing.
 
+For a longer performance, choose Jazz and **When the Lights Return**. Watch Musical Garden, Skyline or Cosmos as the band builds and falls quiet.
+
 Try **White Linen** for nylon guitar and clarinet, or **Brass Knuckles** for clipped trumpet calls and electric piano replies.
 
 Listen for piano and clarinet trading phrases in **Under the Awning** or the drums taking over in **Live Wire**.
 
-Choose a mood, style or song. **Similar** beside **Surprise** changes the title while keeping your mood, style, scene and volume. **Surprise** draws from all 35 titles without replacement, pairing music with a matching mood and scene. Reloading starts a new shuffle. The familiar opening Jazz performance is called Golden Hour.
+Choose a mood, style or song. **Similar** beside **Surprise** changes the title while keeping your mood, style, scene and volume. **Surprise** draws from all 36 titles without replacement, pairing music with a matching mood and scene. Reloading starts a new shuffle. The familiar opening Jazz performance is called Golden Hour.
 
 Settings always show the same music controls. Screen wake appears below Volume on supported browsers. Open How to play below Favourites for help and Reset preferences.
 
@@ -22,6 +24,7 @@ Each style includes a changing performance alongside the pieces below. The centr
 | Reggae | Lantern Yard | One-drop rhythm, trumpet answer and a dub break |
 | Hip-hop | Concrete Steps | Low piano and stop-time cuts |
 | Hip-hop | Underpass | Low piano chops and a heavy backbeat |
+| Jazz | When the Lights Return | Piano and trumpet reunite after a blackout |
 | Jazz | Under the Awning | Piano and clarinet trading twos |
 | Jazz | Across the Platform | Trumpet and piano swap a question and answer |
 | Jazz | Last Tram Out | Trumpet calls and stop-time breaks |
@@ -40,7 +43,7 @@ Each style includes a changing performance alongside the pieces below. The centr
 | Disco | Chrome Carousel | Octave bass and a brass refrain |
 | Jungle | Live Wire | Bass hands off to a drum break |
 | Jungle | Switchyard | Broken drums and a low F minor call |
-| Drum & bass | Night Current | Sub bass drops out between answering phrases |
+| Drum & bass | Breakwater | Sub bass drops out between answering phrases |
 | Drum & bass | Below the Buoys | Sustained sub notes with a high answering line |
 
 Older favourites can still play Rain on the Quay. Songs use the existing instrument banks. No additional downloads are required.

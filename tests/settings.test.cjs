@@ -73,7 +73,9 @@ for(const entry of songOrder){
  assert.equal($('scene').selectedIndex,5)
  assert.equal($('volume').value,18)
 }
-assert.equal(songOrder.length,35)
+assert.equal(songOrder.length,36)
+const namesOnScreen=songOrder.map(({st,id})=>(id?songs[id].name:sessionTitles[st]).trim().toLowerCase())
+assert.equal(new Set(namesOnScreen).size,songOrder.length)
 for(let round=0;round<4;round++){
  const heard=new Set()
  for(let n=0;n<songOrder.length;n++){

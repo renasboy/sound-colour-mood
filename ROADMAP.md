@@ -123,6 +123,10 @@ Compare the immediate starts in Jungle and Drum & bass with the slower builds in
 
 Listen for the handoff in Relay and the silence before Riptide. Consider longer song forms next.
 
+## 2.19.0 — Musical storytelling
+
+Compare the two peaks of When the Lights Return in Musical Garden, Skyline and Cosmos. Check whether the quieter sections give enough contrast before extending this approach to more songs.
+
 ## Next priorities
 
 1. Listen to transitions between slow and fast styles on phones. Compare lead character at matched volume. Adjust only where listening reveals a problem.

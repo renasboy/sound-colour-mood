@@ -1,5 +1,10 @@
 # Release history
 
+## 2.19.0
+
+- Added When the Lights Return, a 64-bar jazz piece. Garden fireflies, Skyline lanterns and Cosmos constellations follow the band.
+- Renamed the written D&B song Breakwater to distinguish it from Night Current. Existing favourite IDs are unchanged.
+
 ## 2.18.0
 
 - Added short instrumental exchanges to the five 2.17 titles. Live Wire features a drum break. Under the Awning trades piano and clarinet phrases.

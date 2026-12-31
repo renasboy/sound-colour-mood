@@ -51,7 +51,15 @@ function chapter(section,harmony,melody,mode='band',voice='native'){
 }
 function writeSong(id,style,name,bpm,description,feel,gate,parts,form){
  if(Object.hasOwn(songs,id))throw Error('Duplicate song: '+id)
+ // Store the section boundaries once. The renderer follows the audible bar.
+ const levels={air:-.85,dub:-.52,stop:.1,band:.22,lift:1}
  const bars=form.flat()
+ form.forEach((rows,k)=>{
+   const from=k?levels[form[k-1][0].mode]:-.65
+   for(const row of rows)row.arc={from,to:levels[row.mode],index:row.i,count:rows.length}
+ })
+ // Ease back into the opening even if the finale was loud.
+ bars.at(-1).arc.outro=true
  songs[id]={style,name,bpm,description,steps:16,feel,gate,parts,bars}
 }
 function styleSongs(st){
@@ -560,7 +568,7 @@ function exchange(rows,backing){
 {
  const h='Em9 Cmaj7 Am9 B7 Em9 Gmaj7 Cmaj7 B7sus'
  const tide='0B3 6E4 a- eG4|0E4 8-|4C4 6B3 aA3|0F#3 8-|0B3 6E4 a- eG4|0A4 8F#4|0E4 cD4|0B3 8-'
- writeSong('drift',10,'Night Current',174,'',0,7.2,[
+ writeSong('drift',10,'Breakwater',174,'',0,7.2,[
   groove('0a','4c','0268ae','0','0r9 ar6'),
   groove('07a','4c','02468ace','07','0r7 7f3 ar6'),
   groove('03a','4c','024689ace','28','0r3 3r6 af6')
@@ -578,5 +586,30 @@ function exchange(rows,backing){
   ]),
   chapter('Riptide',h,tide,'lift'),
   chapter('Return','Am9 B7 Em9 Em9 Am9 B7 Em9 Em9','0C4 6E4|0D#4 8B3|0E4 aF#4|0G4 8-|0A4 6G4|0F#4 aD#4|0E4 8B3|0E3 8-')
+ ])
+}
+
+// A piano pickup becomes a horn theme, then a duet. The last phrase
+// hands the same two notes back to the pianist for the loop.
+{
+ const home='Gmaj7 B7 Em9 A9 Am9 D13 Gmaj7 D9'
+ const head='0B4 6D5 aA4 c-|2F#4 6A4 8D#5 c-|0E5 aB4 cG4|0F#4 6E4 a-|2E4 6G4 aB4 eC5|0B4 6A4 8F#4 cD4|0G4 aB4|0A4 6- aD4 cF#4'
+ const turn='Cmaj9 Cm7 Bm7 E7b9 Am9 D9 Gmaj7 G7'
+ const call='0E5 6D5 8-|0-|2B4 6D5 aF#5 c-|0-|0C5 6B4 a-|0- cA4|0B4 6D5 a-|0-'
+ const reply='aG4 cB4|0Eb5 6D5 aC5 c-|0- cA4|0G#4 6B4 aD5|0- cE4|0F#4 6A4 8-|cF#4|0G4 6B4 aD5 cF5'
+ writeSong('lanterns',2,'When the Lights Return',98,'',.48,2.7,[
+  groove('0','c','048ce','06','0r7 8f6'),
+  groove('08','4c','0468c','2a','0r6 8f4 cp3'),
+  groove('08','4c','0468ce','26c','0r3.6 4d3.6 8f3.6 cp3.6')
+ ],[
+  chapter('First light',home,'0B4 6D5 a-|0- cF#4|0G4 8B4|0A4 6-|6E4 aG4|0F#4 8A4|0G4 6-|0- aD4 cF#4','air','piano'),
+  chapter('Downstairs',home,head,'band','piano'),
+  duet('Two voices',turn,'band','trumpet',call,'piano',reply),
+  chapter('The crowd',home,'0B4 6D5 8G5 cF#5|0D#5 6B4 8F#4 cA4|0G4 6B4 aE5|0C#5 6B4 aA4 c-|0E5 6D5 8C5 cB4|0A4 6F#4 aD4|0G4 6B4 aD5 cF#5|0E5 6D5 8-','lift','trumpet'),
+  chapter('Blackout','Em9 Em9 Am9 B7','0-|0-|0-|0- cF#4','dub','piano'),
+  chapter('One light','Em9 A9 Am9 D9','0G4 aB4|0C#5 6B4 a-|0C5 8E4|0F#4 8-','air','piano'),
+  duet('Across the room',turn,'band','piano',call,'trumpet',reply),
+  duet('Lights return',home,'lift','trumpet',head,'piano','cG4 eD4|0-|0- cE4|aC#4 cE4|0-|0- eA3|0- 6D4 8F#4|0D4 6-'),
+  chapter('Empty chairs','Cmaj9 Cm7 Gmaj7 E7 Am9 D9 Gmaj7 G6','0E5 6D5 a-|0Eb5 8C5|0B4 6D5 aA4|0G#4 8-|2E4 6G4 aB4|0A4 6F#4|0G4 8-|0- aD4 cF#4','air','piano')
  ])
 }

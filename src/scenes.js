@@ -45,12 +45,23 @@ function trainPosition(seconds,width,reverse){
 }
 // Signed movement around the normal scene look. Use the same eight-bar
 // levels as shapeBand and interpolate by audio time, never by frame count.
-let intensity=0,signature=0
+let intensity=0,signature=0,flourish=-1
 function followBand(now){
  intensity=signature=0
+ flourish=-1
  if(reduce||!heardCue||now<heardCue.time)return
  const {time,position,seconds,opening}=heardCue
  const bar=position+Math.min(1,(now-time)/seconds)
+ const arc=heardCue.arc
+ if(arc){
+   const f=bar-position,phase=(arc.index+f)/arc.count
+   const blend=f*f*(3-2*f)
+   intensity=arc.index?arc.to:arc.from+(arc.to-arc.from)*blend
+   if(arc.outro)intensity+=(-.65-intensity)*blend
+   if(arc.to===1)flourish=phase
+   if(position<4)signature=Math.sin(Math.PI*bar/4)**2
+   return
+ }
  const step=Math.min(11,Math.floor(bar/8)),f=bar/8-step
  const levels=dynamics.hat
  intensity=(levels[step]*(1-f)+levels[step+1]*f-.71)/.29
@@ -209,7 +220,7 @@ function landscape(scene,t,now,palette){
      dot(x,y,.65+(j%4)*.21+flicker*.65,'#ffefdf')
    }
    // Lanterns slowly climb out of the street canyon.
-   const festival=story(16,19,104)
+   const festival=heardCue?.arc?flourish:story(16,19,104)
    if(festival>=0)for(let i=0;i<14;i++){
      const u=festival*1.6-i*.044
      if(u<=0||u>=1)continue
@@ -462,6 +473,19 @@ function world(scene,t,now,palette){
      for(const side of [-1,1])oval(x+side*6,y-4,4+snare*3,9,side*.73,'#fff4cabc')
      dot(x,y,3,'#ffbf43')
    }
+   // The bloom travels across the garden in the band's loud sections.
+   if(flourish>=0){
+     for(let i=0;i<32;i++){
+       const u=(i*13%32)/32,f=flourish*1.6-u*.6
+       if(f<=0||f>=1)continue
+       const x=w*(.08+.84*u)+size*.055*sin(i+f*7)
+       const y=h*(.73-.51*f+.07*sin(17*i+f*3))
+       g.globalAlpha=sin(Math.PI*f)**2
+       dot(x,y,size*.015,'#ffe69038')
+       dot(x,y,size*(.004+.003*lead),'#fff9b2')
+     }
+     g.globalAlpha=1
+   }
    // Butterflies arrive in sequence, hover over the flowers and lift away.
    const migration=story(11,17,93)
    if(migration>=0)for(let i=0;i<5;i++){
@@ -554,6 +578,19 @@ function world(scene,t,now,palette){
      cosmosSky.getContext('2d').drawImage(canvas,0,0)
    }else g.drawImage(cosmosSky,0,0,w,h)
    specks('#ffffff')
+   // Draw a crown of linked stars above the planets, then let it dissolve.
+   if(flourish>=0){
+     const reach=Math.min(1,flourish*1.6)*12
+     g.globalAlpha=sin(Math.PI*flourish)**2
+     let previous
+     for(let j=0;j<=reach;j++){
+       const x=w*(.1+j/15),y=h*(.36-.08*sin(j*Math.PI/12)+.035*cos(j*Math.PI))
+       if(previous)path([previous,[x,y]],'#a1cfffaa',1.2)
+       dot(x,y,2+lead*2,'#fff6cc')
+       previous=[x,y]
+     }
+     g.globalAlpha=1
+   }
    const shower=story(12,9,83)
    if(shower>=0)for(let i=0;i<18;i++){
      const f=shower*4-i*.176
